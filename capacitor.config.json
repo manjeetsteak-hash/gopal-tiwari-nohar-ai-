@@ -1,0 +1,11 @@
+{
+ "appId": "ai.nohar.gopaltiwari",
+ "appName": "Gopal Tiwari Nohar AI",
+ "webDir": "www",
+ "server": {
+  "androidScheme": "https"
+ },
+ "android": {
+  "allowMixedContent": false
+ }
+}
