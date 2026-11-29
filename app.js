@@ -102,7 +102,7 @@ const paint=out=>{let raf=0,txt='';return{set(t){txt=t;if(!raf)raf=requestAnimat
 async function readSSE(r,on){const rd=r.body.getReader(),dec=new TextDecoder();let buf='';for(;;){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!line.startsWith('data:'))continue;const raw=line.slice(5).trim();if(!raw||raw==='[DONE]')continue;let d;try{d=JSON.parse(raw)}catch{continue}on(d)}}}
 const SYS='You are Gopal Tiwari Nohar AI. Reply in natural Hindi/English/Hinglish matching the user. Be accurate; never invent facts or live prices. Health answers are general information, not diagnosis; finance/Forex is education, not advice. Never ask for OTPs, passwords or bank details.';
 const DKEYS={gemini:'gtn15_gkey',groq:'gtn15_qkey',openrouter:'gtn15_okey',mistral:'gtn15_mkey',cerebras:'gtn15_ckey'};
-const DCOMPAT={groq:['https://api.groq.com/openai/v1/chat/completions','llama-3.3-70b-versatile'],openrouter:['https://openrouter.ai/api/v1/chat/completions','meta-llama/llama-3.3-70b-instruct:free'],mistral:['https://api.mistral.ai/v1/chat/completions','mistral-small-latest'],cerebras:['https://api.cerebras.ai/v1/chat/completions','llama-3.3-70b']};
+const DCOMPAT={groq:['https://api.groq.com/openai/v1/chat/completions','llama-3.3-70b-versatile'],openrouter:['https://openrouter.ai/api/v1/chat/completions','openrouter/free'],mistral:['https://api.mistral.ai/v1/chat/completions','mistral-small-latest'],cerebras:['https://api.cerebras.ai/v1/chat/completions','gpt-oss-120b']};
 function directOrder(hasImg,short){const has=p=>!!store.get(DKEYS[p],''),m=$('mode').value,o=[];
   const fast=m==='groq'||m==='fast'||(m==='auto'&&short);
   const seq=fast?['groq','cerebras','mistral','gemini','openrouter']:['gemini','mistral','groq','cerebras','openrouter'];
@@ -110,7 +110,7 @@ function directOrder(hasImg,short){const has=p=>!!store.get(DKEYS[p],''),m=$('mo
 async function directOne(p,prompt,sig,st,pt){
   const k=store.get(DKEYS[p],''),h12=hist.slice(-12);let url,headers,body,ex;
   if(DCOMPAT[p]){url=DCOMPAT[p][0];headers={'Content-Type':'application/json',Authorization:'Bearer '+k};body={model:DCOMPAT[p][1],stream:true,messages:[{role:'system',content:SYS},...h12,{role:'user',content:prompt}]};ex=d=>d.choices?.[0]?.delta?.content||''}
-  else{url='https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:streamGenerateContent?alt=sse';headers={'Content-Type':'application/json','x-goog-api-key':k};body={systemInstruction:{parts:[{text:SYS}]},...($('mode').value==='fast'?{generationConfig:{thinkingConfig:{thinkingBudget:0}}}:{}),contents:[...h12.map(x=>({role:x.role==='assistant'?'model':'user',parts:[{text:x.content}]})),{role:'user',parts:[{text:prompt},...atts.filter(a=>a.type==='image').map(a=>({inline_data:{mime_type:a.mimeType,data:a.data}}))]}]};ex=d=>(d.candidates?.[0]?.content?.parts||[]).map(x=>x.text||'').join('')}
+  else{url='https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:streamGenerateContent?alt=sse';headers={'Content-Type':'application/json','x-goog-api-key':k};body={systemInstruction:{parts:[{text:SYS}]},contents:[...h12.map(x=>({role:x.role==='assistant'?'model':'user',parts:[{text:x.content}]})),{role:'user',parts:[{text:prompt},...atts.filter(a=>a.type==='image').map(a=>({inline_data:{mime_type:a.mimeType,data:a.data}}))]}]};ex=d=>(d.candidates?.[0]?.content?.parts||[]).map(x=>x.text||'').join('')}
   const r=await fetch(url,{method:'POST',headers,body:JSON.stringify(body),signal:sig});
   if(!r.ok){let m='';try{const j=await r.json();m=(j.error&&j.error.message)||j.message||''}catch{}throw Error((m||('Provider त्रुटि '+r.status)).replace(/[A-Za-z0-9_\-]{24,}/g,'***'))}
   await readSSE(r,d=>{const c=ex(d);if(c){st.acc+=c;pt.set(st.acc)}});
@@ -120,8 +120,8 @@ async function direct(text,st,sig,pt,opts){
   const hasImg=atts.some(a=>a.type==='image'),ex=(opts&&opts.exclude)||[];let order=directOrder(hasImg,text.length<=600);if(ex.length)order=order.filter(p=>!ex.includes(p));
   if(!order.length)throw Error(ex.length?'दूसरा कोई provider/key उपलब्ध नहीं है।':hasImg?'फोटो के लिए Gemini key चाहिए':'सेटिंग में key डालें');
   const pdf=atts.filter(a=>a.type==='pdf_text').map(a=>'\n\nPDF '+a.name+':\n'+a.text.slice(0,60000)).join(''),prompt=text+pdf+(opts&&opts.continueFrom?CONT_NOTE(opts.continueFrom):'');let last;
-  for(const p of order){st.provider=p;const before=st.acc;try{await directOne(p,prompt,sig,st,pt);return st.acc}catch(e){if(e.name==='AbortError'||st.acc!==before)throw e;last=e}}
-  throw last}
+  const errs=[];for(const p of order){st.provider=p;const before=st.acc;try{await directOne(p,prompt,sig,st,pt);return st.acc}catch(e){if(e.name==='AbortError'||st.acc!==before)throw e;last=e;errs.push(p+': '+String(e.message).slice(0,140))}}
+  if(errs.length>1)last=Error(errs.join(' | '));throw last}
 let ctl=null;
 const setSend=on=>{const s=$('send');s.textContent=on?'⏹':'➤';s.setAttribute('aria-label',on?'रोकें':'भेजें')};
 function addBtn(out,label,fn){const b=document.createElement('button');b.className='chip';b.textContent=label;b.style.marginTop='8px';b.onclick=()=>{b.disabled=true;fn()};out.appendChild(document.createElement('br'));out.appendChild(b)}
