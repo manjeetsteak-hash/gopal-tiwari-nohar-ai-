@@ -1,5 +1,7 @@
 name: Deploy Nohar AI PWA
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
