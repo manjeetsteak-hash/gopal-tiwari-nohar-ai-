@@ -207,22 +207,21 @@ $('tsearch').oninput=()=>toolsReady&&rTools();tc.onchange=()=>toolsReady&&rTools
 let done=[];try{done=JSON.parse(store.get('gtn15_fx','[]'))}catch{}
 let shareDone=[];try{shareDone=JSON.parse(store.get('gtn15_share_done','[]'))}catch{}
 let cur=0,acadType='share',acadReady=false;
-async function initAcad(){if(!acadReady){try{await Promise.all([lazy('./share-market-data.js?v=allshares6'),lazy('./forex-data.js?v=allshares6')])}catch(x){$('lesson').textContent='पाठ्यक्रम लोड नहीं हुआ: '+x.message;return}acadReady=true}rAcad()}
+async function initAcad(){if(!acadReady){try{await Promise.all([lazy('./share-market-data.js?v=allshares8'),lazy('./forex-data.js?v=allshares8')])}catch(x){$('lesson').textContent='पाठ्यक्रम लोड नहीं हुआ: '+x.message;return}acadReady=true}rAcad()}
 $('shareCourse').onclick=()=>{acadType='share';cur=0;$('shareCourse').classList.add('on');$('forexCourse').classList.remove('on');rAcad()};
 $('forexCourse').onclick=()=>{acadType='forex';cur=0;$('forexCourse').classList.add('on');$('shareCourse').classList.remove('on');rAcad()};
 $('lessonPrev').onclick=()=>{if(cur>0){cur--;rAcad()}};
 $('lessonNext').onclick=()=>{const max=acadType==='share'?shareLessons.length:forexLessons.length;if(cur<max-1){cur++;rAcad()}};
 function rAcad(){const L=acadType==='share'?shareLessons:forexLessons,c=$('lessonList'),a=$('lesson'),completed=acadType==='share'?shareDone:done;
   $('prog').textContent=(acadType==='share'?'शेयर बाजार · ':'Forex · ')+completed.length+' / '+L.length+' पाठ पूरे';c.textContent='';a.textContent='';
-  const first=acadType==='share'?Math.floor(cur/10)*10:0,last=acadType==='share'?Math.min(first+10,L.length):L.length;
+  const first=Math.floor(cur/10)*10,last=Math.min(first+10,L.length);
   for(let i=first;i<last;i++){const l=L[i],b=document.createElement('button');b.className='chip'+(i===cur?' on':'');b.textContent=(completed.includes(i)?'✓ ':'')+(i+1);b.title=acadType==='share'?l.title:l[0];b.onclick=()=>{cur=i;rAcad()};c.appendChild(b)}
   $('lessonPrev').disabled=cur===0;$('lessonNext').disabled=cur===L.length-1;
   const l=L[cur],add=(tag,txt,cls)=>{const e=document.createElement(tag);e.textContent=txt;if(cls)e.className=cls;a.appendChild(e);return e};
   if(acadType==='share'){
     add('div','पाठ '+(cur+1)+' / 200 · '+l.module,'note');add('h3',l.title);add('div',l.level,'note');add('p',l.learn);add('h4','उदाहरण');add('p',l.examples);add('p','याद रखें: '+l.remember);
   }else{
-    add('h3',(cur+1)+'. '+l[0]);add('div',l[1],'note');add('p',l[2]);add('p',l[3]);add('p','याद रखें: '+l[4]);
-    const v=document.createElement('div');v.innerHTML=chartIllustration(cur);a.appendChild(v);
+    add('div','पाठ '+(cur+1)+' / 200 · '+l[1],'note');add('h3',l[0]);mdInto(add('div',''),'');const body=add('div','');mdInto(body,l[2]);add('h4','Worked example / अभ्यास');mdInto(add('div',''),l[3]);add('h4','गहरी लेकिन छोटी Summary');add('p',l[8]||l[4]);const src=add('div','');src.className='course-sources';add('h4','Sources / मूल स्रोत');(l[9]||[]).forEach(x=>{if(!x||!/^https:\/\//.test(x.url||''))return;const a=document.createElement('a');a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=x.title||x.url;src.appendChild(a);src.appendChild(document.createElement('br'))});const v=document.createElement('div');v.innerHTML=chartIllustration(cur);a.appendChild(v);
   }
   const question=acadType==='share'?l.question:l[5],options=acadType==='share'?l.options:l[6],answer=acadType==='share'?l.answer:l[7];
   add('h4','अपनी समझ जाँचें');add('p','प्रश्न: '+question);const res=add('div','','note');
