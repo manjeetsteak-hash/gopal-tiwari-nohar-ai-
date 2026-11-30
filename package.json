@@ -13,7 +13,8 @@
     "test:e2e": "node tests/e2e.js",
     "test:all": "node scripts/check-release.js",
     "check": "node scripts/check-release.js",
-    "worker:deploy": "npx wrangler deploy"
+    "worker:deploy": "npx wrangler deploy",
+    "start": "node server.js"
   },
   "dependencies": {
     "@capacitor/android": "^6.2.0",
