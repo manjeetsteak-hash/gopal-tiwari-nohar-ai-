@@ -12,6 +12,8 @@ on:
       - 'share-market-data.js'
       - 'capacitor.config.json'
       - 'package.json'
+      - 'scripts/build-www.js'
+      - 'scripts/check-release.js'
       - '.github/workflows/build-android.yml'
   workflow_dispatch:
 jobs:
@@ -27,6 +29,7 @@ jobs:
           distribution: temurin
           java-version: 17
       - run: npm install --no-audit --no-fund
+      - run: npm test
       - run: npx cap add android
       - run: npm run android:sync
       - run: chmod +x android/gradlew && cd android && ./gradlew assembleDebug
