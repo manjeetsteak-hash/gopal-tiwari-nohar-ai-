@@ -1,5 +1,5 @@
 const VERSION = "1.0.0";
-const MODEL = "gemini-3.8-flash";
+const MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
 
 function corsHeaders(request, env) {
   const origin = request.headers.get("Origin") || "";
@@ -55,31 +55,44 @@ export default {
       }
     }
     contents.push({ role: "user", parts });
-    const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/" + MODEL + ":generateContent?key=" + encodeURIComponent(env.GEMINI_API_KEY);
     let upstream;
-    try {
-      upstream = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: "You are Gopal Tiwari Nohar AI. Reply naturally in the language used by the user (Hindi, English, or Hinglish). Be accurate. Never invent live prices or facts. Finance and forex content is educational, not financial advice. Never ask for passwords, OTPs, or bank details." }] },
-          contents,
-          generationConfig: { temperature: 0.7, maxOutputTokens: 2048 }
-        })
-      });
-    } catch {
-      return json({ error: "AI provider could not be reached" }, 502, cors);
+    let data = {};
+    let usedModel = "";
+    for (const model of MODELS) {
+      const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + encodeURIComponent(env.GEMINI_API_KEY);
+      try {
+        upstream = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: "You are Gopal Tiwari Nohar AI. Reply naturally in the language used by the user (Hindi, English, or Hinglish). Be accurate. Never invent live prices or facts. Finance and forex content is educational, not financial advice. Never ask for passwords, OTPs, or bank details." }] },
+            contents,
+            generationConfig: { temperature: 0.7, maxOutputTokens: 2048 }
+          })
+        });
+      } catch {
+        if (model !== MODELS[MODELS.length - 1]) continue;
+        return json({ error: "AI provider could not be reached" }, 502, cors);
+      }
+      data = await upstream.json().catch(() => ({}));
+      if (upstream.ok) {
+        usedModel = model;
+        break;
+      }
+      if (![429, 500, 502, 503, 504].includes(upstream.status) || model === MODELS[MODELS.length - 1]) {
+        const message = data?.error?.message || "AI provider request failed";
+        return json({ error: message.slice(0, 500) }, upstream.status === 429 ? 429 : 502, cors);
+      }
     }
-    const data = await upstream.json().catch(() => ({}));
-    if (!upstream.ok) {
-      const message = data?.error?.message || "AI provider request failed";
-      return json({ error: message.slice(0, 500) }, upstream.status === 429 ? 429 : 502, cors);
+    if (!usedModel) {
+      const message = data?.error?.message || "AI provider is temporarily unavailable";
+      return json({ error: message.slice(0, 500) }, 503, cors);
     }
     const reply = (data?.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("").trim();
     if (!reply) return json({ error: "AI provider returned an empty response" }, 502, cors);
     return json({ reply, sources: [], notice: body.webSearch ? "इस Worker में web search अभी configure नहीं है।" : "" }, 200, cors, {
       "X-AI-Provider": "gemini",
-      "X-AI-Model": MODEL
+      "X-AI-Model": usedModel
     });
   }
 };
