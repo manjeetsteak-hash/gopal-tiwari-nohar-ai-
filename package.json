@@ -1,6 +1,6 @@
 {
   "name": "gopal-tiwari-nohar-ai",
-  "version": "33.1.0",
+  "version": "34.0.0",
   "private": true,
   "scripts": {
     "web:serve": "npx serve .",
