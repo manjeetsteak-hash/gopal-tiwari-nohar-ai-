@@ -85,7 +85,7 @@ input[type=search],input[type=password],select{border:1px solid var(--line);bord
 .tb{display:flex;gap:10px;align-items:center;padding:8px 0;flex-wrap:wrap}.ck{font-size:14px;color:var(--mute)}
 #fstat:empty{display:none}
 .tl{display:block;width:100%;text-align:left;margin:6px 0}
-.lesson-visual{color:var(--mute);margin:10px 0}.lesson-visual svg{width:100%;height:auto}
+.lesson-visual{color:var(--mute);margin:10px 0}.lesson-visual svg{width:100%;height:auto}.chart-visual{width:100%;overflow:auto;border:1px solid var(--line);border-radius:12px;background:#f7efe8}.chart-visual svg{display:block;width:100%;height:auto;min-width:680px}.chart-visual+div{margin-top:8px}
 @media print{.bar,.compose,.tb,#fstat,.foot{display:none!important}body,.screen,#log{overflow:visible;height:auto}}
 .bk{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0;background:var(--card)}.bk b{font-weight:600}
 .bkb{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}a.chip{text-decoration:none;display:inline-block}
@@ -138,7 +138,8 @@ body.menu-open #topicDrawer{transform:translateX(0)}
     <button class="tile" data-go="offline"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 13h7M9 17h5"/></svg><b>ऑफ़लाइन पुरानी चैट</b><span>पुरानी चैट बिना इंटरनेट पढ़ें</span></button>
   <button class="tile" data-go="academy" data-course="forex"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><b>Forex सीखें</b><span>200 पाठ · Beginner से Advanced</span></button>
   <button class="tile" data-go="academy" data-course="share"><svg viewBox="0 0 24 24"><path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11.5V16c3 2 7 2 10 0v-4.5"/></svg><b>भारतीय शेयर बाज़ार सीखें</b><span>200 पाठ · Beginner से Advanced</span></button>
-    <button class="tile" data-go="tools"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg><b>293 टूल्स</b><span>Prompt Tools</span></button>
+    <button class="tile" data-go="chartAcademy"><svg viewBox="0 0 24 24"><path d="M3 19V5M3 19h18M6 15l4-5 3 3 6-8"/><path d="M15 5h4v4"/></svg><b>चार्ट सीखें</b><span>5,000 अलग चार्ट · Premium Academy</span></button>
+  <button class="tile" data-go="tools"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg><b>293 टूल्स</b><span>Prompt Tools</span></button>
   <button class="tile" data-go="library"><svg viewBox="0 0 24 24"><path d="M5 4h4v16H5zM11 4h4v16h-4z"/><path d="M17 6l3 .8-3.6 13.2-3-.8"/></svg><b>मुफ़्त पुस्तकालय</b><span>Free Library · हिंदी/English</span></button>
   </div>
   <div class="foot">बिना लॉगिन · चैट इतिहास फ़ोन में सेव <button class="link" id="openCfg" data-go="cfg">सेटिंग</button> · <button class="link" data-go="privacy">प्राइवेसी</button> · <button class="link" data-go="terms">शर्तें</button> · <button class="link" data-go="faq">मदद / FAQ</button> · <button class="link" data-go="feedback">Feedback</button></div>
@@ -179,6 +180,19 @@ body.menu-open #topicDrawer{transform:translateX(0)}
   <div class="panel"><div id="prog" class="note"></div><div id="lessonList" class="chips"></div><div class="chips"><button class="chip" id="lessonPrev">← पिछला पाठ</button><button class="chip" id="lessonNext">अगला पाठ →</button></div><article id="lesson"></article></div>
 </section>
 
+<section id="chartAcademy" class="screen" aria-label="Premium Chart Academy">
+  <div class="bar"><button class="ib" data-go="home" aria-label="वापस">←</button><h2 class="serif">Premium Chart Academy</h2></div>
+  <div class="panel" id="chartPanel">
+    <p class="note">महत्वपूर्ण कैंडलस्टिक और चार्ट पैटर्न को उदाहरण सहित सीखें। सभी चार्ट 2140 × 1200 px SVG में बनते हैं; ज़ूम और डाउनलोड कर सकते हैं।</p>
+    <div class="bk"><b id="chartCount">5,000 अलग अध्ययन उदाहरण</b><p id="chartPatternCount" class="note"></p></div>
+    <input id="chartSearch" type="search" placeholder="Doji, Hammer, Triangle खोजें…" aria-label="चार्ट पैटर्न खोजें" style="width:100%;margin:8px 0">
+    <div class="chips" id="chartFilters"></div><div class="chips" id="chartPatternList"></div>
+    <div class="bk"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><b id="chartNumber">उदाहरण 1 / 5000</b><span class="note" id="chartCategory"></span></div><h3 id="chartName" style="margin:8px 0"></h3><div id="chartSvg" class="chart-visual"></div><div class="chips" style="margin-top:10px"><button class="chip" id="chartPrev">← पिछला</button><button class="chip" id="chartNext">अगला →</button><button class="chip" id="chartRandom">अलग उदाहरण</button><button class="chip" id="chartDownload">↓ 2140px SVG डाउनलोड</button></div></div>
+    <div class="bk"><b>यह क्यों बनता है?</b><p id="chartWhy"></p><b>कैसे पहचानें?</b><p id="chartHow"></p><b>क्या करना चाहिए?</b><p id="chartAction"></p><b>उदाहरण</b><p id="chartExample"></p></div>
+    <p class="note">शिक्षा के लिए काल्पनिक OHLC डेटा। कोई पैटर्न निश्चित संकेत या लाभ की गारंटी नहीं देता। ट्रेड से पहले trend, timeframe, volume, support/resistance और जोखिम की जाँच करें।</p>
+  </div>
+</section>
+
 <section id="tools" class="screen" aria-label="टूल्स">
   <div class="bar"><button class="ib" data-go="home" aria-label="वापस">←</button><h2 class="serif">293 टूल्स</h2></div>
   <div class="panel"><input id="tsearch" type="search" placeholder="टूल खोजें…" aria-label="टूल खोजें"><select id="tcat" aria-label="श्रेणी"></select><div class="chips" id="trecent" style="margin-bottom:6px"></div><div id="tlist"></div></div>
@@ -217,7 +231,8 @@ body.menu-open #topicDrawer{transform:translateX(0)}
 <section id="privacy" class="screen" aria-label="Privacy Policy"><div class="bar"><button class="ib" data-go="home">←</button><h2 class="serif">Privacy Policy</h2></div><div class="panel"><h3>आपकी जानकारी</h3><p>आपकी चैट का इतिहास इस फोन के ब्राउज़र/ऐप स्टोरेज में रहता है। सवाल का जवाब पाने के लिए आपका सवाल और ज़रूरी बातचीत इंटरनेट के ज़रिए हमारे सर्वर तक, और वहाँ से AI सेवा (Google Gemini) तक भेजी जाती है।</p><p>API keys सर्वर के Environment Variables में रहती हैं; ऐप में दिखाई या सेव नहीं होतीं। शेयर बाजार, फॉरेक्स, पुस्तकालय और बाहरी टूल खोलने पर संबंधित सेवा की वेबसाइट/नीति लागू हो सकती है।</p><p>ऐप में चैट मिटाने या सेटिंग से डेटा हटाने पर इस फोन में सेव डेटा हट सकता है। AI सेवा की अपनी डेटा-रिटेंशन नीति अलग हो सकती है। संवेदनशील जानकारी, पासवर्ड या OTP न भेजें।</p></div></section>
 <section id="about" class="screen" aria-label="About"><div class="bar"><button class="ib" data-go="home">←</button><h2 class="serif">About</h2></div><div class="panel"><h3>Gopal Tiwari Nohar AI</h3><p>हिंदी और Hinglish AI चैट ऐप। इसमें आवाज़, शेयर बाजार, फॉरेक्स, पाठ, टूल्स, पुस्तकालय और पुरानी चैट जैसी सुविधाएँ हैं।</p><p>AI के जवाब गलत या अधूरे हो सकते हैं। वित्तीय जानकारी निवेश सलाह नहीं है।</p></div></section>
 <section id="contact" class="screen" aria-label="संपर्क"><div class="bar"><button class="ib" data-go="home">←</button><h2 class="serif">संपर्क</h2></div><div class="panel"><p>फिलहाल कोई सार्वजनिक संपर्क लिंक उपलब्ध नहीं है।</p></div></section>
-<script src="./app.js?v=allshares12" defer></script>
+<script src="./chart-academy.js?v=chart5000" defer></script>
+<script src="./app.js?v=chart5000" defer></script>
 <script src="./menu.js?v=allshares12" defer></script>
 
 <section id="terms" class="screen" aria-label="Terms"><div class="bar"><button class="ib" data-go="home">←</button><h2 class="serif">उपयोग की शर्तें</h2></div><div class="panel"><h3>Gopal Tiwari Nohar AI — Terms</h3><p>यह ऐप सामान्य जानकारी, सीखने और उत्पादकता के लिए दिया गया है। AI उत्तर गलत, अधूरे या पुराने हो सकते हैं; महत्वपूर्ण निर्णय से पहले स्वतंत्र और आधिकारिक स्रोत से जाँचें।</p><p>शेयर बाजार और Forex की सामग्री केवल शिक्षा है, निवेश/ट्रेडिंग सलाह, buy/sell signal या लाभ की गारंटी नहीं। वास्तविक ट्रेड से पहले अपने देश के कानून, broker/platform की अनुमति, contract specifications, शुल्क और जोखिम जाँचें।</p><p>अपना पासवर्ड, OTP, API key, बैंक विवरण या अन्य संवेदनशील जानकारी चैट में न भेजें। सवाल और ज़रूरी बातचीत AI सेवा को जवाब बनाने के लिए भेजी जाती है। बाहरी वेबसाइट/सेवा अपनी अलग शर्तों और privacy policy के अधीन है।</p><p>ऐप का उपयोग अपने जोखिम पर करें। लागू कानून के तहत उपलब्ध अधिकारों को छोड़कर कोई विशेष परिणाम या उपलब्धता की गारंटी नहीं दी जाती।</p></div></section>
