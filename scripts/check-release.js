@@ -3,7 +3,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const root = path.resolve(__dirname, '..');
 const read = p => fs.readFileSync(path.join(root, p), 'utf8');
-const required = ['index.html','app.js','menu.js','service-worker.js','manifest.webmanifest','icon.svg','worker/index.js','share-market-data.js','forex-data.js','wrangler.toml','scripts/build-www.js'];
+const required = ['index.html','api-config.js','app.js','menu.js','service-worker.js','manifest.webmanifest','icon.svg','server.js','share-market-data.js','forex-data.js','scripts/build-www.js'];
 for (const file of required) if (!fs.existsSync(path.join(root,file))) throw new Error('Missing required file: '+file);
 const vm=require('node:vm');
 const courseContext={};
@@ -20,7 +20,8 @@ const html=read('index.html');
 for(const id of ['privacy','about','contact'])if(!html.includes('id="'+id+'"'))throw new Error('Missing info page: '+id);
 if(/id="(gkey|qkey|mkey|ckey|okey|wurl|wtok)"/.test(html))throw new Error('Client-side API credentials field still exists');
 const app=read('app.js');
-if(!app.includes('nohar-ai-api.manjeetsteak.workers.dev')||!app.includes('location.origin'))throw new Error('Cloudflare Worker endpoint not configured');
+if(app.includes('workers.dev')||app.includes('cloudflare'))throw new Error('Cloudflare endpoint reference remains in frontend');
+if(!app.includes('NOHAI_API_ORIGIN')||!app.includes('location.origin'))throw new Error('Node API endpoint configuration missing');
 const forex=read('forex-data.js');
 const forexContext={};
 vm.runInNewContext(forex+';globalThis.__forexLessons=forexLessons;',forexContext);
@@ -29,11 +30,10 @@ for(const lesson of forexContext.__forexLessons){if(!lesson[0]||!lesson[2]||!les
 const appSymbols=['NSE:NIFTY','NSE:BANKNIFTY','BSE:SENSEX','BSE:BANKEX','NSE:RELIANCE','NSE:TCS','NSE:HDFCBANK','NSE:ICICIBANK','NSE:INFY','FX:EURUSD','FX:GBPUSD','FX:USDJPY','FX_IDC:USDINR','OANDA:XAUUSD','OANDA:XAGUSD','FX:AUDUSD'];
 for(const symbol of appSymbols)if(!app.includes(symbol))throw new Error('TradingView symbol missing: '+symbol);
 
-const worker=read('worker/index.js');
-for(const token of ['GEMINI_API_KEY','/health','/api/models','ALLOWED_ORIGINS','MAX_PROMPT_CHARS','rateLimited','safeReply'])if(!worker.includes(token))throw new Error('Worker security/protocol check failed: '+token);
-const wrangler=read('wrangler.toml');
-if(!wrangler.includes('worker/index.js')||!wrangler.includes('./www'))throw new Error('Cloudflare assets configuration missing');
+const server=read('server.js');
+for(const token of ['GEMINI_API_KEY','/health','/api/models','ALLOWED_ORIGINS','MAX_PROMPT','limited','safeReply'])if(!server.includes(token))throw new Error('Node server security/protocol check failed: '+token);
+if(!server.includes('node:http')||!server.includes('AbortSignal.timeout'))throw new Error('Node server runtime or timeout protection missing');
 for(const file of ['app.js','menu.js','service-worker.js','forex-data.js','share-market-data.js']){const syntax=spawnSync(process.execPath,['--check',path.join(root,file)],{encoding:'utf8'});if(syntax.status!==0)throw new Error(file+' syntax error: '+syntax.stderr);}
-const r=spawnSync(process.execPath,['--input-type=module','--check'],{input:worker,encoding:'utf8'});
-if(r.status!==0)throw new Error('Worker syntax error: '+r.stderr);
-console.log('Release checks passed: Cloudflare Worker, frontend, privacy pages, and PWA cache.');
+const r=spawnSync(process.execPath,['--check',path.join(root,'server.js')],{encoding:'utf8'});
+if(r.status!==0)throw new Error('Node server syntax error: '+r.stderr);
+console.log('Release checks passed: Node server, frontend, privacy pages, and PWA cache.');
