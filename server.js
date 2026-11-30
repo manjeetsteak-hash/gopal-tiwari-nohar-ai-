@@ -10,6 +10,7 @@ const MAX_BODY = 10 * 1024 * 1024;
 const MAX_PROMPT = 8000;
 const WINDOW_MS = 15 * 60 * 1000;
 const rate = new Map();
+const PUBLIC_FILES = new Set(['index.html','app.js','api-config.js','menu.js','service-worker.js','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','icon-maskable-512.png','forex-data.js','share-market-data.js','tools-data.js']);
 const MIME = { '.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp' };
 
 function allowedOrigins() {
@@ -137,7 +138,7 @@ function serveStatic(req,res,pathname) {
   try { decoded=decodeURIComponent(pathname); } catch { res.writeHead(400); return res.end('Bad request'); }
   const relative=decoded==='/'?'index.html':decoded.replace(/^\/+/, '');
   const file=path.resolve(ROOT,relative);
-  if (!file.startsWith(ROOT+path.sep) || ['server.js','package.json','package-lock.json'].includes(relative) || relative.startsWith('.git')) { res.writeHead(404); return res.end('Not found'); }
+  if (!file.startsWith(ROOT+path.sep) || !PUBLIC_FILES.has(relative)) { res.writeHead(404); return res.end('Not found'); }
   fs.stat(file,(err,stat)=>{
     if (err || !stat.isFile()) { res.writeHead(404); return res.end('Not found'); }
     res.writeHead(200,{'Content-Type':MIME[path.extname(file)]||'application/octet-stream','X-Content-Type-Options':'nosniff','Cache-Control':path.basename(file)==='service-worker.js'?'no-cache':'public, max-age=300'});
