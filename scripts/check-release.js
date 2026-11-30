@@ -26,9 +26,9 @@ const forexContext={};
 vm.runInNewContext(forex+';globalThis.__forexLessons=forexLessons;',forexContext);
 if(forexContext.__forexLessons.length!==200)throw new Error('Forex course must contain exactly 200 lessons');
 for(const lesson of forexContext.__forexLessons){if(!lesson[0]||!lesson[2]||!lesson[3]||!lesson[8]||!Array.isArray(lesson[9])||lesson[9].length<1)throw new Error('Forex lesson missing explanation, example, summary or sources: '+lesson[0]);}
-const appSymbols=['OANDA:IN50USD','BSE:SENSEX','BSE:RELIANCE','BSE:TCS','BSE:HDFCBANK','BSE:BANKEX','FX:EURUSD','FX:GBPUSD','FX:USDJPY'];
+const appSymbols=['NSE:NIFTY','NSE:BANKNIFTY','BSE:SENSEX','BSE:BANKEX','NSE:RELIANCE','NSE:TCS','NSE:HDFCBANK','NSE:ICICIBANK','NSE:INFY','FX:EURUSD','FX:GBPUSD','FX:USDJPY','FX_IDC:USDINR','OANDA:XAUUSD','OANDA:XAGUSD','FX:AUDUSD'];
 for(const symbol of appSymbols)if(!app.includes(symbol))throw new Error('TradingView symbol missing: '+symbol);
-if(app.includes('NSE:NIFTY'))throw new Error('Invalid legacy NSE:NIFTY symbol remains');
+
 const worker=read('worker/index.js');
 for(const token of ['GEMINI_API_KEY','/health','/api/models','ALLOWED_ORIGINS','MAX_PROMPT_CHARS','rateLimited','safeReply'])if(!worker.includes(token))throw new Error('Worker security/protocol check failed: '+token);
 const wrangler=read('wrangler.toml');
