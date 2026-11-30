@@ -25,7 +25,7 @@ jobs:
       - run: npm run build:www
       - name: Test live Gemini Worker
         run: |
-          response=$(curl -fsS -X POST "https://nohar-ai-api.manjeetsteak.workers.dev" -H "Origin: https://manjeetsteak-hash.github.io" -H "Content-Type: application/json" --data '{"prompt":"Reply with exactly: NOHAR AI TEST OK"}')
+          response=$(curl -sS -X POST "https://nohar-ai-api.manjeetsteak.workers.dev" -H "Origin: https://manjeetsteak-hash.github.io" -H "Content-Type: application/json" --data '{"prompt":"Reply with exactly: NOHAR AI TEST OK"}')
           node -e 'const d=JSON.parse(process.argv[1]); if(!d.reply) { console.error(d.error || "No AI reply"); process.exit(1) } console.log("Gemini Worker reply:", d.reply)' "$response"
       - uses: actions/configure-pages@v5
         with:
