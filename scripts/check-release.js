@@ -4,6 +4,8 @@ const { spawnSync } = require('node:child_process');
 const root = path.resolve(__dirname, '..');
 const read = p => fs.readFileSync(path.join(root, p), 'utf8');
 const required = ['index.html','app.js','menu.js','chart-academy.js','service-worker.js','manifest.webmanifest','icon.svg','worker/index.js','share-market-data.js','forex-data.js','wrangler.toml','scripts/build-www.js'];
+const webBuild=read('scripts/build-www.js');
+if(!webBuild.includes('"chart-academy.js"'))throw new Error('PWA and Android builds must include Chart Academy');
 for (const file of required) if (!fs.existsSync(path.join(root,file))) throw new Error('Missing required file: '+file);
 const vm=require('node:vm');
 const courseContext={};
