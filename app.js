@@ -3,7 +3,7 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch{return d}},set(k,v){try{localStorage.setItem(k,v);return true}catch{return false}}};
-const API_ORIGIN='https://nohar-ai-api.manjeetsteak.workers.dev';
+const API_ORIGIN=String(window.NOHAI_API_ORIGIN||'').replace(/\/$/,'');
 const wurl=()=>location.protocol==='capacitor:'?API_ORIGIN:location.origin;
 let hist=[];try{hist=JSON.parse(store.get('gtn15_chat','[]'))}catch{}
 const saveHist=()=>{if(!store.set('gtn15_chat',JSON.stringify(hist.slice(-40)))){const f=document.getElementById('fstat');if(f)f.textContent='⚠ फोन का स्टोरेज/ब्राउज़र स्टोरेज भर गया; पुरानी चैट हटाइए।'}};
@@ -107,6 +107,7 @@ const setSend=on=>{const s=$('send');s.textContent=on?'⏹':'➤';s.setAttribute
 function addBtn(out,label,fn){const b=document.createElement('button');b.className='chip';b.textContent=label;b.style.marginTop='8px';b.onclick=()=>{b.disabled=true;fn()};out.appendChild(document.createElement('br'));out.appendChild(b)}
 async function run(text,out,st,opts){
   const base=wurl(),pt=paint(out),t0=performance.now();opts=opts||{};
+  if(location.protocol==='capacitor:'&&!base)throw Error('Android ऐप में Node server URL अभी सेट नहीं है। Server deploy होने के बाद NOHAI_API_ORIGIN configure करके APK बनाएँ।');
   if(!opts.append){st.acc='';st.srcs=[];st.notice='';st.t1=undefined}
   const _set=pt.set;pt.set=t=>{if(st.t1===undefined)st.t1=performance.now();_set(t)};
   out.className='m a';if(!st.acc)out.textContent='…';
@@ -148,7 +149,8 @@ let atts=[];
 
 async function generateImage(){
   const imagePrompt=$('q').value.trim()||window.prompt('किस तरह की तस्वीर बनानी है?');
-  if(!prompt)return;
+  if(!imagePrompt)return;
+  if(location.protocol==='capacitor:'&&!wurl()){$('fstat').textContent='Android ऐप में Node server URL अभी सेट नहीं है।';return}
   $('fstat').textContent='तस्वीर बनाई जा रही है…';
   try{
     const r=await fetch(wurl()+'/api/image',{method:'POST',headers:hdr(),body:JSON.stringify({prompt:imagePrompt})});
@@ -384,9 +386,10 @@ function offline(){
     (cached?'ऐप का shell cache उपलब्ध है। ':'ऐप का shell cache अभी confirm नहीं है। ')+
     'पुरानी चैट फोन के local storage में पढ़ सकते हैं; सेव किए हुए पाठ app cache में तभी खुलेंगे जब वे पहले load हुए हों। AI और live charts के लिए इंटरनेट चाहिए।';
 }
-let _warm=0;function warm(){const b=location.protocol==='capacitor:'?API_ORIGIN:location.origin;if(Date.now()-_warm<120000)return;_warm=Date.now();try{const o=new URL(b).origin;if(!document.querySelector('link[rel=preconnect][href="'+o+'"]')){const l=document.createElement('link');l.rel='preconnect';l.href=o;l.crossOrigin='anonymous';document.head.appendChild(l)}}catch{}fetch(b+'/health',{cache:'no-store'}).catch(()=>{})}
+let _warm=0;function warm(){const b=wurl();if(!b||Date.now()-_warm<120000)return;_warm=Date.now();try{const o=new URL(b).origin;if(!document.querySelector('link[rel=preconnect][href="'+o+'"]')){const l=document.createElement('link');l.rel='preconnect';l.href=o;l.crossOrigin='anonymous';document.head.appendChild(l)}}catch{}fetch(b+'/health',{cache:'no-store'}).catch(()=>{})}
 async function refreshModels(){
   try{
+    if(location.protocol==='capacitor:'&&!wurl())return;
     const r=await fetch(wurl()+'/api/models',{cache:'no-store'});if(!r.ok)return;
     const d=await r.json(),sel=$('mode'),note=document.querySelector('#modelNote');
     sel.textContent='';
