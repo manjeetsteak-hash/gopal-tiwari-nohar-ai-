@@ -19,7 +19,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(!
 
 
 const MK={
- india:{tz:'Asia/Kolkata',iv:'D',list:[['OANDA:IN50USD','Nifty 50 (OANDA)'],['BSE:SENSEX','Sensex'],['BSE:BANKEX','Bankex'],['BSE:RELIANCE','Reliance'],['BSE:TCS','TCS'],['BSE:HDFCBANK','HDFC Bank'],['BSE:ICICIBANK','ICICI Bank'],['BSE:INFY','Infosys']]},
+ india:{tz:'Asia/Kolkata',iv:'D',list:[['OANDA:IN50USD','India 50 (USD proxy)'],['BSE:SENSEX','Sensex'],['BSE:BANKEX','Bankex'],['BSE:RELIANCE','Reliance'],['BSE:TCS','TCS'],['BSE:HDFCBANK','HDFC Bank'],['BSE:ICICIBANK','ICICI Bank'],['BSE:INFY','Infosys']]},
  forex:{tz:'Etc/UTC',iv:'60',list:[['FX:EURUSD','EUR/USD'],['FX:GBPUSD','GBP/USD'],['FX:USDJPY','USD/JPY'],['FX_IDC:USDINR','USD/INR'],['OANDA:XAUUSD','Gold'],['OANDA:XAGUSD','Silver'],['FX:AUDUSD','AUD/USD']]}
 };
 const mkSym={india:MK.india.list[0][0],forex:MK.forex.list[0][0]};
@@ -207,7 +207,7 @@ $('tsearch').oninput=()=>toolsReady&&rTools();tc.onchange=()=>toolsReady&&rTools
 let done=[];try{done=JSON.parse(store.get('gtn15_fx','[]'))}catch{}
 let shareDone=[];try{shareDone=JSON.parse(store.get('gtn15_share_done','[]'))}catch{}
 let cur=0,acadType='share',acadReady=false;
-async function initAcad(){if(!acadReady){try{await Promise.all([lazy('./share-market-data.js'),lazy('./forex-data.js')])}catch(x){$('lesson').textContent='पाठ्यक्रम लोड नहीं हुआ: '+x.message;return}acadReady=true}rAcad()}
+async function initAcad(){if(!acadReady){try{await Promise.all([lazy('./share-market-data.js?v=allshares6'),lazy('./forex-data.js?v=allshares6')])}catch(x){$('lesson').textContent='पाठ्यक्रम लोड नहीं हुआ: '+x.message;return}acadReady=true}rAcad()}
 $('shareCourse').onclick=()=>{acadType='share';cur=0;$('shareCourse').classList.add('on');$('forexCourse').classList.remove('on');rAcad()};
 $('forexCourse').onclick=()=>{acadType='forex';cur=0;$('forexCourse').classList.add('on');$('shareCourse').classList.remove('on');rAcad()};
 $('lessonPrev').onclick=()=>{if(cur>0){cur--;rAcad()}};
