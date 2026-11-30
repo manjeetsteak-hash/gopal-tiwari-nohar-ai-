@@ -40,7 +40,7 @@ function send(res, req, status, data) {
   res.end(JSON.stringify(data));
 }
 function limited(req) {
-  const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown').split(',')[0].trim();
+  const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown').split(',').pop().trim();
   const now = Date.now();
   let x = rate.get(ip);
   if (!x || now - x.start >= WINDOW_MS) x = { start: now, count: 0 };
@@ -77,7 +77,7 @@ function mime(file) {
   return ({ '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.css':'text/css; charset=utf-8', '.json':'application/json; charset=utf-8', '.webmanifest':'application/manifest+json', '.svg':'image/svg+xml', '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.webp':'image/webp', '.ico':'image/x-icon' })[path.extname(file).toLowerCase()] || 'application/octet-stream';
 }
 async function chat(req, res) {
-  if (!originAllowed(req)) return send(res, req, 403, { error: 'इस ऐप के पते से अनुरोध स्वीकार नहीं है।' });
+  if (!req.headers.origin || !originAllowed(req)) return send(res, req, 403, { error: 'केवल आधिकारिक ऐप से आए अनुरोध स्वीकार हैं।' });
   if (limited(req)) return send(res, req, 429, { error: 'बहुत जल्दी-जल्दी सवाल भेजे गए। 15 मिनट बाद फिर कोशिश करें।' });
   if (!process.env.GEMINI_API_KEY) return send(res, req, 503, { error: 'सर्वर पर Gemini API key सेट नहीं है।' });
   let body;
