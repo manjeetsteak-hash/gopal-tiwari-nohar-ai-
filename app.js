@@ -210,9 +210,13 @@ let cur=0,acadType='share',acadReady=false;
 async function initAcad(){if(!acadReady){try{await Promise.all([lazy('./share-market-data.js'),lazy('./forex-data.js')])}catch(x){$('lesson').textContent='पाठ्यक्रम लोड नहीं हुआ: '+x.message;return}acadReady=true}rAcad()}
 $('shareCourse').onclick=()=>{acadType='share';cur=0;$('shareCourse').classList.add('on');$('forexCourse').classList.remove('on');rAcad()};
 $('forexCourse').onclick=()=>{acadType='forex';cur=0;$('forexCourse').classList.add('on');$('shareCourse').classList.remove('on');rAcad()};
+$('lessonPrev').onclick=()=>{if(cur>0){cur--;rAcad()}};
+$('lessonNext').onclick=()=>{const max=acadType==='share'?shareLessons.length:forexLessons.length;if(cur<max-1){cur++;rAcad()}};
 function rAcad(){const L=acadType==='share'?shareLessons:forexLessons,c=$('lessonList'),a=$('lesson'),completed=acadType==='share'?shareDone:done;
   $('prog').textContent=(acadType==='share'?'शेयर बाजार · ':'Forex · ')+completed.length+' / '+L.length+' पाठ पूरे';c.textContent='';a.textContent='';
-  L.forEach((l,i)=>{const b=document.createElement('button');b.className='chip'+(i===cur?' on':'');b.textContent=(completed.includes(i)?'✓ ':'')+(i+1);b.title=acadType==='share'?l.title:l[0];b.onclick=()=>{cur=i;rAcad()};c.appendChild(b)});
+  const first=acadType==='share'?Math.floor(cur/10)*10:0,last=acadType==='share'?Math.min(first+10,L.length):L.length;
+  for(let i=first;i<last;i++){const l=L[i],b=document.createElement('button');b.className='chip'+(i===cur?' on':'');b.textContent=(completed.includes(i)?'✓ ':'')+(i+1);b.title=acadType==='share'?l.title:l[0];b.onclick=()=>{cur=i;rAcad()};c.appendChild(b)}
+  $('lessonPrev').disabled=cur===0;$('lessonNext').disabled=cur===L.length-1;
   const l=L[cur],add=(tag,txt,cls)=>{const e=document.createElement(tag);e.textContent=txt;if(cls)e.className=cls;a.appendChild(e);return e};
   if(acadType==='share'){
     add('div','पाठ '+(cur+1)+' / 200 · '+l.module,'note');add('h3',l.title);add('div',l.level,'note');add('p',l.learn);add('h4','उदाहरण');add('p',l.examples);add('p','याद रखें: '+l.remember);
