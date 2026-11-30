@@ -30,7 +30,46 @@ const P=[
 const TOTAL=5000,PER=200,W=2140,H=1200;
 if(P.length!==25)throw new Error('Chart library must contain exactly 25 unique core patterns');let current=0,filter='सभी',query='';
 function rng(seed){let x=seed>>>0;return()=>{x=(x+0x6D2B79F5)|0;let t=Math.imul(x^(x>>>15),1|x);t^=t+Math.imul(t^(t>>>7),61|t);return((t^(t>>>14))>>>0)/4294967296}}
-function data(index,p){const r=rng(index*7919+p*104729+173);let price=100+(p%7)*17+(index%PER)*.11,a=[];for(let i=0;i<34;i++){let trend=i<12?-.8:i<22?.12:.2,o=price+(r()-.5)*2.5,c=o+trend+(r()-.5)*4,h=Math.max(o,c)+.6+r()*2.8,l=Math.min(o,c)-.6-r()*2.8;if(i===31&&p<19){if(p===2||p===3){c=o-.3;h=price+7;l=price-1.3}else if([1,4].includes(p)){c=o+.3;l=price-7;h=price+1.3}else if(p===0){c=o+(r()-.5)*.3;h=o+3;l=o-3}}price=c;a.push({o:o,c:c,h:h,l:l})}return a}
+function data(index,p){
+ const r=rng(index*7919+p*104729+173),base=100+(p%7)*17+(index%PER)*.11,scale=1+(index%13)*.015;
+ const shapes=[
+ [[0,100],[4,106],[8,100],[12,115],[17,105],[22,115.2],[27,101],[33,96]],
+ [[0,120],[5,106],[10,94],[15,106],[20,94.5],[26,111],[33,121]],
+ [[0,100],[4,112],[8,105],[13,124],[17,106],[22,115],[27,106],[33,99]],
+ [[0,120],[5,108],[9,115],[14,92],[18,112],[23,103],[28,114],[33,123]],
+ [[0,96],[4,110],[8,102],[12,110],[16,104],[20,110],[24,107],[28,110],[33,114]],
+ [[0,116],[4,100],[8,108],[12,100],[16,105],[20,100],[24,103],[28,100],[33,95]],
+ [[0,96],[4,112],[8,102],[12,108],[16,104],[20,122],[24,106],[28,113],[33,98]],
+ [[0,116],[4,102],[8,112],[12,108],[16,91],[20,109],[24,103],[28,112],[33,122]],
+ [[0,96],[4,112],[8,101],[12,112],[16,104],[20,112],[24,107],[28,112],[33,118]],
+ [[0,116],[4,100],[8,109],[12,100],[16,105],[20,100],[24,103],[28,100],[33,94]],
+ [[0,116],[4,102],[8,111],[12,104],[16,108],[20,105],[24,107],[28,106],[33,117]],
+ [[0,90],[6,100],[12,116],[16,132],[20,126],[24,129],[28,123],[33,138]],
+ [[0,138],[6,126],[12,108],[16,90],[20,95],[24,92],[28,98],[33,82]],
+ [[0,120],[4,110],[8,100],[12,93],[16,90],[20,94],[24,104],[28,113],[30,108],[33,116]]
+ ];
+ let closes=[];
+ if(p>=15){const pts=shapes[p-15];for(let i=0;i<34;i++){let j=0;while(j<pts.length-2&&i>pts[j+1][0])j++;const x0=pts[j][0],y0=pts[j][1],x1=pts[j+1][0],y1=pts[j+1][1],t=(i-x0)/(x1-x0);closes.push(base+(y0+(y1-y0)*t+(r()-.5)*.9-100)*scale)}}
+ else{const slope=[-.55,-.72,-.55,.72,.72,-.65,.68,-.65,.68,-.72,.72,.8,-.8,.35,.08][p];for(let i=0;i<34;i++)closes.push(base+(i-16)*slope*scale+(r()-.5)*1.1)}
+ const bars=[];for(let i=0;i<34;i++){const c=closes[i],o=i?closes[i-1]+(r()-.5)*1.4:c+(r()-.5);bars.push({o,c,h:Math.max(o,c)+.7+r()*1.4,l:Math.min(o,c)-.7-r()*1.4})}
+ const put=(i,o,c,up=1,down=1)=>{bars[i]={o:base+o*scale,c:base+c*scale,h:base+(Math.max(o,c)+up)*scale,l:base+(Math.min(o,c)-down)*scale}};
+ if(p===0)put(33,1,1.04,3.1,2.8);
+ if(p===1)put(33,0,1.7,1.1,7.5);
+ if(p===2)put(33,0,.35,7.5,1.1);
+ if(p===3)put(33,0,-.25,7.5,1);
+ if(p===4)put(33,0,.35,1,7.5);
+ if(p===5){put(32,2,-2);put(33,-2.5,3)}
+ if(p===6){put(32,-2,2);put(33,2.5,-3)}
+ if(p===7){put(32,2,-2);put(33,-2.7,1.2)}
+ if(p===8){put(32,-2,2);put(33,2.7,-1.2)}
+ if(p===9){put(31,2,-2.5);put(32,-.5,-.2,1.2,1.2);put(33,-1.5,3.2)}
+ if(p===10){put(31,-2,2.5);put(32,.5,.2,1.2,1.2);put(33,1.5,-3.2)}
+ if(p===11){put(31,-3,-.5);put(32,-1,1.5);put(33,.5,3.2)}
+ if(p===12){put(31,3,.5);put(32,1,-1.5);put(33,-.5,-3.2)}
+ if(p===13)put(33,-4,4,.15,.15);
+ if(p===14)put(33,0,.18,3.2,3);
+ return bars;
+}
 function svgFor(index,p){const d=data(index,p),pad=130,top=160,bottom=980,left=120,right=2020,lo=Math.min.apply(null,d.map(x=>x.l)),hi=Math.max.apply(null,d.map(x=>x.h)),span=hi-lo||1,y=v=>bottom-(v-lo)/span*(bottom-top),step=(right-left)/d.length,bw=step*.48;let candles='',grid='';d.forEach((v,i)=>{const x=left+i*step+step/2,up=v.c>=v.o,col=up?'#16866b':'#c65c66',yt=y(Math.max(v.o,v.c)),yb=y(Math.min(v.o,v.c));candles+='<line x1="'+x+'" y1="'+y(v.h)+'" x2="'+x+'" y2="'+y(v.l)+'" stroke="'+col+'" stroke-width="5"/><rect x="'+(x-bw/2)+'" y="'+yt+'" width="'+bw+'" height="'+Math.max(5,yb-yt)+'" rx="3" fill="'+col+'"/>'});for(let i=0;i<6;i++){let yy=top+i*(bottom-top)/5,val=hi-i*(hi-lo)/5;grid+='<line x1="'+left+'" y1="'+yy+'" x2="'+right+'" y2="'+yy+'" stroke="#bba99c" stroke-opacity=".3" stroke-width="2"/><text x="2040" y="'+(yy+8)+'" font-size="26" fill="#89776c">'+val.toFixed(2)+'</text>'}const name=P[p][0],id='chart'+index;return '<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+name+' उदाहरण '+(index+1)+'"><rect width="2140" height="1200" fill="#f7efe8"/><text x="120" y="78" font-family="sans-serif" font-size="42" font-weight="700" fill="#6d4545">'+name+' · अध्ययन उदाहरण #'+(index+1)+'</text><text x="120" y="122" font-family="sans-serif" font-size="25" fill="#8b776c">काल्पनिक OHLC डेटा · शैक्षिक उपयोग · '+P[p][1]+'</text>'+grid+candles+'<line x1="120" y1="980" x2="2020" y2="980" stroke="#8c7769" stroke-width="3"/><text x="120" y="1080" font-family="sans-serif" font-size="25" fill="#8b776c">34 कैंडल · उदाहरण '+(index+1)+' / 5000</text><text x="120" y="1130" font-family="sans-serif" font-size="22" fill="#8b776c">2140 × 1200 px · पुष्टि अगले price action से करें</text></svg>'}
 function matches(p){return(filter==='सभी'||P[p][1]===filter)&&(!query||P[p].join(' ').toLowerCase().includes(query.toLowerCase()))}
 function render(){let p=Math.floor(current/PER),v=current%PER,x=P[p];$('chartCount').textContent='5,000 अलग अध्ययन उदाहरण · '+P.length+' मुख्य पैटर्न · हर पैटर्न के 200 अलग डेटा सेट';$('chartNumber').textContent='उदाहरण '+(current+1)+' / 5,000';$('chartName').textContent=x[0];$('chartCategory').textContent=x[1];$('chartSvg').innerHTML=svgFor(current,p);$('chartWhy').textContent=x[2];$('chartHow').textContent=x[3];$('chartAction').textContent=x[4];$('chartExample').textContent=x[5];$('chartPatternCount').textContent='पैटर्न '+(p+1)+' / '+P.length+' · संस्करण '+(v+1)+' / '+PER;$('chartPrev').disabled=current===0;$('chartNext').disabled=current===TOTAL-1}
