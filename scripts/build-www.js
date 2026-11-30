@@ -4,6 +4,7 @@ const root = path.resolve(__dirname, "..");
 const out = path.join(root, "www");
 const files = [
   "index.html",
+  "api-config.js",
   "app.js",
   "menu.js",
   "service-worker.js",
