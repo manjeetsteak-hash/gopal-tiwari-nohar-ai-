@@ -32,6 +32,7 @@ export default {
     if (url.pathname === "/health" && request.method === "GET") {
       return json({ ok: true, version: VERSION, providers: { gemini: Boolean(env.GEMINI_API_KEY) } }, 200, cors);
     }
+    if (request.method === "GET" && env.ASSETS) return env.ASSETS.fetch(request);
     if (request.method !== "POST") return json({ error: "Not found" }, 404, cors);
     if (!cors["Access-Control-Allow-Origin"]) return json({ error: "Origin not allowed" }, 403, cors);
     if (env.APP_TOKEN && request.headers.get("X-App-Token") !== env.APP_TOKEN) {
