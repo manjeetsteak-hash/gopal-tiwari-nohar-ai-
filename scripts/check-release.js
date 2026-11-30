@@ -3,8 +3,13 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const root = path.resolve(__dirname, '..');
 const read = p => fs.readFileSync(path.join(root, p), 'utf8');
-const required = ['index.html','app.js','menu.js','service-worker.js','manifest.webmanifest','icon.svg','worker/index.js','wrangler.toml','scripts/build-www.js'];
+const required = ['index.html','app.js','menu.js','service-worker.js','manifest.webmanifest','icon.svg','worker/index.js','share-market-data.js','wrangler.toml','scripts/build-www.js'];
 for (const file of required) if (!fs.existsSync(path.join(root,file))) throw new Error('Missing required file: '+file);
+const vm=require('node:vm');
+const courseContext={};
+vm.runInNewContext(read('share-market-data.js')+';globalThis.__shareLessons=shareLessons;',courseContext);
+if(courseContext.__shareLessons.length!==200)throw new Error('Share market course must contain exactly 200 lessons');
+for(const lesson of courseContext.__shareLessons){if(!lesson.title||!lesson.learn||!lesson.examples||!lesson.answer||lesson.options.length<2)throw new Error('Incomplete share lesson: '+lesson.id);}
 const manifest=JSON.parse(read('manifest.webmanifest'));
 for(const icon of manifest.icons||[])if(!fs.existsSync(path.join(root,icon.src)))throw new Error('Manifest icon missing: '+icon.src);
 const sw=read('service-worker.js');
