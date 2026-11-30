@@ -1,5 +1,7 @@
 name: Deploy Nohar AI Cloudflare Worker
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 jobs:
   deploy:
