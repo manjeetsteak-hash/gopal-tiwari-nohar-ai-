@@ -16,7 +16,10 @@ const drawer=document.createElement('aside');drawer.id='topicDrawer';drawer.setA
 <button data-go="academy"><span>🎓</span> फॉरेक्स सीखें</button>
 <button data-go="tools"><span>🧰</span> 293 टूल्स</button>
 <button data-go="library"><span>📚</span> मुफ़्त पुस्तकालय</button>
-<button data-go="offline"><span>📥</span> ऑफ़लाइन</button>
+<button data-go="offline"><span>📥</span> ऑफ़लाइन पुरानी चैट</button>
+<button data-go="privacy"><span>🔒</span> Privacy Policy</button>
+<button data-go="about"><span>ℹ️</span> About</button>
+<button data-go="contact"><span>✉️</span> संपर्क</button>
 </nav>
 <div class="drawer-foot drawer-list">
 <button data-go="cfg"><span>⚙️</span> सेटिंग</button>
