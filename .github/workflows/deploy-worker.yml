@@ -33,17 +33,29 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
-      - name: Verify live Cloudflare app and Worker endpoints
+      - name: Verify live Worker health
         env:
           BASE_URL: https://nohar-ai-api.manjeetsteak.workers.dev
         run: |
           set -euo pipefail
-          curl -fsS --retry 6 --retry-all-errors --retry-delay 3 "$BASE_URL/health" -o /tmp/nohar-health.json
+          curl -fsS --retry 4 --retry-all-errors --retry-delay 2 "$BASE_URL/health" -o /tmp/nohar-health.json
           node -e 'const d=require("/tmp/nohar-health.json"); if(!d.ok || !d.providers?.gemini) process.exit(1); console.log("Worker health OK; Gemini secret detected.");'
-          curl -fsS --retry 6 --retry-all-errors --retry-delay 3 "$BASE_URL/api/models" -o /tmp/nohar-models.json
+
+      - name: Verify live AI model availability
+        env:
+          BASE_URL: https://nohar-ai-api.manjeetsteak.workers.dev
+        run: |
+          set -euo pipefail
+          curl -fsS --retry 4 --retry-all-errors --retry-delay 2 "$BASE_URL/api/models" -o /tmp/nohar-models.json
           node -e 'const d=require("/tmp/nohar-models.json"); if(!d.models?.some(m=>m.id==="auto" && m.available)) process.exit(1); console.log("AI model endpoint OK.");'
-          curl -fsS --retry 6 --retry-all-errors --retry-delay 3 "$BASE_URL/" -o /tmp/nohar-index.html
-          grep -q 'chart5000-patterns2' /tmp/nohar-index.html
-          curl -fsS --retry 6 --retry-all-errors --retry-delay 3 "$BASE_URL/chart-academy.js?v=chart5000-patterns2" -o /tmp/nohar-chart.js
-          grep -q 'function data(index,p)' /tmp/nohar-chart.js
+
+      - name: Verify live app and Chart Academy assets
+        env:
+          BASE_URL: https://nohar-ai-api.manjeetsteak.workers.dev
+        run: |
+          set -euo pipefail
+          curl -fsS --retry 4 --retry-all-errors --retry-delay 2 "$BASE_URL/" -o /tmp/nohar-index.html
+          grep -Fq 'chart5000-patterns2' /tmp/nohar-index.html
+          curl -fsS --retry 4 --retry-all-errors --retry-delay 2 "$BASE_URL/chart-academy.js?v=chart5000-patterns2" -o /tmp/nohar-chart.js
+          grep -Fq 'function data(index,p)' /tmp/nohar-chart.js
           echo "Live app and Chart Academy assets verified."
