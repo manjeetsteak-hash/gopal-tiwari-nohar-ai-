@@ -107,12 +107,12 @@ const setSend=on=>{const s=$('send');s.textContent=on?'⏹':'➤';s.setAttribute
 function addBtn(out,label,fn){const b=document.createElement('button');b.className='chip';b.textContent=label;b.style.marginTop='8px';b.onclick=()=>{b.disabled=true;fn()};out.appendChild(document.createElement('br'));out.appendChild(b)}
 async function run(text,out,st,opts){
   const base=wurl(),pt=paint(out),t0=performance.now();opts=opts||{};
-  if(location.protocol==='capacitor:'&&!base)throw Error('Android ऐप में Node server URL अभी सेट नहीं है। Server deploy होने के बाद NOHAI_API_ORIGIN configure करके APK बनाएँ।');
   if(!opts.append){st.acc='';st.srcs=[];st.notice='';st.t1=undefined}
   const _set=pt.set;pt.set=t=>{if(st.t1===undefined)st.t1=performance.now();_set(t)};
   out.className='m a';if(!st.acc)out.textContent='…';
   ctl=new AbortController();const sig=ctl.signal;setSend(true);
   try{
+    if(location.protocol==='capacitor:'&&!base)throw Error('Android ऐप में Node server URL अभी सेट नहीं है। Server deploy होने के बाद NOHAI_API_ORIGIN configure करके APK बनाएँ।');
     {
       const body={prompt:text,history:hist.slice(-12),mode:$('mode').value,attachments:atts,stream:false};
       if(opts.exclude&&opts.exclude.length)body.exclude=opts.exclude;if(opts.continueFrom)body.continueFrom=opts.continueFrom;
