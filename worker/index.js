@@ -1,5 +1,6 @@
-const VERSION = "1.0.0";
-const MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
+const VERSION = "1.1.0";
+// Start with the lightweight model for short response times; keep Flash as fallback.
+const MODELS = ["gemini-3.1-flash-lite", "gemini-3.8-flash"];
 
 function corsHeaders(request, env) {
   const origin = request.headers.get("Origin") || "";
@@ -44,9 +45,18 @@ export default {
     const prompt = String(body?.prompt || "").trim();
     if (!prompt) return json({ error: "Prompt is required" }, 400, cors);
     if (prompt.length > 30000) return json({ error: "Prompt is too long" }, 413, cors);
-    const contents = cleanHistory(body.history);
+    const history = Array.isArray(body.history) ? body.history : [];
+    const attachments = Array.isArray(body.attachments) ? body.attachments : [];
+    // Instant greeting response: no upstream model round-trip needed.
+    if (!history.length && !attachments.length && /^(hi|hello|hey|hiya|namaste|नमस्ते|नमस्कार|हेलो|हाय)[.!?\s🙏😊]*$/i.test(prompt)) {
+      return json({ reply: "नमस्ते! 😊 बताइए, मैं आपकी क्या मदद करूँ?", sources: [], notice: "" }, 200, cors, {
+        "X-AI-Provider": "instant",
+        "X-AI-Model": "greeting-fast-path"
+      });
+    }
+    const contents = cleanHistory(history);
     const parts = [{ text: prompt }];
-    for (const attachment of (Array.isArray(body.attachments) ? body.attachments.slice(0, 3) : [])) {
+    for (const attachment of (attachments.slice(0, 3))) {
       if (attachment?.type === "image" && typeof attachment.data === "string" &&
           attachment.data.length <= 8_000_000 &&
           ["image/jpeg", "image/png", "image/webp"].includes(attachment.mimeType)) {
@@ -65,10 +75,11 @@ export default {
         upstream = await fetch(endpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
+          signal: AbortSignal.timeout(8000),
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: "You are Gopal Tiwari Nohar AI. Reply naturally in the language used by the user (Hindi, English, or Hinglish). Be accurate. Never invent live prices or facts. Finance and forex content is educational, not financial advice. Never ask for passwords, OTPs, or bank details." }] },
             contents,
-            generationConfig: { temperature: 0.7, maxOutputTokens: 2048 }
+            generationConfig: { temperature: 0.5, maxOutputTokens: 768 }
           })
         });
       } catch {
