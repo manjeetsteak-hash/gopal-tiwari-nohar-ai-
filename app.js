@@ -147,11 +147,11 @@ async function ask(){
 let atts=[];
 
 async function generateImage(){
-  const prompt=$('q').value.trim()||prompt('किस तरह की तस्वीर बनानी है?');
+  const imagePrompt=$('q').value.trim()||window.prompt('किस तरह की तस्वीर बनानी है?');
   if(!prompt)return;
   $('fstat').textContent='तस्वीर बनाई जा रही है…';
   try{
-    const r=await fetch(wurl()+'/api/image',{method:'POST',headers:hdr(),body:JSON.stringify({prompt})});
+    const r=await fetch(wurl()+'/api/image',{method:'POST',headers:hdr(),body:JSON.stringify({prompt:imagePrompt})});
     const d=await r.json();if(!r.ok)throw Error(d.error||'तस्वीर नहीं बन पाई');
     const box=document.createElement('div');box.className='m a';
     if(d.text){const p=document.createElement('p');p.textContent=d.text;box.appendChild(p)}
@@ -181,15 +181,17 @@ $('screenRead').onclick=readSharedScreen;
 async function createPdf(){
   const last=[...log.querySelectorAll('.m.a')].filter(x=>!x.textContent.includes('…')).pop();
   if(!last){$('fstat').textContent='PDF बनाने के लिए पहले AI का जवाब चाहिए।';return}
+  let wrap=null;
   try{
     $('fstat').textContent='PDF तैयार हो रही है…';
     await lazy('https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js');
-    const wrap=document.createElement('div');wrap.style.cssText='background:#fff;color:#222;padding:24px;width:720px;font-family:Arial,sans-serif;line-height:1.6';
+    wrap=document.createElement('div');wrap.style.cssText='background:#fff;color:#222;padding:24px;width:720px;font-family:Arial,sans-serif;line-height:1.6';
     const title=document.createElement('h2');title.textContent='Gopal Tiwari Nohar AI';wrap.appendChild(title);
     const copy=last.cloneNode(true);copy.querySelectorAll('button').forEach(x=>x.remove());copy.style.cssText='max-width:none;color:#222;background:#fff';wrap.appendChild(copy);document.body.appendChild(wrap);
     await html2pdf().set({margin:10,filename:'gopal-tiwari-nohar-ai.pdf',image:{type:'jpeg',quality:.95},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from(wrap).save();
-    wrap.remove();$('fstat').textContent='PDF डाउनलोड हो गई।';
+    $('fstat').textContent='PDF डाउनलोड हो गई।';
   }catch(e){$('fstat').textContent='PDF नहीं बनी: '+e.message}
+  finally{if(wrap)wrap.remove()}
 }
 $('makePdf').onclick=createPdf;
 
