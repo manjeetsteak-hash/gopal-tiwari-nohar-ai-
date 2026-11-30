@@ -3,5 +3,5 @@ const shareLessonModules = [["बाज़ार की बुनियाद","
 const shareLessons = shareLessonModules.flatMap((m,mi)=>m[6].map((title,ti)=>({
  id:mi*10+ti+1,module:m[0],level:m[1],title,
  learn:m[2]+"\n\nइस पाठ का focus: "+title+"। इस concept को परिभाषा, कारण, calculation, real-world use और limitation के साथ समझें।",
- examples:m[3],remember:m[4],question:m[5][0],options:m[5].slice(1),answer:m[6]
+ examples:m[3],remember:m[4],question:m[5][0],options:m[5].slice(1),answer:m[5][1]
 })));
