@@ -14,7 +14,8 @@
     "test:all": "node scripts/check-release.js",
     "check": "node scripts/check-release.js",
     "worker:deploy": "npx wrangler deploy",
-    "start": "node server.js"
+    "start": "node server.js",
+    "prestart": "npm run build:www"
   },
   "dependencies": {
     "@capacitor/android": "^6.2.0",
