@@ -162,7 +162,7 @@ async function generateImage(){
 }
 $('makeImage').onclick=generateImage;
 async function readSharedScreen(){
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){$('fstat').textContent='इस Android WebView में स्क्रीन शेयर उपलब्ध नहीं है। Chrome में ऐप खोलकर कोशिश करें।';return}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){$('fstat').textContent='इस फोन में live screen capture उपलब्ध नहीं है। दूसरी ऐप का screenshot लेकर नीचे चुनें; मैं उसे पढ़ दूँगा।';setQ('इस स्क्रीनशॉट को पढ़कर समझाओ और जरूरी टेक्स्ट/त्रुटियाँ बताओ।');$('file').click();return}
   try{
     $('fstat').textContent='स्क्रीन शेयर चुनें और अनुमति दें…';
     const stream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:1},audio:false});
