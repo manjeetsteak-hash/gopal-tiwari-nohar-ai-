@@ -3,11 +3,11 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch{return d}},set(k,v){try{localStorage.setItem(k,v);return true}catch{return false}}};
-const wurl=()=>((store.get('gtn15_worker','').trim()||'https://nohar-ai-api.manjeetsteak.workers.dev').replace(/\/$/,''));
+const wurl=()=>location.protocol==='capacitor:'?'https://nohar-ai-api.manjeetsteak.workers.dev':location.origin;
 let hist=[];try{hist=JSON.parse(store.get('gtn15_chat','[]'))}catch{}
 const saveHist=()=>{if(!store.set('gtn15_chat',JSON.stringify(hist.slice(-40)))){const f=document.getElementById('fstat');if(f)f.textContent='⚠ फोन का स्टोरेज/ब्राउज़र स्टोरेज भर गया; पुरानी चैट हटाइए।'}};
 
-function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));if(id==='cfg'){$('theme').value=store.get('gtn15_theme','auto');$('fsize').value=store.get('gtn15_fs','m');$('mlang').value=mlang();$('wurl').value=wurl();$('gkey').value=store.get('gtn15_gkey','');$('qkey').value=store.get('gtn15_qkey','');$('okey').value=store.get('gtn15_okey','');$('mkey').value=store.get('gtn15_mkey','');$('ckey').value=store.get('gtn15_ckey','')}if(id==='offline')offline();if(id==='chats')rChats();if(MK[id])mkLoad(id);if(id==='academy')initAcad();if(id==='library'){rShelf();if(!$('lres').children.length)libGo(0)}if(id==='tools')initTools();if(id==='cfg')$('wtok').value=store.get('gtn15_token','')}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));if(id==='cfg'){$('theme').value=store.get('gtn15_theme','auto');$('fsize').value=store.get('gtn15_fs','m');$('mlang').value=mlang()}if(id==='offline')offline();if(id==='chats')rChats();if(MK[id])mkLoad(id);if(id==='academy')initAcad();if(id==='library'){rShelf();if(!$('lres').children.length)libGo(0)}if(id==='tools')initTools();}
 let depth=0,curScreen='home';
 function go(id,pop){if(!pop&&id!==curScreen){try{history.pushState({s:id},'');depth++}catch{}}curScreen=id;show(id);const sc=$(id);if(sc){const l=sc.querySelector('#log,.panel,.mk');if(l&&id!=='chat')l.scrollTop=0}}
 function back(){if(depth>0)history.back();else go('home',true)}
@@ -134,13 +134,13 @@ async function run(text,out,st,opts){
   try{
     if(!base){await direct(text,st,sig,pt,opts);pt.flush()}
     else{
-      const body={prompt:text,history:hist.slice(-12),mode:$('mode').value,webSearch:$('web').checked&&!opts.continueFrom,attachments:atts,stream:$('mode').value!=='ensemble'||!!opts.continueFrom};
+      const body={prompt:text,history:hist.slice(-12),mode:$('mode').value,attachments:atts,stream:false};
       if(opts.exclude&&opts.exclude.length)body.exclude=opts.exclude;if(opts.continueFrom)body.continueFrom=opts.continueFrom;
       const r=await fetch(base,{method:'POST',headers:hdr(),signal:sig,body:JSON.stringify(body)});
       const ct=r.headers.get('Content-Type')||'';st.provider=r.headers.get('X-AI-Provider')||st.provider;st.model=r.headers.get('X-AI-Model')||st.model;
       if(!r.ok){let m='';try{m=(await r.json()).error||''}catch{}throw Error(m||('सर्वर त्रुटि '+r.status))}
       if(ct.includes('event-stream')){await readSSE(r,d=>{if(d.error)throw Error(d.error);if(d.sources)st.srcs=d.sources;if(d.notice)st.notice=d.notice;if(d.text){st.acc+=d.text;pt.set(st.acc)}})}
-      else{const d=await r.json();st.acc=d.reply||'';st.srcs=d.sources||[];if(d.notice)st.notice=d.notice;if(d.contributors)st.acc+='\n\nAI: '+d.contributors.join(', ')}
+      else{const d=await r.json();if(!r.ok)throw Error(d.error||'सर्वर से जवाब नहीं मिला');st.acc=d.reply||'';st.srcs=d.sources||[];if(d.notice)st.notice=d.notice;if(d.contributors)st.acc+='\n\nAI: '+d.contributors.join(', ')}
       if(!st.acc)throw Error('खाली जवाब मिला');pt.flush()}
     mdInto(out,st.acc);
     if(st.srcs.length){const s=document.createElement('div');s.className='src';st.srcs.forEach(x=>{if(!/^https?:\/\//.test(x.url))return;const a=document.createElement('a');a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=x.title||x.url;s.appendChild(a);s.appendChild(document.createElement('br'))});out.appendChild(s)}
@@ -152,20 +152,20 @@ async function run(text,out,st,opts){
     if(err.name==='AbortError'){if(st.acc){out.textContent=st.acc+'\n\n[रोका गया]';hist.push({role:'user',content:text},{role:'assistant',content:st.acc});saveHist()}else{out.className='m e';out.textContent='रोका गया।'}}
     else if(st.acc&&st.acc!==(opts.continueFrom||'')){const part=st.acc,prov=st.provider;out.className='m a';out.textContent=part+'\n\n⚠ जवाब बीच में रुक गया: '+err.message;
       addBtn(out,'↻ दूसरे AI से जारी रखें',()=>{out.textContent=part;run(text,out,st,{append:true,continueFrom:part,exclude:[...(opts.exclude||[]),...(prov?[prov]:[])]})})}
-    else{out.className='m e';out.textContent=(st.acc?st.acc+'\n\n':'')+'जवाब नहीं मिला: '+err.message;const o2=opts;addBtn(out,'↻ दोबारा कोशिश करें',()=>run(text,out,st,o2))}}
+    else{out.className='m e';out.textContent=(st.acc?st.acc+'\n\n':'')+'जवाब नहीं मिला। कृपया थोड़ी देर बाद फिर कोशिश करें। ('+String(err.message).slice(0,180)+')';const o2=opts;addBtn(out,'↻ दोबारा कोशिश करें',()=>run(text,out,st,o2))}}
   finally{ctl=null;setSend(false);atts=[];$('fstat').textContent=''}
 }
 async function ask(){
   if(ctl){ctl.abort();return}
   const text=$('q').value.trim();if(!text)return;
   if(navigator.onLine===false){bubble('e','इंटरनेट बंद है। चालू करके दोबारा भेजें (आपका सवाल बॉक्स में रखा है)।');return}
-  if(!wurl()&&!Object.values(DKEYS).some(k=>store.get(k,''))){bubble('e','पहले बैकएंड सेटिंग में अपनी कोई AI key (Gemini/Groq/Mistral/Cerebras/OpenRouter) (या Worker URL) जोड़ें।');return}
+  
   setQ('');bubble('u',text);const out=bubble('a','…');
   await run(text,out,{acc:'',srcs:[]})
 }
 
 let atts=[];
-const hdr=()=>{const x={'Content-Type':'application/json'},t=store.get('gtn15_token','');if(t)x['X-App-Token']=t;return x};
+const hdr=()=>({'Content-Type':'application/json'});
 const loadScript=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(Error('लाइब्रेरी लोड नहीं हुई, इंटरनेट जाँचिए'));document.head.appendChild(s)});
 const _lz={};const lazy=src=>_lz[src]||(_lz[src]=loadScript(src).catch(e=>{delete _lz[src];throw e}));
 function imgB64(f){return new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.85).split(',')[1])};im.onerror=()=>no(Error('फोटो नहीं खुली'));im.src=u})}
@@ -312,9 +312,9 @@ $('wsave').onclick=async()=>{
 };
 
 function offline(){
-  $('offmsg').textContent=('serviceWorker' in navigator)&&navigator.serviceWorker.controller?'ऐप का ढाँचा इस फ़ोन में सेव है।':'अभी सेव नहीं हुआ। एक बार इंटरनेट पर खोलकर दोबारा आइए।';
+  $('offmsg').textContent=('serviceWorker' in navigator)&&navigator.serviceWorker.controller?'ऐप का ढाँचा सेव है। पुरानी चैट फोन में उपलब्ध हैं।':'अभी ऐप सेव नहीं हुआ। एक बार इंटरनेट पर खोलकर दोबारा आइए।';
 }
-let _warm=0;function warm(){const b=wurl();if(!b||Date.now()-_warm<120000)return;_warm=Date.now();try{const o=new URL(b).origin;if(!document.querySelector('link[rel=preconnect][href="'+o+'"]')){const l=document.createElement('link');l.rel='preconnect';l.href=o;l.crossOrigin='anonymous';document.head.appendChild(l)}}catch{}fetch(b+'/health',{cache:'no-store'}).catch(()=>{})}
+let _warm=0;function warm(){const b=location.origin;if(Date.now()-_warm<120000)return;_warm=Date.now();try{const o=new URL(b).origin;if(!document.querySelector('link[rel=preconnect][href="'+o+'"]')){const l=document.createElement('link');l.rel='preconnect';l.href=o;l.crossOrigin='anonymous';document.head.appendChild(l)}}catch{}fetch(b+'/health',{cache:'no-store'}).catch(()=>{})}
 setTimeout(warm,600);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')warm()});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./service-worker.js').catch(()=>{});
 })();
