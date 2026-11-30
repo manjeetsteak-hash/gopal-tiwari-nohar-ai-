@@ -1,5 +1,5 @@
 // Shell offline cache, stale-while-revalidate: पुराना cache तुरंत, पीछे से नया। AI जवाब इंटरनेट पर निर्भर।
-const CACHE='gtn-ai-shell-v33-1-0';
+const CACHE='gtn-ai-shell-v33-1-1';
 const FILES=['./','./index.html','./app.js','./manifest.webmanifest','./icon.svg','./forex-data.js','./tools-data.js'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
