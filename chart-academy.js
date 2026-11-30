@@ -48,7 +48,8 @@ function data(index,p){
  if(p>=15){const pts=shapes[p-15];for(let i=0;i<34;i++){let j=0;while(j<pts.length-2&&i>pts[j+1][0])j++;const x0=pts[j][0],y0=pts[j][1],x1=pts[j+1][0],y1=pts[j+1][1],t=(i-x0)/(x1-x0);closes.push(base+(y0+(y1-y0)*t+(r()-.5)*.9-100)*scale)}}
  else{const slope=[-.55,-.72,-.55,.72,.72,-.65,.68,-.65,.68,-.72,.72,.8,-.8,.35,.08][p];for(let i=0;i<34;i++)closes.push(base+(i-16)*slope*scale+(r()-.5)*1.1)}
  const bars=[];for(let i=0;i<34;i++){const c=closes[i],o=i?closes[i-1]+(r()-.5)*1.4:c+(r()-.5);bars.push({o,c,h:Math.max(o,c)+.7+r()*1.4,l:Math.min(o,c)-.7-r()*1.4})}
- const put=(i,o,c,up=1,down=1)=>{bars[i]={o:base+o*scale,c:base+c*scale,h:base+(Math.max(o,c)+up)*scale,l:base+(Math.min(o,c)-down)*scale}};
+ const level=closes[30];
+ const put=(i,o,c,up=1,down=1)=>{bars[i]={o:level+o*scale,c:level+c*scale,h:level+(Math.max(o,c)+up)*scale,l:level+(Math.min(o,c)-down)*scale}};
  if(p===0)put(33,1,1.04,3.1,2.8);
  if(p===1)put(33,0,1.7,1.1,7.5);
  if(p===2)put(33,0,.35,7.5,1.1);
