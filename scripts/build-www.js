@@ -5,6 +5,7 @@ const out = path.join(root, "www");
 const files = [
   "index.html",
   "app.js",
+  "menu.js",
   "service-worker.js",
   "manifest.webmanifest",
   "icon.svg",
