@@ -1,19 +1,28 @@
-# Gopal Tiwari Nohar AI — Node.js पर चलाने और Render पर deploy करने के निर्देश
+# Gopal Tiwari Nohar AI — स्थानीय Node.js पर चलाएँ
 
-## अपने कंप्यूटर पर चलाएँ
-1. Node.js 20 या नया और Git इंस्टॉल करें।
-2. GitHub से यह repository डाउनलोड/clone करें।
-3. टर्मिनल में repository फ़ोल्डर खोलें।
-4. `npm install`
-5. `npm run build:www`
-6. `GEMINI_API_KEY` नाम का environment variable सेट करें। Windows PowerShell में: `$env:GEMINI_API_KEY="अपनी-key"`; macOS/Linux में: `export GEMINI_API_KEY="अपनी-key"`
-7. `npm start` चलाएँ और ब्राउज़र में `http://localhost:3000` खोलें।
+यह तरीका केवल अपने कंप्यूटर पर परीक्षण के लिए है। सार्वजनिक ऐप की hosting Cloudflare Workers पर ही रहती है।
 
-## Render की मुफ़्त hosting
-1. https://render.com पर GitHub से साइन इन करें।
-2. New + → Blueprint चुनें और इस repository को connect करें। Render `render.yaml` पढ़कर Node web service बनाएगा।
-3. Service के Environment में `GEMINI_API_KEY` जोड़ें। `APP_ORIGIN` में deploy होने के बाद मिले ऐप का पूरा HTTPS URL डालें (जैसे `https://gopal-tiwari-nohar-ai.onrender.com`)।
-4. Deploy पूरा होने पर `/health` खोलें। `providers.gemini: true` दिखना चाहिए।
-5. Render की free service कुछ समय उपयोग न होने पर sleep हो सकती है; पहली request शुरू होने में देर लग सकती है।
+## आवश्यक चीज़ें
+- Node.js 20 या नया
+- Git
 
-API key कभी GitHub code, ऐप या chat में न डालें। इसे केवल Render Environment में रखें।
+## चलाने के चरण
+1. GitHub repository clone या ZIP डाउनलोड करें।
+2. repository folder में terminal खोलें।
+3. dependencies इंस्टॉल करें: `npm install`
+4. PWA files बनाएँ: `npm run build:www`
+5. local static preview चलाएँ: `npm run web:serve`
+6. terminal में दिखा local URL ब्राउज़र में खोलें।
+
+## AI Worker
+AI chat और image generation के लिए deployed Cloudflare Worker इस्तेमाल होता है:
+https://nohar-ai-api.manjeetsteak.workers.dev
+
+Gemini API key केवल Cloudflare Worker secret में रखी जाती है। उसे frontend, repository, local browser storage या chat में न डालें।
+
+## मुख्य live links
+- App: https://nohar-ai-api.manjeetsteak.workers.dev/
+- Health: https://nohar-ai-api.manjeetsteak.workers.dev/health
+- Models: https://nohar-ai-api.manjeetsteak.workers.dev/api/models
+
+Hosting बदलने, paid service जोड़ने या Render का उपयोग करने की कोई आवश्यकता नहीं है।
