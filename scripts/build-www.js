@@ -24,5 +24,5 @@ for (const file of files) {
   if (!fs.existsSync(src)) throw new Error("Required web asset is missing: " + file);
   fs.copyFileSync(src, path.join(out, file));
 }
-fs.writeFileSync(path.join(out, 'api-config.js'), 'window.NOHAI_API_ORIGIN = ' + JSON.stringify(process.env.NOHAI_API_ORIGIN || '') + ';\\n');
+fs.writeFileSync(path.join(out, 'api-config.js'), 'window.NOHAI_API_ORIGIN = ' + JSON.stringify(process.env.NOHAI_API_ORIGIN || '') + ';\n');
 console.log('Built web app into www/ (' + files.length + ' files).');
