@@ -14,7 +14,7 @@ function go(id,pop){if(!pop&&id!==curScreen){try{history.pushState({s:id},'');de
 function back(){if(depth>0)history.back();else go('home',true)}
 try{history.replaceState({s:'home'},'')}catch{}
 addEventListener('popstate',e=>{const sid=(e.state&&e.state.s)||'home';if(depth>0)depth--;go($(sid)&&$(sid).classList.contains('screen')?sid:'home',true)});
-document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(!t)return;if(t.dataset.go==='home'&&t.closest('.bar'))back();else go(t.dataset.go)});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(!t)return;if(t.dataset.go==='home'&&t.closest('.bar'))back();else{if(t.dataset.go==='academy'){acadType=t.dataset.course==='forex'?'forex':'share';const s=$('shareCourse'),f=$('forexCourse');if(s&&f){s.classList.toggle('on',acadType==='share');f.classList.toggle('on',acadType==='forex')}}go(t.dataset.go)}});
 
 
 
