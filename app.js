@@ -126,6 +126,7 @@ async function run(text,out,st,opts){
     {const f=document.createElement('div');f.className='src';f.dataset.timing='1';const tot=((performance.now()-t0)/1000).toFixed(1);f.textContent='⚡ '+(st.t1!==undefined?((st.t1-t0)/1000).toFixed(1)+'s पहला शब्द · ':'')+tot+'s कुल'+((st.model||st.provider)?' · '+(st.model||st.provider):'')+(st.notice?'\nℹ '+st.notice:'');out.appendChild(f)}
     addActs(out,text,st.acc);
     hist.push({role:'user',content:text},{role:'assistant',content:st.acc});saveHist();
+    if(liveVoiceOn)speakText(st.acc,()=>{if(liveVoiceOn){liveRestart=true;startLiveRecognition()}});
   }catch(err){
     pt.flush();
     if(err.name==='AbortError'){if(st.acc){out.textContent=st.acc+'\n\n[रोका गया]';hist.push({role:'user',content:text},{role:'assistant',content:st.acc});saveHist()}else{out.className='m e';out.textContent='रोका गया।'}}
@@ -144,6 +145,54 @@ async function ask(){
 }
 
 let atts=[];
+
+async function generateImage(){
+  const prompt=$('q').value.trim()||prompt('किस तरह की तस्वीर बनानी है?');
+  if(!prompt)return;
+  $('fstat').textContent='तस्वीर बनाई जा रही है…';
+  try{
+    const r=await fetch(wurl()+'/api/image',{method:'POST',headers:hdr(),body:JSON.stringify({prompt})});
+    const d=await r.json();if(!r.ok)throw Error(d.error||'तस्वीर नहीं बन पाई');
+    const box=document.createElement('div');box.className='m a';
+    if(d.text){const p=document.createElement('p');p.textContent=d.text;box.appendChild(p)}
+    const im=document.createElement('img');im.src='data:'+(d.mimeType||'image/png')+';base64,'+d.image;im.alt='AI द्वारा बनाई गई तस्वीर';im.style.cssText='display:block;max-width:100%;border-radius:12px;margin-top:8px';box.appendChild(im);
+    const link=document.createElement('a');link.href=im.src;link.download='nohar-ai-image.png';link.className='chip';link.textContent='⬇ तस्वीर सेव करें';link.style.display='inline-block';link.style.marginTop='8px';box.appendChild(link);log.appendChild(box);log.scrollTop=log.scrollHeight;
+    $('q').value='';$('fstat').textContent='तस्वीर तैयार है।';
+  }catch(e){$('fstat').textContent='तस्वीर नहीं बनी: '+e.message}
+}
+$('makeImage').onclick=generateImage;
+async function readSharedScreen(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){$('fstat').textContent='इस Android WebView में स्क्रीन शेयर उपलब्ध नहीं है। Chrome में ऐप खोलकर कोशिश करें।';return}
+  try{
+    $('fstat').textContent='स्क्रीन शेयर चुनें और अनुमति दें…';
+    const stream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:1},audio:false});
+    const video=document.createElement('video');video.srcObject=stream;video.muted=true;await video.play();
+    await new Promise(ok=>setTimeout(ok,350));
+    const canvas=document.createElement('canvas');canvas.width=Math.min(video.videoWidth,1600);canvas.height=Math.round(video.videoHeight*canvas.width/video.videoWidth);
+    canvas.getContext('2d').drawImage(video,0,0,canvas.width,canvas.height);
+    stream.getTracks().forEach(t=>t.stop());
+    const data=canvas.toDataURL('image/jpeg',.82).split(',')[1];
+    atts=[{type:'image',mimeType:'image/jpeg',data}];
+    const promptText='इस शेयर की गई स्क्रीन को ध्यान से पढ़ो। दिखाई दे रहे टेक्स्ट, बटन, त्रुटि और जरूरी जानकारी को हिंदी में समझाओ।';
+    bubble('u','📱 स्क्रीन पढ़ो और समझाओ');const out=bubble('a','स्क्रीन पढ़ रहा हूँ…');await run(promptText,out,{acc:'',srcs:[]});
+  }catch(e){$('fstat').textContent=e.name==='NotAllowedError'?'स्क्रीन शेयर की अनुमति नहीं मिली।':'स्क्रीन पढ़ी नहीं जा सकी: '+e.message}
+}
+$('screenRead').onclick=readSharedScreen;
+async function createPdf(){
+  const last=[...log.querySelectorAll('.m.a')].filter(x=>!x.textContent.includes('…')).pop();
+  if(!last){$('fstat').textContent='PDF बनाने के लिए पहले AI का जवाब चाहिए।';return}
+  try{
+    $('fstat').textContent='PDF तैयार हो रही है…';
+    await lazy('https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js');
+    const wrap=document.createElement('div');wrap.style.cssText='background:#fff;color:#222;padding:24px;width:720px;font-family:Arial,sans-serif;line-height:1.6';
+    const title=document.createElement('h2');title.textContent='Gopal Tiwari Nohar AI';wrap.appendChild(title);
+    const copy=last.cloneNode(true);copy.querySelectorAll('button').forEach(x=>x.remove());copy.style.cssText='max-width:none;color:#222;background:#fff';wrap.appendChild(copy);document.body.appendChild(wrap);
+    await html2pdf().set({margin:10,filename:'gopal-tiwari-nohar-ai.pdf',image:{type:'jpeg',quality:.95},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from(wrap).save();
+    wrap.remove();$('fstat').textContent='PDF डाउनलोड हो गई।';
+  }catch(e){$('fstat').textContent='PDF नहीं बनी: '+e.message}
+}
+$('makePdf').onclick=createPdf;
+
 const hdr=()=>({'Content-Type':'application/json'});
 try{['gtn15_gkey','gtn15_qkey','gtn15_okey','gtn15_mkey','gtn15_ckey','gtn15_token','gtn15_worker'].forEach(k=>localStorage.removeItem(k))}catch{}
 const loadScript=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(Error('लाइब्रेरी लोड नहीं हुई, इंटरनेट जाँचिए'));document.head.appendChild(s)});
@@ -168,7 +217,38 @@ $('file').onchange=async e=>{for(const f of [...e.target.files]){if(atts.length>
     $('fstat').textContent='जुड़ी फाइलें: '+atts.length}catch(x){$('fstat').textContent='त्रुटि: '+x.message}}
   e.target.value=''};
 const speakable=md=>String(md).replace(/```[\s\S]*?```/g,' कोड ब्लॉक ').replace(/`([^`]*)`/g,'$1').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/\*\*|__|\*/g,'').replace(/^\s*#+\s*/gm,'').replace(/^\s*[-•]\s+/gm,'').replace(/\|/g,' ').replace(/\s+/g,' ').trim().slice(0,4000);
-$('spk').onclick=()=>{if(!('speechSynthesis' in window)){$('fstat').textContent='इस फोन में पढ़कर सुनाना उपलब्ध नहीं है।';return}if(speechSynthesis.speaking){speechSynthesis.cancel();return}const a=[...hist].reverse().find(m=>m.role==='assistant');if(!a)return;const t=speakable(a.content);if(!t)return;const dev=(t.match(/[\u0900-\u097F]/g)||[]).length,u=new SpeechSynthesisUtterance(t);u.lang=dev/t.length>0.15?'hi-IN':'en-IN';speechSynthesis.speak(u)};
+function speakText(text,onend){
+  if(!('speechSynthesis' in window)){$('fstat').textContent='इस फोन में आवाज़ उपलब्ध नहीं है।';return}
+  speechSynthesis.cancel();const t=speakable(text);if(!t)return;
+  const dev=(t.match(/[\u0900-\u097F]/g)||[]).length,u=new SpeechSynthesisUtterance(t);
+  u.lang=dev/t.length>0.15?'hi-IN':'en-IN';u.rate=1;u.onend=()=>{if(onend)onend()};speechSynthesis.speak(u)
+}
+$('spk').onclick=()=>{if(speechSynthesis.speaking){speechSynthesis.cancel();return}const last=[...hist].reverse().find(m=>m.role==='assistant');if(last)speakText(last.content)};
+let liveVoiceOn=false,liveRestart=false;
+function stopLiveVoice(){
+  liveVoiceOn=false;liveRestart=false;try{if(rec)rec.stop()}catch{}rec=null;
+  try{if(speechSynthesis)speechSynthesis.cancel()}catch{}
+  $('liveVoice').textContent='🎙️ Live Voice';$('mic').textContent='🎤';
+}
+function startLiveRecognition(){
+  if(!liveVoiceOn||!SR)return;
+  try{
+    rec=new SR();rec.lang=mlang();rec.interimResults=false;rec.continuous=false;
+    rec.onresult=e=>{
+      const spoken=[...e.results].filter(x=>x.isFinal).map(x=>x[0].transcript).join(' ').trim();
+      if(spoken&&liveVoiceOn){liveRestart=false;setQ(spoken);setTimeout(()=>{if(liveVoiceOn)ask()},150)}
+    };
+    rec.onerror=e=>{if(e.error!=='no-speech'&&e.error!=='aborted')$('fstat').textContent='Voice input: '+e.error};
+    rec.onend=()=>{rec=null;if(liveVoiceOn&&liveRestart)setTimeout(startLiveRecognition,500);else if(liveVoiceOn&&$('send').textContent!=='⏹')setTimeout(startLiveRecognition,700)};
+    rec.start();
+  }catch(e){$('fstat').textContent='Live Voice इस ब्राउज़र में उपलब्ध नहीं: '+e.message;stopLiveVoice()}
+}
+$('liveVoice').onclick=()=>{
+  if(liveVoiceOn){stopLiveVoice();return}
+  if(!SR){$('fstat').textContent='इस WebView में continuous voice उपलब्ध नहीं। Chrome में खोलें या फोन के कीबोर्ड माइक का उपयोग करें।';return}
+  liveVoiceOn=true;liveRestart=true;$('liveVoice').textContent='⏹ Live Voice बंद करें';$('fstat').textContent='सुन रहा हूँ… बोलना शुरू करें।';startLiveRecognition()
+};
+
 const isNative=()=>{try{return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())}catch{return false}};
 const plug=n=>{try{const C=window.Capacitor;return(C.Plugins&&C.Plugins[n])||(C.registerPlugin?C.registerPlugin(n):null)}catch{return null}};
 const cancelled=e=>!!e&&(e.name==='AbortError'||/cancel/i.test(e.message||''));
