@@ -13,7 +13,6 @@
     "test:e2e": "node tests/e2e.js",
     "test:all": "node scripts/check-release.js",
     "check": "node scripts/check-release.js",
-    "worker:deploy": "npx wrangler deploy",
     "start": "node server.js",
     "prestart": "npm run build:www"
   },
@@ -26,8 +25,7 @@
   },
   "devDependencies": {
     "@capacitor/cli": "^6.2.0",
-    "playwright": "^1.56.1",
-    "wrangler": "^4.0.0"
+    "playwright": "^1.56.1"
   },
   "engines": {
     "node": ">=18"
