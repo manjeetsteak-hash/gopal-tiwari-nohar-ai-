@@ -7,12 +7,13 @@
     "android:add": "npx cap add android",
     "android:sync": "node scripts/build-www.js && npx cap sync android",
     "android:open": "npx cap open android",
-    "test": "node test-local.js",
+    "test": "node scripts/check-release.js",
     "build:www": "node scripts/build-www.js",
     "android:apk": "cd android && ./gradlew assembleDebug",
     "test:e2e": "node tests/e2e.js",
-    "test:all": "node test-local.js && node tests/e2e.js",
-    "check": "node scripts/check-release.js"
+    "test:all": "node scripts/check-release.js",
+    "check": "node scripts/check-release.js",
+    "worker:deploy": "npx wrangler deploy"
   },
   "dependencies": {
     "@capacitor/android": "^6.2.0",
@@ -23,7 +24,8 @@
   },
   "devDependencies": {
     "@capacitor/cli": "^6.2.0",
-    "playwright": "^1.56.1"
+    "playwright": "^1.56.1",
+    "wrangler": "^4.0.0"
   },
   "engines": {
     "node": ">=18"
