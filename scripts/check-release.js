@@ -3,7 +3,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const root = path.resolve(__dirname, '..');
 const read = p => fs.readFileSync(path.join(root, p), 'utf8');
-const required = ['index.html','app.js','menu.js','service-worker.js','manifest.webmanifest','icon.svg','worker/index.js','share-market-data.js','forex-data.js','wrangler.toml','scripts/build-www.js'];
+const required = ['index.html','app.js','menu.js','chart-academy.js','service-worker.js','manifest.webmanifest','icon.svg','worker/index.js','share-market-data.js','forex-data.js','wrangler.toml','scripts/build-www.js'];
 for (const file of required) if (!fs.existsSync(path.join(root,file))) throw new Error('Missing required file: '+file);
 const vm=require('node:vm');
 const courseContext={};
@@ -33,7 +33,9 @@ const worker=read('worker/index.js');
 for(const token of ['GEMINI_API_KEY','/health','/api/models','ALLOWED_ORIGINS','MAX_PROMPT_CHARS','rateLimited','safeReply'])if(!worker.includes(token))throw new Error('Worker security/protocol check failed: '+token);
 const wrangler=read('wrangler.toml');
 if(!wrangler.includes('worker/index.js')||!wrangler.includes('./www'))throw new Error('Cloudflare assets configuration missing');
-for(const file of ['app.js','menu.js','service-worker.js','forex-data.js','share-market-data.js']){const syntax=spawnSync(process.execPath,['--check',path.join(root,file)],{encoding:'utf8'});if(syntax.status!==0)throw new Error(file+' syntax error: '+syntax.stderr);}
+const charts=read('chart-academy.js');
+if(!charts.includes('TOTAL=5000')||!charts.includes('PER=200')||!charts.includes('2140'))throw new Error('Chart academy must provide 5000 distinct 2140px examples');
+for(const file of ['app.js','menu.js','chart-academy.js','service-worker.js','forex-data.js','share-market-data.js']){const syntax=spawnSync(process.execPath,['--check',path.join(root,file)],{encoding:'utf8'});if(syntax.status!==0)throw new Error(file+' syntax error: '+syntax.stderr);}
 const r=spawnSync(process.execPath,['--input-type=module','--check'],{input:worker,encoding:'utf8'});
 if(r.status!==0)throw new Error('Worker syntax error: '+r.stderr);
 console.log('Release checks passed: Cloudflare Worker, frontend, privacy pages, and PWA cache.');
