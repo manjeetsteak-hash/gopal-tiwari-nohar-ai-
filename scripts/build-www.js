@@ -10,6 +10,7 @@ const files = [
   "manifest.webmanifest",
   "icon.svg",
   "forex-data.js",
+  "share-market-data.js",
   "tools-data.js"
 ];
 fs.rmSync(out, { recursive: true, force: true });
