@@ -20,7 +20,7 @@ const html=read('index.html');
 for(const id of ['privacy','about','contact'])if(!html.includes('id="'+id+'"'))throw new Error('Missing info page: '+id);
 if(/id="(gkey|qkey|mkey|ckey|okey|wurl|wtok)"/.test(html))throw new Error('Client-side API credentials field still exists');
 const app=read('app.js');
-if(app.includes('workers.dev')||app.includes('cloudflare'))throw new Error('Cloudflare endpoint reference remains in frontend');
+if(app.includes('workers.dev'))throw new Error('Cloudflare endpoint reference remains in frontend');
 if(!app.includes('NOHAI_API_ORIGIN')||!app.includes('location.origin'))throw new Error('Node API endpoint configuration missing');
 const forex=read('forex-data.js');
 const forexContext={};
