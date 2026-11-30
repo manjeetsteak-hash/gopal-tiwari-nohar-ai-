@@ -44,7 +44,17 @@ export default {
     if (!prompt) return json({ error: "Prompt is required" }, 400, cors);
     if (prompt.length > 30000) return json({ error: "Prompt is too long" }, 413, cors);
     const contents = cleanHistory(body.history);
-    contents.push({ role: "user", parts: [{ text: prompt }] });
+    const parts = [{ text: prompt }];
+    for (const attachment of (Array.isArray(body.attachments) ? body.attachments.slice(0, 3) : [])) {
+      if (attachment?.type === "image" && typeof attachment.data === "string" &&
+          attachment.data.length <= 8_000_000 &&
+          ["image/jpeg", "image/png", "image/webp"].includes(attachment.mimeType)) {
+        parts.push({ inlineData: { mimeType: attachment.mimeType, data: attachment.data } });
+      } else if (attachment?.type === "pdf_text" && typeof attachment.text === "string") {
+        parts.push({ text: "\\n\\nPDF " + String(attachment.name || "attachment").slice(0, 120) + ":\\n" + attachment.text.slice(0, 60000) });
+      }
+    }
+    contents.push({ role: "user", parts });
     const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/" + MODEL + ":generateContent?key=" + encodeURIComponent(env.GEMINI_API_KEY);
     let upstream;
     try {
