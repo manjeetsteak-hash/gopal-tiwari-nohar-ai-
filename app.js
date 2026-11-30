@@ -3,7 +3,8 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch{return d}},set(k,v){try{localStorage.setItem(k,v);return true}catch{return false}}};
-const wurl=()=>location.protocol==='capacitor:'?'https://nohar-ai-api.manjeetsteak.workers.dev':location.origin+'/api/chat';
+const API_ORIGIN='https://gopal-tiwari-nohar-ai.onrender.com';
+const wurl=()=>location.protocol==='capacitor:'?API_ORIGIN+'/api/chat':location.origin+'/api/chat';
 let hist=[];try{hist=JSON.parse(store.get('gtn15_chat','[]'))}catch{}
 const saveHist=()=>{if(!store.set('gtn15_chat',JSON.stringify(hist.slice(-40)))){const f=document.getElementById('fstat');if(f)f.textContent='⚠ फोन का स्टोरेज/ब्राउज़र स्टोरेज भर गया; पुरानी चैट हटाइए।'}};
 
@@ -302,7 +303,7 @@ addEventListener('online',()=>{if($('fstat').textContent.startsWith('⚠ इं�
 function offline(){
   $('offmsg').textContent=('serviceWorker' in navigator)&&navigator.serviceWorker.controller?'ऐप का ढाँचा सेव है। पुरानी चैट फोन में उपलब्ध हैं।':'अभी ऐप सेव नहीं हुआ। एक बार इंटरनेट पर खोलकर दोबारा आइए।';
 }
-let _warm=0;function warm(){const b=location.origin;if(Date.now()-_warm<120000)return;_warm=Date.now();try{const o=new URL(b).origin;if(!document.querySelector('link[rel=preconnect][href="'+o+'"]')){const l=document.createElement('link');l.rel='preconnect';l.href=o;l.crossOrigin='anonymous';document.head.appendChild(l)}}catch{}fetch(b+'/health',{cache:'no-store'}).catch(()=>{})}
+let _warm=0;function warm(){const b=location.protocol==='capacitor:'?API_ORIGIN:location.origin;if(Date.now()-_warm<120000)return;_warm=Date.now();try{const o=new URL(b).origin;if(!document.querySelector('link[rel=preconnect][href="'+o+'"]')){const l=document.createElement('link');l.rel='preconnect';l.href=o;l.crossOrigin='anonymous';document.head.appendChild(l)}}catch{}fetch(b+'/health',{cache:'no-store'}).catch(()=>{})}
 setTimeout(warm,600);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')warm()});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./service-worker.js').catch(()=>{});
 })();
