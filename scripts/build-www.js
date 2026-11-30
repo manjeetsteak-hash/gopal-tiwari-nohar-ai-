@@ -14,7 +14,8 @@ const files = [
   "icon-maskable-512.png",
   "forex-data.js",
   "share-market-data.js",
-  "tools-data.js"
+  "tools-data.js",
+  "chart-academy.js"
 ];
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
