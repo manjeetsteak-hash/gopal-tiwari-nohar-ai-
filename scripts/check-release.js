@@ -22,7 +22,10 @@ if(/id="(gkey|qkey|mkey|ckey|okey|wurl|wtok)"/.test(html))throw new Error('Clien
 const app=read('app.js');
 if(!app.includes('nohar-ai-api.manjeetsteak.workers.dev')||!app.includes('location.origin'))throw new Error('Cloudflare Worker endpoint not configured');
 const forex=read('forex-data.js');
-if((forex.match(/\n\[/g)||[]).length<20)throw new Error('Forex academy lessons missing');
+const forexContext={};
+vm.runInNewContext(forex+';globalThis.__forexLessons=forexLessons;',forexContext);
+if(forexContext.__forexLessons.length!==200)throw new Error('Forex course must contain exactly 200 lessons');
+for(const lesson of forexContext.__forexLessons){if(!lesson[0]||!lesson[2]||!lesson[3]||!lesson[8]||!Array.isArray(lesson[9])||lesson[9].length<1)throw new Error('Forex lesson missing explanation, example, summary or sources: '+lesson[0]);}
 const appSymbols=['OANDA:IN50USD','BSE:SENSEX','BSE:RELIANCE','BSE:TCS','BSE:HDFCBANK','BSE:BANKEX','FX:EURUSD','FX:GBPUSD','FX:USDJPY'];
 for(const symbol of appSymbols)if(!app.includes(symbol))throw new Error('TradingView symbol missing: '+symbol);
 if(app.includes('NSE:NIFTY'))throw new Error('Invalid legacy NSE:NIFTY symbol remains');
