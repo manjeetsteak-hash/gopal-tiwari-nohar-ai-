@@ -1,0 +1,30 @@
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const open=()=>{document.body.classList.add('menu-open');$('menuOpen').setAttribute('aria-expanded','true')};
+const close=()=>{document.body.classList.remove('menu-open');$('menuOpen').setAttribute('aria-expanded','false')};
+const b=document.createElement('button');b.id='menuOpen';b.type='button';b.textContent='⋮';b.setAttribute('aria-label','सभी विषय खोलें');b.setAttribute('aria-expanded','false');b.onclick=open;
+const shade=document.createElement('div');shade.id='menuShade';shade.onclick=close;
+const drawer=document.createElement('aside');drawer.id='topicDrawer';drawer.setAttribute('aria-label','विषय और मेन्यू');drawer.innerHTML=`
+<div class="drawer-head"><strong>Gopal Tiwari Nohar AI</strong><button id="menuClose" aria-label="बंद करें">×</button></div>
+<button class="drawer-new" id="drawerNew">＋ नई चैट</button>
+<div class="drawer-label">आपके विषय</div>
+<nav class="drawer-list">
+<button data-go="chat"><span>💬</span> AI चैट</button>
+<button data-go="chats"><span>🕘</span> पुरानी चैट</button>
+<button data-go="india"><span>📈</span> इंडियन शेयर बाजार</button>
+<button data-go="forex"><span>💱</span> फॉरेक्स मार्केट</button>
+<button data-go="academy"><span>🎓</span> फॉरेक्स सीखें</button>
+<button data-go="tools"><span>🧰</span> 293 टूल्स</button>
+<button data-go="library"><span>📚</span> मुफ़्त पुस्तकालय</button>
+<button data-go="offline"><span>📥</span> ऑफ़लाइन</button>
+</nav>
+<div class="drawer-foot drawer-list">
+<button data-go="cfg"><span>⚙️</span> सेटिंग</button>
+<button data-go="home"><span>⌂</span> होम</button>
+</div>`;
+document.body.append(b,shade,drawer);
+$('menuClose').onclick=close;
+$('drawerNew').onclick=()=>{close();const n=$('newchat');if(n)n.click();const c=document.querySelector('[data-go="chat"]');if(c)c.click()};
+drawer.addEventListener('click',e=>{if(e.target.closest('[data-go]'))close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+})();
