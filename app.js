@@ -19,7 +19,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(!
 
 
 const MK={
- india:{tz:'Asia/Kolkata',iv:'D',list:[['OANDA:IN50USD','India 50 (USD proxy)'],['BSE:SENSEX','Sensex'],['BSE:BANKEX','Bankex'],['BSE:RELIANCE','Reliance'],['BSE:TCS','TCS'],['BSE:HDFCBANK','HDFC Bank'],['BSE:ICICIBANK','ICICI Bank'],['BSE:INFY','Infosys']]},
+ india:{tz:'Asia/Kolkata',iv:'D',list:[['NSE:NIFTY','Nifty 50'],['NSE:BANKNIFTY','Nifty Bank'],['BSE:SENSEX','Sensex'],['BSE:BANKEX','Bankex'],['NSE:RELIANCE','Reliance'],['NSE:TCS','TCS'],['NSE:HDFCBANK','HDFC Bank'],['NSE:ICICIBANK','ICICI Bank'],['NSE:INFY','Infosys']]},
  forex:{tz:'Etc/UTC',iv:'60',list:[['FX:EURUSD','EUR/USD'],['FX:GBPUSD','GBP/USD'],['FX:USDJPY','USD/JPY'],['FX_IDC:USDINR','USD/INR'],['OANDA:XAUUSD','Gold'],['OANDA:XAGUSD','Silver'],['FX:AUDUSD','AUD/USD']]}
 };
 const mkSym={india:MK.india.list[0][0],forex:MK.forex.list[0][0]};
