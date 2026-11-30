@@ -1,8 +1,5 @@
 name: Deploy Nohar AI PWA
 on:
-  workflow_run:
-    workflows: [Deploy Nohar AI Cloudflare Worker]
-    types: [completed]
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,7 +10,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build-and-deploy:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
