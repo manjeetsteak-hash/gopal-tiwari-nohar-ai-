@@ -30,6 +30,7 @@ const worker=read('worker/index.js');
 for(const token of ['GEMINI_API_KEY','/health','/api/models','ALLOWED_ORIGINS','MAX_PROMPT_CHARS','rateLimited','safeReply'])if(!worker.includes(token))throw new Error('Worker security/protocol check failed: '+token);
 const wrangler=read('wrangler.toml');
 if(!wrangler.includes('worker/index.js')||!wrangler.includes('./www'))throw new Error('Cloudflare assets configuration missing');
+for(const file of ['app.js','menu.js','service-worker.js','forex-data.js','share-market-data.js']){const syntax=spawnSync(process.execPath,['--check',path.join(root,file)],{encoding:'utf8'});if(syntax.status!==0)throw new Error(file+' syntax error: '+syntax.stderr);}
 const r=spawnSync(process.execPath,['--input-type=module','--check'],{input:worker,encoding:'utf8'});
 if(r.status!==0)throw new Error('Worker syntax error: '+r.stderr);
 console.log('Release checks passed: Cloudflare Worker, frontend, privacy pages, and PWA cache.');
