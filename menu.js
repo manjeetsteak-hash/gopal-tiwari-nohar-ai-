@@ -15,6 +15,7 @@ const drawer=document.createElement('aside');drawer.id='topicDrawer';drawer.setA
 <button data-go="forex"><span>💱</span> फॉरेक्स मार्केट</button>
 <button data-go="academy" data-course="forex"><span>🎓</span> Forex सीखें</button>
 <button data-go="academy" data-course="share"><span>📚</span> भारतीय शेयर बाज़ार सीखें</button>
+<button data-go="chartAcademy"><span>📊</span> चार्ट सीखें · 5,000 उदाहरण</button>
 <button data-go="tools"><span>🧰</span> 293 टूल्स</button>
 <button data-go="library"><span>📚</span> मुफ़्त पुस्तकालय</button>
 <button data-go="offline"><span>📥</span> ऑफ़लाइन पुरानी चैट</button>
