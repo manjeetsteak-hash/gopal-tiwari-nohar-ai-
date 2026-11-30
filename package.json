@@ -3,16 +3,17 @@
   "version": "34.0.0",
   "private": true,
   "scripts": {
-    "web:serve": "npx serve .",
+    "web:serve": "npm start",
     "android:add": "npx cap add android",
     "android:sync": "node scripts/build-www.js && npx cap sync android",
     "android:open": "npx cap open android",
-    "test": "node scripts/check-release.js",
+    "test": "node --test && node scripts/check-release.js",
     "build:www": "node scripts/build-www.js",
     "android:apk": "cd android && ./gradlew assembleDebug",
     "test:all": "node scripts/check-release.js",
     "check": "node scripts/check-release.js",
-    "worker:deploy": "npx wrangler deploy"
+    "start": "node server.js",
+    "test:unit": "node --test"
   },
   "dependencies": {
     "@capacitor/android": "^6.2.0",
@@ -23,8 +24,7 @@
   },
   "devDependencies": {
     "@capacitor/cli": "^6.2.0",
-    "playwright": "^1.56.1",
-    "wrangler": "^4.0.0"
+    "playwright": "^1.56.1"
   },
   "engines": {
     "node": ">=18"
