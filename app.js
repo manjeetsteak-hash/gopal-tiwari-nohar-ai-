@@ -3,8 +3,8 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch{return d}},set(k,v){try{localStorage.setItem(k,v);return true}catch{return false}}};
-const API_ORIGIN='https://gopal-tiwari-nohar-ai.onrender.com';
-const wurl=()=>location.protocol==='capacitor:'?API_ORIGIN+'/api/chat':location.origin+'/api/chat';
+const API_ORIGIN='https://nohar-ai-api.manjeetsteak.workers.dev';
+const wurl=()=>location.protocol==='capacitor:'?API_ORIGIN:location.origin;
 let hist=[];try{hist=JSON.parse(store.get('gtn15_chat','[]'))}catch{}
 const saveHist=()=>{if(!store.set('gtn15_chat',JSON.stringify(hist.slice(-40)))){const f=document.getElementById('fstat');if(f)f.textContent='⚠ फोन का स्टोरेज/ब्राउज़र स्टोरेज भर गया; पुरानी चैट हटाइए।'}};
 
