@@ -42,6 +42,8 @@ jobs:
           node -e 'const d=require("/tmp/nohar-health.json"); if(!d.ok || !d.providers?.gemini) process.exit(1); console.log("Worker health OK; Gemini secret detected.");'
           curl -fsS --retry 6 --retry-all-errors --retry-delay 3 "$BASE_URL/api/models" -o /tmp/nohar-models.json
           node -e 'const d=require("/tmp/nohar-models.json"); if(!d.models?.some(m=>m.id==="auto" && m.available)) process.exit(1); console.log("AI model endpoint OK.");'
-          curl -fsS --retry 6 --retry-all-errors --retry-delay 3 "$BASE_URL/" | grep -q 'chart5000-patterns2'
-          curl -fsS --retry 6 --retry-all-errors --retry-delay 3 "$BASE_URL/chart-academy.js?v=chart5000-patterns2" | grep -q 'function data(index,p)'
+          curl -fsS --retry 6 --retry-all-errors --retry-delay 3 "$BASE_URL/" -o /tmp/nohar-index.html
+          grep -q 'chart5000-patterns2' /tmp/nohar-index.html
+          curl -fsS --retry 6 --retry-all-errors --retry-delay 3 "$BASE_URL/chart-academy.js?v=chart5000-patterns2" -o /tmp/nohar-chart.js
+          grep -q 'function data(index,p)' /tmp/nohar-chart.js
           echo "Live app and Chart Academy assets verified."
