@@ -19,7 +19,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(!
 
 
 const MK={
- india:{tz:'Asia/Kolkata',iv:'D',list:[['NSE:NIFTY','Nifty 50'],['BSE:SENSEX','Sensex'],['BSE:BANKEX','Bankex'],['BSE:RELIANCE','Reliance'],['BSE:TCS','TCS'],['BSE:HDFCBANK','HDFC Bank'],['BSE:ICICIBANK','ICICI Bank'],['BSE:INFY','Infosys']]},
+ india:{tz:'Asia/Kolkata',iv:'D',list:[['OANDA:IN50USD','Nifty 50 (OANDA)'],['BSE:SENSEX','Sensex'],['BSE:BANKEX','Bankex'],['BSE:RELIANCE','Reliance'],['BSE:TCS','TCS'],['BSE:HDFCBANK','HDFC Bank'],['BSE:ICICIBANK','ICICI Bank'],['BSE:INFY','Infosys']]},
  forex:{tz:'Etc/UTC',iv:'60',list:[['FX:EURUSD','EUR/USD'],['FX:GBPUSD','GBP/USD'],['FX:USDJPY','USD/JPY'],['FX_IDC:USDINR','USD/INR'],['OANDA:XAUUSD','Gold'],['OANDA:XAGUSD','Silver'],['FX:AUDUSD','AUD/USD']]}
 };
 const mkSym={india:MK.india.list[0][0],forex:MK.forex.list[0][0]};
@@ -204,16 +204,27 @@ function rRecent(){const w=$('trecent');w.textContent='';if($('tsearch').value||
 function useTool(t){store.set('gtn15_recent',JSON.stringify([t[2],...recent().filter(x=>x!==t[2])].slice(0,6)));setQ(t[3]);go('chat');$('q').focus()}
 $('tsearch').oninput=()=>toolsReady&&rTools();tc.onchange=()=>toolsReady&&rTools();
 
-let done=[];try{done=JSON.parse(store.get('gtn15_fx','[]'))}catch{}let cur=0;
-let acadReady=false;async function initAcad(){if(!acadReady){try{await lazy('./forex-data.js')}catch(x){$('lesson').textContent=x.message;return}acadReady=true}rAcad()}
-function rAcad(){const L=forexLessons,c=$('lessonList'),a=$('lesson');$('prog').textContent=done.length+' / '+L.length+' पाठ पूरे';c.textContent='';a.textContent='';
-  L.forEach((l,i)=>{const b=document.createElement('button');b.className='chip'+(i===cur?' on':'');b.textContent=(done.includes(i)?'✓ ':'')+(i+1);b.onclick=()=>{cur=i;rAcad()};c.appendChild(b)});
+let done=[];try{done=JSON.parse(store.get('gtn15_fx','[]'))}catch{}
+let shareDone=[];try{shareDone=JSON.parse(store.get('gtn15_share_done','[]'))}catch{}
+let cur=0,acadType='share',acadReady=false;
+async function initAcad(){if(!acadReady){try{await Promise.all([lazy('./share-market-data.js'),lazy('./forex-data.js')])}catch(x){$('lesson').textContent='पाठ्यक्रम लोड नहीं हुआ: '+x.message;return}acadReady=true}rAcad()}
+$('shareCourse').onclick=()=>{acadType='share';cur=0;$('shareCourse').classList.add('on');$('forexCourse').classList.remove('on');rAcad()};
+$('forexCourse').onclick=()=>{acadType='forex';cur=0;$('forexCourse').classList.add('on');$('shareCourse').classList.remove('on');rAcad()};
+function rAcad(){const L=acadType==='share'?shareLessons:forexLessons,c=$('lessonList'),a=$('lesson'),completed=acadType==='share'?shareDone:done;
+  $('prog').textContent=(acadType==='share'?'शेयर बाजार · ':'Forex · ')+completed.length+' / '+L.length+' पाठ पूरे';c.textContent='';a.textContent='';
+  L.forEach((l,i)=>{const b=document.createElement('button');b.className='chip'+(i===cur?' on':'');b.textContent=(completed.includes(i)?'✓ ':'')+(i+1);b.title=acadType==='share'?l.title:l[0];b.onclick=()=>{cur=i;rAcad()};c.appendChild(b)});
   const l=L[cur],add=(tag,txt,cls)=>{const e=document.createElement(tag);e.textContent=txt;if(cls)e.className=cls;a.appendChild(e);return e};
-  add('h3',(cur+1)+'. '+l[0]);add('div',l[1],'note');add('p',l[2]);add('p',l[3]);add('p','याद रखें: '+l[4]);
-  const v=document.createElement('div');v.innerHTML=chartIllustration(cur);a.appendChild(v);
-  add('p','प्रश्न: '+l[5]);const res=add('div','','note');
-  [...l[6]].sort(()=>Math.random()-.5).forEach(o=>{const b=add('button',o,'btn tl');b.onclick=()=>{if(o===l[7]){res.textContent='सही ✓';if(!done.includes(cur)){done.push(cur);store.set('gtn15_fx',JSON.stringify(done));$('prog').textContent=done.length+' / '+L.length+' पाठ पूरे'}}else res.textContent='फिर से सोचिए।'}});
-  add('p','यह शिक्षा के लिए है, निवेश सलाह नहीं।','note')}
+  if(acadType==='share'){
+    add('div','पाठ '+(cur+1)+' / 200 · '+l.module,'note');add('h3',l.title);add('div',l.level,'note');add('p',l.learn);add('h4','उदाहरण');add('p',l.examples);add('p','याद रखें: '+l.remember);
+  }else{
+    add('h3',(cur+1)+'. '+l[0]);add('div',l[1],'note');add('p',l[2]);add('p',l[3]);add('p','याद रखें: '+l[4]);
+    const v=document.createElement('div');v.innerHTML=chartIllustration(cur);a.appendChild(v);
+  }
+  const question=acadType==='share'?l.question:l[5],options=acadType==='share'?l.options:l[6],answer=acadType==='share'?l.answer:l[7];
+  add('h4','अपनी समझ जाँचें');add('p','प्रश्न: '+question);const res=add('div','','note');
+  [...options].sort(()=>Math.random()-.5).forEach(o=>{const b=add('button',o,'btn tl');b.onclick=()=>{if(o===answer){res.textContent='सही जवाब ✓';if(!completed.includes(cur)){completed.push(cur);store.set(acadType==='share'?'gtn15_share_done':'gtn15_fx',JSON.stringify(completed));$('prog').textContent=(acadType==='share'?'शेयर बाजार · ':'Forex · ')+completed.length+' / '+L.length+' पाठ पूरे'}}else res.textContent='फिर से सोचिए। पाठ दोबारा पढ़कर कोशिश करें।'}});
+  add('p','यह शिक्षा के लिए है, निवेश सलाह नहीं। वास्तविक निवेश से पहले स्वतंत्र जाँच करें।','note')
+}
 
 const LIB={src:'ia',lang:'hi',page:1,next:null,q:''};
 const shelf=()=>{try{return JSON.parse(store.get('gtn15_shelf','[]'))}catch{return[]}};
@@ -277,9 +288,14 @@ $('fsize').onchange=()=>{store.set('gtn15_fs',$('fsize').value);applyPrefs()};
 $('mlang').onchange=()=>store.set('gtn15_mlang',$('mlang').value);
 $('q').addEventListener('input',grow);
 addEventListener('offline',()=>{$('fstat').textContent='⚠ इंटरनेट नहीं है; AI जवाब नहीं देगा।'});
-addEventListener('online',()=>{if($('fstat').textContent.startsWith('⚠ इंटरनेट'))$('fstat').textContent=''});
+addEventListener('online',()=>{if($('fstat').textContent.startsWith('⚠ इंटरनेट'))$('fstat').textContent='';if(curScreen==='offline')offline()});
 function offline(){
-  $('offmsg').textContent=('serviceWorker' in navigator)&&navigator.serviceWorker.controller?'ऐप का ढाँचा सेव है। पुरानी चैट फोन में उपलब्ध हैं।':'अभी ऐप सेव नहीं हुआ। एक बार इंटरनेट पर खोलकर दोबारा आइए।';
+  const online=navigator.onLine;
+  const controlled=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);
+  const cached=controlled||store.get('gtn15_shell_cached','')==='yes';
+  $('offmsg').textContent=(online?'🟢 ऑनलाइन — इंटरनेट उपलब्ध है। ':'🔴 ऑफ़लाइन — इंटरनेट उपलब्ध नहीं है। ')+
+    (cached?'ऐप का shell cache उपलब्ध है। ':'ऐप का shell cache अभी confirm नहीं है। ')+
+    'पुरानी चैट फोन के local storage में पढ़ सकते हैं; सेव किए हुए पाठ app cache में तभी खुलेंगे जब वे पहले load हुए हों। AI और live charts के लिए इंटरनेट चाहिए।';
 }
 let _warm=0;function warm(){const b=location.protocol==='capacitor:'?API_ORIGIN:location.origin;if(Date.now()-_warm<120000)return;_warm=Date.now();try{const o=new URL(b).origin;if(!document.querySelector('link[rel=preconnect][href="'+o+'"]')){const l=document.createElement('link');l.rel='preconnect';l.href=o;l.crossOrigin='anonymous';document.head.appendChild(l)}}catch{}fetch(b+'/health',{cache:'no-store'}).catch(()=>{})}
 setTimeout(warm,600);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')warm()});
