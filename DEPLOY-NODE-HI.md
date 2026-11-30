@@ -1,19 +1,32 @@
-# Gopal Tiwari Nohar AI — Node.js पर चलाने और Render पर deploy करने के निर्देश
+# Gopal Tiwari Nohar AI — Node.js server
 
-## अपने कंप्यूटर पर चलाएँ
-1. Node.js 20 या नया और Git इंस्टॉल करें।
-2. GitHub से यह repository डाउनलोड/clone करें।
-3. टर्मिनल में repository फ़ोल्डर खोलें।
-4. `npm install`
-5. `npm run build:www`
-6. `GEMINI_API_KEY` नाम का environment variable सेट करें। Windows PowerShell में: `$env:GEMINI_API_KEY="अपनी-key"`; macOS/Linux में: `export GEMINI_API_KEY="अपनी-key"`
-7. `npm start` चलाएँ और ब्राउज़र में `http://localhost:3000` खोलें।
+यह ऐप अब Cloudflare Worker पर निर्भर नहीं है। Backend Node.js के built-in HTTP server पर है; कोई Express/Wrangler runtime आवश्यक नहीं।
 
-## Render की मुफ़्त hosting
-1. https://render.com पर GitHub से साइन इन करें।
-2. New + → Blueprint चुनें और इस repository को connect करें। Render `render.yaml` पढ़कर Node web service बनाएगा।
-3. Service के Environment में `GEMINI_API_KEY` जोड़ें। `APP_ORIGIN` में deploy होने के बाद मिले ऐप का पूरा HTTPS URL डालें (जैसे `https://gopal-tiwari-nohar-ai.onrender.com`)।
-4. Deploy पूरा होने पर `/health` खोलें। `providers.gemini: true` दिखना चाहिए।
-5. Render की free service कुछ समय उपयोग न होने पर sleep हो सकती है; पहली request शुरू होने में देर लग सकती है।
+## Local run
+1. Node.js 20+ install करें।
+2. Repository clone करके `npm install` चलाएँ।
+3. Server environment में `GEMINI_API_KEY` सेट करें। API key केवल server host के Environment/Secrets में रखें।
+4. `ALLOWED_ORIGINS` में PWA का पूरा HTTPS origin जोड़ें। उदाहरण: `https://your-app.example`
+5. `npm start` चलाएँ; default port 3000 है। Health: `/health`
 
-API key कभी GitHub code, ऐप या chat में न डालें। इसे केवल Render Environment में रखें।
+## Free Node hosting पर
+ऐसा host चुनें जो persistent Node.js web service, environment variables और HTTPS custom/public URL देता हो। Build command `npm install && npm test && npm run build:www`, start command `npm start`, Node version 20+ रखें।
+Environment variables:
+- `GEMINI_API_KEY`: Gemini API key (केवल server secret)
+- `ALLOWED_ORIGINS`: comma-separated PWA origins
+- `PORT`: host द्वारा दिया गया port; server इसे अपने-आप पढ़ता है
+- `TRUST_PROXY=true`: केवल तब जब host का trusted reverse proxy client IP header set करता हो
+
+Free hosts sleep/usage limits लगा सकते हैं। यह host-specific है; deploy करने से पहले उसकी current free-tier शर्तें जाँचें।
+
+## Android API URL
+Android WebView का origin `capacitor://localhost` होता है। Node server को इसे CORS में अनुमति दी गई है। APK के लिए public Node server URL build के समय दें:
+`NOHAI_API_ORIGIN=https://your-node-host.example npm run android:sync`
+इस URL में trailing slash न दें। यह public server address है, secret नहीं। फिर Android APK build करें।
+
+## Checks
+- `npm test`: HTTP/security regression tests और release checks
+- `npm run build:www`: PWA assets को `www/` में बनाता है
+- `npm start`: Node server शुरू करता है
+
+API key को GitHub source, Android APK, browser storage, app logs या chat में कभी न रखें।
