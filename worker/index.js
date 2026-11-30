@@ -1,0 +1,75 @@
+const VERSION = "1.0.0";
+const MODEL = "gemini-2.5-flash";
+
+function corsHeaders(request, env) {
+  const origin = request.headers.get("Origin") || "";
+  const allowed = (env.ALLOWED_ORIGINS || "").split(",").map(x => x.trim()).filter(Boolean);
+  const allow = allowed.includes("*") ? origin : (allowed.includes(origin) ? origin : "");
+  return {
+    "Access-Control-Allow-Origin": allow,
+    "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type,X-App-Token",
+    "Access-Control-Max-Age": "86400",
+    "Vary": "Origin"
+  };
+}
+function json(data, status, cors, extra = {}) {
+  return new Response(JSON.stringify(data), {
+    status, headers: { ...cors, ...extra, "Content-Type": "application/json; charset=utf-8" }
+  });
+}
+function cleanHistory(history) {
+  return (Array.isArray(history) ? history : []).slice(-12).map(m => ({
+    role: m?.role === "assistant" ? "model" : "user",
+    parts: [{ text: String(m?.content || "").slice(0, 12000) }]
+  })).filter(m => m.parts[0].text);
+}
+export default {
+  async fetch(request, env) {
+    const cors = corsHeaders(request, env);
+    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+    const url = new URL(request.url);
+    if (url.pathname === "/health" && request.method === "GET") {
+      return json({ ok: true, version: VERSION, providers: { gemini: Boolean(env.GEMINI_API_KEY) } }, 200, cors);
+    }
+    if (request.method !== "POST") return json({ error: "Not found" }, 404, cors);
+    if (!cors["Access-Control-Allow-Origin"]) return json({ error: "Origin not allowed" }, 403, cors);
+    if (env.APP_TOKEN && request.headers.get("X-App-Token") !== env.APP_TOKEN) {
+      return json({ error: "Invalid app token" }, 401, cors);
+    }
+    if (!env.GEMINI_API_KEY) return json({ error: "Cloudflare Worker secret GEMINI_API_KEY is not configured" }, 503, cors);
+    let body;
+    try { body = await request.json(); } catch { return json({ error: "Invalid JSON body" }, 400, cors); }
+    const prompt = String(body?.prompt || "").trim();
+    if (!prompt) return json({ error: "Prompt is required" }, 400, cors);
+    if (prompt.length > 30000) return json({ error: "Prompt is too long" }, 413, cors);
+    const contents = cleanHistory(body.history);
+    contents.push({ role: "user", parts: [{ text: prompt }] });
+    const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/" + MODEL + ":generateContent?key=" + encodeURIComponent(env.GEMINI_API_KEY);
+    let upstream;
+    try {
+      upstream = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: "You are Gopal Tiwari Nohar AI. Reply naturally in the language used by the user (Hindi, English, or Hinglish). Be accurate. Never invent live prices or facts. Finance and forex content is educational, not financial advice. Never ask for passwords, OTPs, or bank details." }] },
+          contents,
+          generationConfig: { temperature: 0.7, maxOutputTokens: 2048 }
+        })
+      });
+    } catch {
+      return json({ error: "AI provider could not be reached" }, 502, cors);
+    }
+    const data = await upstream.json().catch(() => ({}));
+    if (!upstream.ok) {
+      const message = data?.error?.message || "AI provider request failed";
+      return json({ error: message.slice(0, 500) }, upstream.status === 429 ? 429 : 502, cors);
+    }
+    const reply = (data?.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("").trim();
+    if (!reply) return json({ error: "AI provider returned an empty response" }, 502, cors);
+    return json({ reply, sources: [], notice: body.webSearch ? "इस Worker में web search अभी configure नहीं है।" : "" }, 200, cors, {
+      "X-AI-Provider": "gemini",
+      "X-AI-Model": MODEL
+    });
+  }
+};
