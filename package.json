@@ -10,7 +10,6 @@
     "test": "node scripts/check-release.js",
     "build:www": "node scripts/build-www.js",
     "android:apk": "cd android && ./gradlew assembleDebug",
-    "test:e2e": "node tests/e2e.js",
     "test:all": "node scripts/check-release.js",
     "check": "node scripts/check-release.js",
     "worker:deploy": "npx wrangler deploy"
