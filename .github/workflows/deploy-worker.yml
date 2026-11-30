@@ -9,6 +9,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - run: npm install --no-audit --no-fund
       - name: Store Gemini API key as a Worker secret
         run: printf '%s' "$GEMINI_API_KEY" | npx wrangler secret put GEMINI_API_KEY
         env:
