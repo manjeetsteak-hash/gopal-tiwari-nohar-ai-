@@ -148,7 +148,7 @@ let atts=[];
 
 async function generateImage(){
   const imagePrompt=$('q').value.trim()||window.prompt('किस तरह की तस्वीर बनानी है?');
-  if(!prompt)return;
+  if(!imagePrompt)return;
   $('fstat').textContent='तस्वीर बनाई जा रही है…';
   try{
     const r=await fetch(wurl()+'/api/image',{method:'POST',headers:hdr(),body:JSON.stringify({prompt:imagePrompt})});
