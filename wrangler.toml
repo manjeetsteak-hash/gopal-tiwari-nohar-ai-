@@ -5,3 +5,8 @@ workers_dev = true
 
 [vars]
 ALLOWED_ORIGINS = "https://YOUR-WEB-APP-DOMAIN"
+
+[assets]
+directory = "./www"
+binding = "ASSETS"
+run_worker_first = true
