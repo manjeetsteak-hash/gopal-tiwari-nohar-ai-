@@ -298,6 +298,20 @@ function offline(){
     'पुरानी चैट फोन के local storage में पढ़ सकते हैं; सेव किए हुए पाठ app cache में तभी खुलेंगे जब वे पहले load हुए हों। AI और live charts के लिए इंटरनेट चाहिए।';
 }
 let _warm=0;function warm(){const b=location.protocol==='capacitor:'?API_ORIGIN:location.origin;if(Date.now()-_warm<120000)return;_warm=Date.now();try{const o=new URL(b).origin;if(!document.querySelector('link[rel=preconnect][href="'+o+'"]')){const l=document.createElement('link');l.rel='preconnect';l.href=o;l.crossOrigin='anonymous';document.head.appendChild(l)}}catch{}fetch(b+'/health',{cache:'no-store'}).catch(()=>{})}
-setTimeout(warm,600);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')warm()});
+async function refreshModels(){
+  try{
+    const r=await fetch(wurl()+'/api/models',{cache:'no-store'});if(!r.ok)return;
+    const d=await r.json(),sel=$('mode'),note=document.querySelector('#modelNote');
+    sel.textContent='';
+    if(Array.isArray(d.models)&&d.models.length){
+      d.models.forEach(m=>{const o=document.createElement('option');o.value=m.id;o.textContent=m.label;sel.appendChild(o)});
+      sel.disabled=false;
+    }else{
+      const o=document.createElement('option');o.value='unavailable';o.textContent='AI मॉडल उपलब्ध नहीं';sel.appendChild(o);sel.disabled=true;
+    }
+    if(note)note.textContent=(d.models&&d.models.length?'सर्वर पर उपलब्ध: '+d.models.map(m=>m.provider).join(', ')+'. ':'कोई AI provider configured नहीं है. ')+(d.unavailable||[]).map(x=>x.label+' उपलब्ध नहीं').join(' · ')+'.';
+  }catch{}
+}
+setTimeout(warm,600);setTimeout(refreshModels,900);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){warm();refreshModels()}});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./service-worker.js').catch(()=>{});
 })();
