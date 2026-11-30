@@ -292,8 +292,8 @@ addEventListener('online',()=>{if($('fstat').textContent.startsWith('⚠ इं�
 function offline(){
   const online=navigator.onLine;
   const controlled=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);
-  const cached=controlled||store.get('gtn15_shell_cached','')==='yes';
-  $('offmsg').textContent=(online?'🟢 ऑनलाइन — इंटरनेट उपलब्ध है। ':'🔴 ऑफ़लाइन — इंटरनेट उपलब्ध नहीं है। ')+
+  const cached=controlled;
+  $('offmsg').textContent=(online?'🟢 ऑनलाइन — डिवाइस में नेटवर्क कनेक्शन उपलब्ध है। ':'🔴 ऑफ़लाइन — डिवाइस में नेटवर्क कनेक्शन नहीं है। ')+
     (cached?'ऐप का shell cache उपलब्ध है। ':'ऐप का shell cache अभी confirm नहीं है। ')+
     'पुरानी चैट फोन के local storage में पढ़ सकते हैं; सेव किए हुए पाठ app cache में तभी खुलेंगे जब वे पहले load हुए हों। AI और live charts के लिए इंटरनेट चाहिए।';
 }
@@ -313,5 +313,5 @@ async function refreshModels(){
   }catch{}
 }
 setTimeout(warm,600);setTimeout(refreshModels,900);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){warm();refreshModels()}});
-if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./service-worker.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('./service-worker.js').catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(curScreen==='offline')offline()})}
 })();
