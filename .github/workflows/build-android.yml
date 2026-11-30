@@ -1,5 +1,18 @@
 name: Build Nohar AI Android APK
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'app.js'
+      - 'menu.js'
+      - 'chart-academy.js'
+      - 'service-worker.js'
+      - 'forex-data.js'
+      - 'share-market-data.js'
+      - 'capacitor.config.json'
+      - 'package.json'
+      - '.github/workflows/build-android.yml'
   workflow_dispatch:
 jobs:
   build:
