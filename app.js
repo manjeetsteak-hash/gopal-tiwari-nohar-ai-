@@ -41,7 +41,7 @@ function mkChart(k){
   tv($(k+'-chart'),'embed-widget-advanced-chart.js',{autosize:true,symbol:mkSym[k],interval:MK[k].iv,timezone:MK[k].tz,theme:dark()?'dark':'light',style:'1',locale:'en',allow_symbol_change:true,hide_side_toolbar:true,calendar:false,support_host:'https://www.tradingview.com'});
 }
 function mkLoad(k){
-  tv($(k+'-tape'),'embed-widget-ticker-tape.js',{symbols:MK[k].list.slice(0,6).map(x=>({proName:x[0],title:x[1]})),showSymbolLogo:false,colorTheme:dark()?'dark':'light',isTransparent:true,displayMode:'adaptive',locale:'en'});
+  tv($(k+'-tape'),'embed-widget-ticker-tape.js',{symbols:MK[k].list.map(x=>({proName:x[0],title:x[1]})),showSymbolLogo:false,colorTheme:dark()?'dark':'light',isTransparent:true,displayMode:'regular',locale:'en'});
   const c=$(k+'-chips');c.textContent='';
   MK[k].list.forEach(([sym,name])=>{const b=document.createElement('button');b.className='chip'+(sym===mkSym[k]?' on':'');b.textContent=name;b.onclick=()=>{mkSym[k]=sym;c.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));mkChart(k)};c.appendChild(b)});
   mkChart(k);
