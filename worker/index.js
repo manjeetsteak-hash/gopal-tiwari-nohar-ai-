@@ -1,5 +1,5 @@
 const VERSION = "1.0.0";
-const MODEL = "gemini-2.5-flash";
+const MODEL = "gemini-3.8-flash";
 
 function corsHeaders(request, env) {
   const origin = request.headers.get("Origin") || "";
