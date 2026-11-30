@@ -53,13 +53,14 @@ function limited(req) {
 }
 function readJson(req) {
   return new Promise((resolve, reject) => {
-    let raw = '', size = 0;
+    let raw = '', size = 0, tooLarge = false;
     req.on('data', chunk => {
       size += chunk.length;
-      if (size > MAX_BODY) { reject(Object.assign(new Error('अनुरोध बहुत बड़ा है।'), { status:413 })); req.destroy(); return; }
-      raw += chunk;
+      if (size > MAX_BODY) { if (!tooLarge) reject(Object.assign(new Error('अनुरोध बहुत बड़ा है।'), { status:413 })); tooLarge = true; return; }
+      if (!tooLarge) raw += chunk;
     });
     req.on('end', () => {
+      if (tooLarge) return;
       try { resolve(JSON.parse(raw || '{}')); }
       catch { reject(Object.assign(new Error('अनुरोध पढ़ा नहीं जा सका।'), { status:400 })); }
     });
@@ -78,8 +79,8 @@ async function gemini(contents, key, options={}) {
   for (const model of models) {
     let response, data;
     try {
-      response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(key), {
-        method:'POST', headers:{'Content-Type':'application/json'}, signal:AbortSignal.timeout(options.image ? 90000 : 25000),
+      response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent, {
+        method:'POST', headers:{'Content-Type':'application/json','x-goog-api-key':key}, signal:AbortSignal.timeout(options.image ? 90000 : 25000),
         body:JSON.stringify(options.image ? {
           contents:[{role:'user',parts:[{text:'Generate one high-quality image for this request. Return an image, not only a description. Prompt: '+options.prompt}]}],
           generationConfig:{responseModalities:['TEXT','IMAGE'],imageConfig:{aspectRatio:'1:1',imageSize:'1K'}}
@@ -146,7 +147,7 @@ function serveStatic(req,res,pathname) {
   });
 }
 function createServer() {
-  return http.createServer(async (req,res)=>{
+  const server=http.createServer(async (req,res)=>{
     const url=new URL(req.url,'http://localhost');
     const ok=cors(req,res);
     if (req.method==='OPTIONS') { if (!ok) return send(res,403,{error:'यह ऐप पता स्वीकार नहीं है।'}); res.writeHead(204); return res.end(); }
@@ -157,6 +158,10 @@ function createServer() {
     if (req.method==='GET' || req.method==='HEAD') return serveStatic(req,res,url.pathname);
     return send(res,405,{error:'यह method उपलब्ध नहीं है।'});
   });
+  server.requestTimeout=30000;
+  server.headersTimeout=10000;
+  server.keepAliveTimeout=5000;
+  return server;
 }
 if (require.main===module) {
   const port=Number(process.env.PORT)||3000;
