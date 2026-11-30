@@ -3,7 +3,7 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch{return d}},set(k,v){try{localStorage.setItem(k,v);return true}catch{return false}}};
-const wurl=()=>location.protocol==='capacitor:'?'https://nohar-ai-api.manjeetsteak.workers.dev':location.origin;
+const wurl=()=>location.protocol==='capacitor:'?'https://nohar-ai-api.manjeetsteak.workers.dev':location.origin+'/api/chat';
 let hist=[];try{hist=JSON.parse(store.get('gtn15_chat','[]'))}catch{}
 const saveHist=()=>{if(!store.set('gtn15_chat',JSON.stringify(hist.slice(-40)))){const f=document.getElementById('fstat');if(f)f.textContent='⚠ फोन का स्टोरेज/ब्राउज़र स्टोरेज भर गया; पुरानी चैट हटाइए।'}};
 
@@ -14,7 +14,7 @@ function back(){if(depth>0)history.back();else go('home',true)}
 try{history.replaceState({s:'home'},'')}catch{}
 addEventListener('popstate',e=>{const sid=(e.state&&e.state.s)||'home';if(depth>0)depth--;go($(sid)&&$(sid).classList.contains('screen')?sid:'home',true)});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(!t)return;if(t.dataset.go==='home'&&t.closest('.bar'))back();else go(t.dataset.go)});
-$('openCfg').onclick=()=>go('cfg');
+
 
 
 const MK={
@@ -212,7 +212,7 @@ function importChats(txt){let d;try{d=JSON.parse(txt)}catch{return'फाइल 
   const a=sessions();let n=0;
   lists.forEach(l=>{const m=cleanMsgs(l);if(!m.length)return;const t=titleOf(m);if(a.some(x=>x.t===t&&x.m.length===m.length))return;a.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),t,ts:Date.now()-n,m});n++});
   if(!n)return'कोई नई चैट नहीं मिली (या पहले से मौजूद हैं)।';saveSessions(a.sort((x,y)=>y.ts-x.ts));return n+' चैट इम्पोर्ट हुईं। "🕘 पुरानी चैट" में देखें।'}
-$('wipe').onclick=async()=>{if(!confirm('इस फोन से चैट, API keys, शेल्फ, प्रगति और सेटिंग सब हमेशा के लिए हटाएँ?'))return;try{Object.keys(localStorage).filter(k=>k.startsWith('gtn15_')).forEach(k=>localStorage.removeItem(k))}catch{}try{if(window.caches)await Promise.all((await caches.keys()).map(k=>caches.delete(k)))}catch{}hist=[];renderLog();['gkey','qkey','okey','mkey','ckey','wurl','wtok'].forEach(i=>$(i).value='');done=[];$('st').textContent='सारा डेटा हटा दिया गया।'};
+$('wipe').onclick=async()=>{if(!confirm('इस फोन से चैट, शेल्फ, प्रगति और सेटिंग सब हमेशा के लिए हटाएँ?'))return;try{Object.keys(localStorage).filter(k=>k.startsWith('gtn15_')).forEach(k=>localStorage.removeItem(k))}catch{}try{if(window.caches)await Promise.all((await caches.keys()).map(k=>caches.delete(k)))}catch{}hist=[];renderLog();$('st').textContent='इस फोन का चैट और ऐप डेटा हटा दिया गया।';done=[];$('st').textContent='सारा डेटा हटा दिया गया।'};
 $('impb').onclick=()=>$('impf').click();
 $('impf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>5e6){$('st').textContent='फाइल बहुत बड़ी है (5MB से कम चाहिए)।';return}try{$('st').textContent=importChats(await f.text())}catch{$('st').textContent='फाइल पढ़ी नहीं जा सकी।'}};
 
@@ -299,18 +299,6 @@ $('mlang').onchange=()=>store.set('gtn15_mlang',$('mlang').value);
 $('q').addEventListener('input',grow);
 addEventListener('offline',()=>{$('fstat').textContent='⚠ इंटरनेट नहीं है; AI जवाब नहीं देगा।'});
 addEventListener('online',()=>{if($('fstat').textContent.startsWith('⚠ इंटरनेट'))$('fstat').textContent=''});
-$('wsave').onclick=async()=>{
-  const u=$('wurl').value.trim().replace(/\/$/,'');
-  if(u&&!/^https:\/\//.test(u)){$('st').textContent='URL https:// से शुरू होना चाहिए।';return}
-  if(u){try{const x=new URL(u);if(x.username||x.password){$('st').textContent='URL में username/password नहीं होना चाहिए।';return}}catch{$('st').textContent='URL सही नहीं है।';return}}
-  store.set('gtn15_gkey',$('gkey').value.trim());store.set('gtn15_qkey',$('qkey').value.trim());store.set('gtn15_okey',$('okey').value.trim());store.set('gtn15_mkey',$('mkey').value.trim());store.set('gtn15_ckey',$('ckey').value.trim());
-  store.set('gtn15_worker',u);store.set('gtn15_token',$('wtok').value.trim());if(!u){$('st').textContent='सेव हो गया। अब चैट खोलकर पूछिए।';return}
-  $('st').textContent='जाँच रही है…';
-  try{const r=await fetch(u+'/health');const d=await r.json();const p=d.providers||{};
-    $('st').textContent='जुड़ गया · संस्करण '+d.version+'\n'+Object.keys(p).map(k=>(p[k]?'✔ ':'✘ ')+k).join('\n')}
-  catch(e){$('st').textContent='जुड़ नहीं पाया। URL और Worker के ALLOWED_ORIGINS जाँचें।'}
-};
-
 function offline(){
   $('offmsg').textContent=('serviceWorker' in navigator)&&navigator.serviceWorker.controller?'ऐप का ढाँचा सेव है। पुरानी चैट फोन में उपलब्ध हैं।':'अभी ऐप सेव नहीं हुआ। एक बार इंटरनेट पर खोलकर दोबारा आइए।';
 }
