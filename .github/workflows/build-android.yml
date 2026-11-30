@@ -15,9 +15,11 @@ jobs:
           java-version: 17
       - run: npm install --no-audit --no-fund
       - run: npm test
-      - run: npx cap add android
+      - name: Require configured Node API URL
+        run: test -n "$NOHAI_API_ORIGIN" || (echo 'Set repository variable NOHAI_API_ORIGIN to the deployed HTTPS Node server URL.' && exit 1)
         env:
           NOHAI_API_ORIGIN: ${{ vars.NOHAI_API_ORIGIN }}
+      - run: npx cap add android
       - run: npm run android:sync
         env:
           NOHAI_API_ORIGIN: ${{ vars.NOHAI_API_ORIGIN }}
