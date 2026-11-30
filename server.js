@@ -79,7 +79,7 @@ async function gemini(contents, key, options={}) {
   for (const model of models) {
     let response, data;
     try {
-      response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent, {
+      response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
         method:'POST', headers:{'Content-Type':'application/json','x-goog-api-key':key}, signal:AbortSignal.timeout(options.image ? 90000 : 25000),
         body:JSON.stringify(options.image ? {
           contents:[{role:'user',parts:[{text:'Generate one high-quality image for this request. Return an image, not only a description. Prompt: '+options.prompt}]}],
