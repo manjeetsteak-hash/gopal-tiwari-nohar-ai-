@@ -126,7 +126,7 @@ body.menu-open #topicDrawer{transform:translateX(0)}
 
 <section id="chat" class="screen" aria-label="AI चैट">
   <div class="bar"><button class="ib" data-go="home" aria-label="वापस">←</button><h2 class="serif">Gopal Tiwari Nohar AI</h2><button class="ib" id="newchat" aria-label="नई चैट">＋</button><button class="ib" data-go="chats" aria-label="पुरानी चैट">🕘</button><button class="ib" id="clear" aria-label="चैट साफ़ करें">🗑</button></div>
-  <div class="tb"><select id="mode" aria-label="AI मॉडल"><option value="auto" selected>Auto · Gemini Flash</option></select><span class="note">Auto: उपलब्ध सर्वर मॉडल अपने-आप चुनता है। 3-AI Combined: तीन AI के जवाब मिलाकर देता है; अभी सर्वर पर उपलब्ध नहीं।</span><button class="chip" id="spk">🔊 पढ़ें</button></div>
+  <div class="tb"><select id="mode" aria-label="AI मॉडल"><option value="auto" selected>Auto · Gemini Flash</option></select><span class="note" id="modelNote">सर्वर के अनुसार उपलब्ध AI मॉडल दिखेंगे। 3-AI Combined अभी उपलब्ध नहीं है।</span><button class="chip" id="spk">🔊 पढ़ें</button></div>
   <div id="fstat" class="note" aria-live="polite"></div>
   <div id="log" aria-live="polite"><div class="m a">नमस्ते! मैं Gopal Tiwari Nohar AI हूँ। हिंदी, English या Hinglish में पूछिए।</div></div>
   <div class="compose">
