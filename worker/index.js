@@ -100,7 +100,7 @@ export default {
       const prompt = cleanText(body?.prompt, 3000).trim();
       if (!prompt) return json({ error: "तस्वीर का विवरण लिखें।" }, 400, cors);
       try {
-        const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent, {
+        const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent", {
           method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY }, signal: AbortSignal.timeout(90000),
           body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: "Generate one high-quality image for this request. Return an image, not only a description. Prompt: " + prompt }] }], generationConfig: { responseModalities: ["TEXT", "IMAGE"], imageConfig: { aspectRatio: "1:1", imageSize: "1K" } } })
         });
