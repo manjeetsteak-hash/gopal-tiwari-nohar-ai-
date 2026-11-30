@@ -13,7 +13,8 @@ const drawer=document.createElement('aside');drawer.id='topicDrawer';drawer.setA
 <button data-go="chats"><span>🕘</span> पुरानी चैट</button>
 <button data-go="india"><span>📈</span> इंडियन शेयर बाजार</button>
 <button data-go="forex"><span>💱</span> फॉरेक्स मार्केट</button>
-<button data-go="academy"><span>🎓</span> फॉरेक्स सीखें</button>
+<button data-go="academy" data-course="forex"><span>🎓</span> Forex सीखें</button>
+<button data-go="academy" data-course="share"><span>📚</span> भारतीय शेयर बाज़ार सीखें</button>
 <button data-go="tools"><span>🧰</span> 293 टूल्स</button>
 <button data-go="library"><span>📚</span> मुफ़्त पुस्तकालय</button>
 <button data-go="offline"><span>📥</span> ऑफ़लाइन पुरानी चैट</button>

@@ -14,7 +14,7 @@ function go(id,pop){if(!pop&&id!==curScreen){try{history.pushState({s:id},'');de
 function back(){if(depth>0)history.back();else go('home',true)}
 try{history.replaceState({s:'home'},'')}catch{}
 addEventListener('popstate',e=>{const sid=(e.state&&e.state.s)||'home';if(depth>0)depth--;go($(sid)&&$(sid).classList.contains('screen')?sid:'home',true)});
-document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(!t)return;if(t.dataset.go==='home'&&t.closest('.bar'))back();else{if(t.dataset.go==='academy'){acadType=t.dataset.course==='forex'?'forex':'share';const s=$('shareCourse'),f=$('forexCourse');if(s&&f){s.classList.toggle('on',acadType==='share');f.classList.toggle('on',acadType==='forex')}}go(t.dataset.go)}});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(!t)return;if(t.dataset.go==='home'&&t.closest('.bar'))back();else{if(t.dataset.go==='academy'){acadType=t.dataset.course==='share'?'share':'forex';$('academyTitle').textContent=acadType==='forex'?'Forex सीखें':'भारतीय शेयर बाज़ार सीखें'}go(t.dataset.go)}});
 
 
 
@@ -292,8 +292,6 @@ let done=[];try{done=JSON.parse(store.get('gtn15_fx','[]'))}catch{}
 let shareDone=[];try{shareDone=JSON.parse(store.get('gtn15_share_done','[]'))}catch{}
 let cur=0,acadType='share',acadReady=false;
 async function initAcad(){if(!acadReady){try{await Promise.all([lazy('./share-market-data.js?v=allshares12'),lazy('./forex-data.js?v=allshares12')])}catch(x){$('lesson').textContent='पाठ्यक्रम लोड नहीं हुआ: '+x.message;return}acadReady=true}rAcad()}
-$('shareCourse').onclick=()=>{acadType='share';cur=0;$('shareCourse').classList.add('on');$('forexCourse').classList.remove('on');rAcad()};
-$('forexCourse').onclick=()=>{acadType='forex';cur=0;$('forexCourse').classList.add('on');$('shareCourse').classList.remove('on');rAcad()};
 $('lessonPrev').onclick=()=>{if(cur>0){cur--;rAcad()}};
 $('lessonNext').onclick=()=>{const max=acadType==='share'?shareLessons.length:forexLessons.length;if(cur<max-1){cur++;rAcad()}};
 function rAcad(){const L=acadType==='share'?shareLessons:forexLessons,c=$('lessonList'),a=$('lesson'),completed=acadType==='share'?shareDone:done;
