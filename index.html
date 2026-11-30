@@ -78,6 +78,25 @@ input[type=search],input[type=password],select{border:1px solid var(--line);bord
 .btn.p{background:var(--rose);color:#fff}
 #st{white-space:pre-wrap;font-size:14px;color:var(--mute);margin-top:12px}
 @media(prefers-reduced-motion:no-preference){.ring{animation:fade .9s ease both}@keyframes fade{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}}
+
+/* ChatGPT-style topic drawer */
+#menuOpen{position:fixed;z-index:80;top:calc(env(safe-area-inset-top,0px) + 10px);left:12px;width:44px;height:44px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font-size:25px;line-height:1;box-shadow:0 3px 14px #00000012}
+#menuShade{position:fixed;inset:0;z-index:89;background:#0008;opacity:0;visibility:hidden;transition:opacity .18s,visibility .18s}
+#topicDrawer{position:fixed;z-index:90;inset:0 auto 0 0;width:min(310px,86vw);padding:calc(env(safe-area-inset-top,0px) + 14px) 14px calc(env(safe-area-inset-bottom,0px) + 14px);background:var(--card);border-right:1px solid var(--line);box-shadow:12px 0 35px #0002;transform:translateX(-105%);transition:transform .2s;display:flex;flex-direction:column;gap:10px}
+body.menu-open #menuShade{opacity:1;visibility:visible}
+body.menu-open #topicDrawer{transform:translateX(0)}
+.drawer-head{display:flex;align-items:center;gap:10px;padding:6px 4px 14px;border-bottom:1px solid var(--line)}
+.drawer-head strong{font-size:17px;flex:1;color:var(--rose)}
+#menuClose{border:0;background:transparent;color:var(--ink);font-size:25px;padding:2px 8px}
+.drawer-new{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:13px;padding:11px;text-align:left;font:inherit}
+.drawer-label{font-size:12px;color:var(--mute);padding:6px 8px 0}
+.drawer-list{overflow:auto;display:flex;flex-direction:column;gap:3px}
+.drawer-list button{width:100%;border:0;background:transparent;color:var(--ink);border-radius:11px;padding:10px 12px;text-align:left;font:inherit;display:flex;gap:12px;align-items:center}
+.drawer-list button:active,.drawer-list button:hover{background:var(--bg)}
+.drawer-list button span:first-child{width:24px;text-align:center}
+.drawer-foot{margin-top:auto;border-top:1px solid var(--line);padding-top:10px}
+@media(min-width:700px){#topicDrawer{width:320px}}
+
 </style>
 </head>
 <body>
@@ -193,5 +212,6 @@ input[type=search],input[type=password],select{border:1px solid var(--line);bord
 </section>
 
 <script src="./app.js" defer></script>
+<script src="./menu.js" defer></script>
 </body>
 </html>
