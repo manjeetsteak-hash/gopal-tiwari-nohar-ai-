@@ -32,7 +32,7 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 .name1{margin:28px 0 0;font-size:22px;letter-spacing:.32em;color:var(--gold);font-weight:600}
 .name2{margin:0;font-size:46px;letter-spacing:.06em;color:var(--rose);font-weight:700;line-height:1.1}
 .ring{width:190px;height:190px;flex:none;margin:14px 0 6px}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%;margin-top:8px}
+.chat-primary{width:100%;min-height:108px;margin:18px 0 8px;background:var(--card);border:2px solid var(--rose)}.chat-primary svg{width:40px;height:40px;stroke:var(--rose);fill:none;stroke-width:1.6}.tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%;margin-top:8px}
 .tile{position:relative;border:0;border-radius:20px;background:var(--card);color:var(--ink);padding:20px 10px 16px;min-height:132px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 8px 22px #b895581c;outline:1px solid var(--line);outline-offset:-6px;border:1px solid var(--line)}
 .tile svg{width:34px;height:34px;stroke:var(--rose);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;margin-bottom:6px}
 .tile b{font-size:15px;font-weight:600}.tile span{font-size:13px;color:var(--mute)}
@@ -113,21 +113,21 @@ body.menu-open #topicDrawer{transform:translateX(0)}
     <circle cx="100" cy="100" r="50" fill="none" stroke="url(#g)" stroke-width="3" opacity=".7"/>
     <text x="100" y="116" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-size="44" font-weight="700" fill="url(#g)">AI</text>
   </svg>
+  <button class="tile chat-primary" data-go="chat"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><b>AI चैट शुरू करें</b><span>Gopal Tiwari Nohar AI · आवाज़ सहित</span></button>
   <div class="tiles">
-    <button class="tile" data-go="chat"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><b>AI चैट और आवाज़</b><span>AI Chat &amp; Voice</span></button>
     <button class="tile" data-go="india"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><b>इंडियन शेयर बाजार</b><span>Indian Market · Live</span></button>
     <button class="tile" data-go="forex"><svg viewBox="0 0 24 24"><path d="M3 17l5-6 4 3 8-9"/><path d="M15 5h5v5"/></svg><b>फॉरेक्स मार्केट</b><span>Forex Market · Live</span></button>
-    <button class="tile" data-go="offline"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 13h7M9 17h5"/></svg><b>ऑफ़लाइन तैयार</b><span>Offline Ready</span></button>
+    <button class="tile" data-go="offline"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 13h7M9 17h5"/></svg><b>ऑफ़लाइन पुरानी चैट</b><span>पुरानी चैट बिना इंटरनेट पढ़ें</span></button>
   <button class="tile" data-go="academy"><svg viewBox="0 0 24 24"><path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11.5V16c3 2 7 2 10 0v-4.5"/></svg><b>फॉरेक्स सीखें</b><span>Forex Academy · 20 पाठ</span></button>
     <button class="tile" data-go="tools"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg><b>293 टूल्स</b><span>Prompt Tools</span></button>
   <button class="tile" data-go="library"><svg viewBox="0 0 24 24"><path d="M5 4h4v16H5zM11 4h4v16h-4z"/><path d="M17 6l3 .8-3.6 13.2-3-.8"/></svg><b>मुफ़्त पुस्तकालय</b><span>Free Library · हिंदी/English</span></button>
   </div>
-  <div class="foot">बिना लॉगिन · चैट सिर्फ़ आपके फ़ोन में <button class="link" id="openCfg">बैकएंड सेटिंग</button></div>
+  <div class="foot">बिना लॉगिन · चैट इतिहास फ़ोन में सेव <button class="link" data-go="cfg">सेटिंग</button> · <button class="link" data-go="privacy">प्राइवेसी</button></div>
 </main>
 
 <section id="chat" class="screen" aria-label="AI चैट">
-  <div class="bar"><button class="ib" data-go="home" aria-label="वापस">←</button><h2 class="serif">Gopal Tiwari AI</h2><button class="ib" id="newchat" aria-label="नई चैट">＋</button><button class="ib" data-go="chats" aria-label="पुरानी चैट">🕘</button><button class="ib" id="clear" aria-label="चैट साफ़ करें">🗑</button></div>
-  <div class="tb"><select id="mode" aria-label="AI मोड"><option value="fast" selected>⚡ तेज़ (Fast)</option><option value="auto">Auto</option><option value="ensemble">3-AI Combined</option><option value="gemini">Gemini</option><option value="openai">GPT-4o mini</option><option value="anthropic">Claude</option><option value="groq">Groq Llama</option><option value="openrouter">OpenRouter</option></select><label class="ck"><input type="checkbox" id="web"> वेब सर्च</label><button class="chip" id="spk">🔊 पढ़ें</button></div>
+  <div class="bar"><button class="ib" data-go="home" aria-label="वापस">←</button><h2 class="serif">Gopal Tiwari Nohar AI</h2><button class="ib" id="newchat" aria-label="नई चैट">＋</button><button class="ib" data-go="chats" aria-label="पुरानी चैट">🕘</button><button class="ib" id="clear" aria-label="चैट साफ़ करें">🗑</button></div>
+  <div class="tb"><select id="mode" aria-label="AI मॉडल"><option value="auto" selected>Auto · Gemini Flash</option></select><span class="note">Auto: उपलब्ध सर्वर मॉडल अपने-आप चुनता है। 3-AI Combined: तीन AI के जवाब मिलाकर देता है; अभी सर्वर पर उपलब्ध नहीं।</span><button class="chip" id="spk">🔊 पढ़ें</button></div>
   <div id="fstat" class="note" aria-live="polite"></div>
   <div id="log" aria-live="polite"><div class="m a">नमस्ते! मैं Gopal Tiwari Nohar AI हूँ। हिंदी, English या Hinglish में पूछिए।</div></div>
   <div class="compose">
@@ -179,38 +179,25 @@ body.menu-open #topicDrawer{transform:translateX(0)}
 </section>
 
 <section id="offline" class="screen" aria-label="ऑफ़लाइन">
-  <div class="bar"><button class="ib" data-go="home" aria-label="वापस">←</button><h2 class="serif">ऑफ़लाइन तैयार</h2></div>
+  <div class="bar"><button class="ib" data-go="home" aria-label="वापस">←</button><h2 class="serif">ऑफ़लाइन पुरानी चैट</h2></div>
   <div class="panel"><p id="offmsg">जाँच रही है…</p><p>ऑफ़लाइन में सिर्फ़ ऐप का ढाँचा और पुरानी चैट खुलती हैं। AI के जवाब के लिए इंटरनेट ज़रूरी है।</p></div>
 </section>
 
-<section id="cfg" class="screen" aria-label="बैकएंड सेटिंग">
-  <div class="bar"><button class="ib" data-go="home" aria-label="वापस">←</button><h2 class="serif">बैकएंड सेटिंग</h2></div>
+<section id="cfg" class="screen" aria-label="सेटिंग">
+  <div class="bar"><button class="ib" data-go="home" aria-label="वापस">←</button><h2 class="serif">सेटिंग</h2></div>
   <div class="panel">
     <h3 style="margin:.2em 0 .4em">दिखावट और आवाज़</h3>
     <p style="display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;margin:0 0 14px;color:var(--ink)"><label for="theme">थीम</label><select id="theme"><option value="auto">फोन के अनुसार</option><option value="light">हल्की</option><option value="dark">गहरी</option></select><label for="fsize">अक्षर</label><select id="fsize"><option value="s">छोटा</option><option value="m">सामान्य</option><option value="l">बड़ा</option><option value="xl">बहुत बड़ा</option></select><label for="mlang">बोलकर लिखें</label><select id="mlang"><option value="hi-IN">हिंदी</option><option value="en-IN">English (India)</option></select></p>
-    <p><b>सबसे आसान तरीका:</b> नीचे अपनी मुफ़्त AI key (एक या ज़्यादा) डालकर "सेव" दबाएँ; Worker URL खाली छोड़ सकते हैं। key सिर्फ़ इसी फ़ोन में रहती है।</p>
-    <label for="gkey">Gemini API key (aistudio.google.com)</label>
-    <input id="gkey" type="password" autocomplete="off" style="width:100%;margin:8px 0 12px">
-    <label for="qkey">Groq API key (console.groq.com)</label>
-    <input id="qkey" type="password" autocomplete="off" style="width:100%;margin:8px 0 12px">
-    <label for="mkey">Mistral API key (console.mistral.ai)</label>
-    <input id="mkey" type="password" autocomplete="off" style="width:100%;margin:8px 0 12px">
-    <label for="ckey">Cerebras API key (cloud.cerebras.ai)</label>
-    <input id="ckey" type="password" autocomplete="off" style="width:100%;margin:8px 0 12px">
-    <label for="okey">OpenRouter API key (openrouter.ai)</label>
-    <input id="okey" type="password" autocomplete="off" style="width:100%;margin:8px 0 12px">
-    <p>उन्नत: अपने Cloudflare Worker का पता डालें। API key यहाँ कभी न डालें; वे सिर्फ़ Worker Secrets में रहती हैं।</p>
-    <label for="wurl">Worker URL</label>
-    <input id="wurl" type="url" placeholder="खाली छोड़ सकते हैं" style="width:100%;margin:8px 0 12px">
-    <label for="wtok">App Token (वैकल्पिक)</label>
-    <input id="wtok" type="password" autocomplete="off" placeholder="Worker में APP_TOKEN रखा हो तभी" style="width:100%;margin:8px 0 12px">
-    <button class="btn p" id="wsave">सेव और जाँचें</button>
-    <div id="st"></div>
+    <p class="note">AI मॉडल सर्वर पर सुरक्षित रूप से सेट है। यहाँ कोई API key, सर्वर URL या App Token डालने की ज़रूरत नहीं है।</p>
     <p style="margin-top:18px"><button class="btn" id="exp">चैट JSON में सेव</button> <button class="btn" id="impb">चैट इम्पोर्ट</button> <button class="btn" id="prn">टेक्स्ट / PDF</button></p><input id="impf" type="file" accept="application/json,.json" hidden>
-    <p><button class="btn" id="wipe">🧹 इस फोन से सारा डेटा/keys हटाएँ</button></p><p class="note">चैट, API keys, शेल्फ, फॉरेक्स प्रगति और सेटिंग इस फोन से मिट जाएँगी। साझा/बेचने से पहले उपयोगी।</p>
+    <p><button class="btn" id="wipe">🧹 इस फोन से सारा डेटा/keys हटाएँ</button></p><p class="note">चैट, शेल्फ, फॉरेक्स प्रगति और सेटिंग इस फोन से मिट जाएँगी। साझा/बेचने से पहले उपयोगी।</p>
   </div>
 </section>
 
+
+<section id="privacy" class="screen" aria-label="Privacy Policy"><div class="bar"><button class="ib" data-go="home">←</button><h2 class="serif">Privacy Policy</h2></div><div class="panel"><h3>आपकी जानकारी</h3><p>आपकी चैट का इतिहास इस फोन के ब्राउज़र/ऐप स्टोरेज में रहता है। सवाल का जवाब पाने के लिए आपका सवाल और ज़रूरी बातचीत इंटरनेट के ज़रिए हमारे सर्वर तक, और वहाँ से AI सेवा (Google Gemini) तक भेजी जाती है।</p><p>API keys सर्वर के Environment Variables में रहती हैं; ऐप में दिखाई या सेव नहीं होतीं। शेयर बाजार, फॉरेक्स, पुस्तकालय और बाहरी टूल खोलने पर संबंधित सेवा की वेबसाइट/नीति लागू हो सकती है।</p><p>ऐप में चैट मिटाने या सेटिंग से डेटा हटाने पर इस फोन में सेव डेटा हट सकता है। AI सेवा की अपनी डेटा-रिटेंशन नीति अलग हो सकती है। संवेदनशील जानकारी, पासवर्ड या OTP न भेजें।</p></div></section>
+<section id="about" class="screen" aria-label="About"><div class="bar"><button class="ib" data-go="home">←</button><h2 class="serif">About</h2></div><div class="panel"><h3>Gopal Tiwari Nohar AI</h3><p>हिंदी और Hinglish AI चैट ऐप। इसमें आवाज़, शेयर बाजार, फॉरेक्स, पाठ, टूल्स, पुस्तकालय और पुरानी चैट जैसी सुविधाएँ हैं।</p><p>AI के जवाब गलत या अधूरे हो सकते हैं। वित्तीय जानकारी निवेश सलाह नहीं है।</p></div></section>
+<section id="contact" class="screen" aria-label="संपर्क"><div class="bar"><button class="ib" data-go="home">←</button><h2 class="serif">संपर्क</h2></div><div class="panel"><p>ऐप में समस्या या सुझाव बताने के लिए GitHub प्रोजेक्ट पेज खोलें:</p><p><a href="https://github.com/manjeetsteak-hash/gopal-tiwari-nohar-ai-" target="_blank" rel="noopener noreferrer">Gopal Tiwari Nohar AI — GitHub</a></p><p>अलग संपर्क ईमेल अभी उपलब्ध नहीं कराया गया है।</p></div></section>
 <script src="./app.js" defer></script>
 <script src="./menu.js" defer></script>
 </body>
