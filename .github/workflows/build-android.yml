@@ -14,8 +14,13 @@ jobs:
           distribution: temurin
           java-version: 17
       - run: npm install --no-audit --no-fund
+      - run: npm test
       - run: npx cap add android
+        env:
+          NOHAI_API_ORIGIN: ${{ vars.NOHAI_API_ORIGIN }}
       - run: npm run android:sync
+        env:
+          NOHAI_API_ORIGIN: ${{ vars.NOHAI_API_ORIGIN }}
       - run: chmod +x android/gradlew && cd android && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
