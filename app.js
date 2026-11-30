@@ -130,7 +130,7 @@ async function run(text,out,st,opts){
     if(err.name==='AbortError'){if(st.acc){out.textContent=st.acc+'\n\n[रोका गया]';hist.push({role:'user',content:text},{role:'assistant',content:st.acc});saveHist()}else{out.className='m e';out.textContent='रोका गया।'}}
     else if(st.acc&&st.acc!==(opts.continueFrom||'')){const part=st.acc,prov=st.provider;out.className='m a';out.textContent=part+'\n\n⚠ जवाब बीच में रुक गया: '+err.message;
       addBtn(out,'↻ दूसरे AI से जारी रखें',()=>{out.textContent=part;run(text,out,st,{append:true,continueFrom:part,exclude:[...(opts.exclude||[]),...(prov?[prov]:[])]})})}
-    else{out.className='m e';out.textContent=(st.acc?st.acc+'\n\n':'')+'जवाब नहीं मिला। कृपया थोड़ी देर बाद फिर कोशिश करें। ('+String(err.message).slice(0,180)+')';const o2=opts;addBtn(out,'↻ दोबारा कोशिश करें',()=>run(text,out,st,o2))}}
+    else{out.className='m e';const em=/Failed to fetch|NetworkError|fetch failed/i.test(String(err.message))?'सर्वर से संपर्क नहीं हो पाया। इंटरनेट या सर्वर की स्थिति जाँचें।':/timeout|timed out/i.test(String(err.message))?'जवाब आने में समय लग गया। कृपया दोबारा कोशिश करें।':String(err.message).slice(0,180);out.textContent=(st.acc?st.acc+'\n\n':'')+'जवाब नहीं मिला। '+em;const o2=opts;addBtn(out,'↻ दोबारा कोशिश करें',()=>run(text,out,st,o2))}}
   finally{ctl=null;setSend(false);atts=[];$('fstat').textContent=''}
 }
 async function ask(){
