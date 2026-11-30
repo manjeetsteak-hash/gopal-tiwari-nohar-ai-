@@ -100,8 +100,8 @@ export default {
       const prompt = cleanText(body?.prompt, 3000).trim();
       if (!prompt) return json({ error: "तस्वीर का विवरण लिखें।" }, 400, cors);
       try {
-        const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent?key=" + encodeURIComponent(env.GEMINI_API_KEY), {
-          method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(90000),
+        const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent, {
+          method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY }, signal: AbortSignal.timeout(90000),
           body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: "Generate one high-quality image for this request. Return an image, not only a description. Prompt: " + prompt }] }], generationConfig: { responseModalities: ["TEXT", "IMAGE"], imageConfig: { aspectRatio: "1:1", imageSize: "1K" } } })
         });
         const data = await upstream.json().catch(() => ({}));
@@ -149,9 +149,9 @@ export default {
       let upstream, data;
       try {
         upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" +
-          model + ":generateContent?key=" + encodeURIComponent(env.GEMINI_API_KEY), {
+          model + ":generateContent", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
           signal: AbortSignal.timeout(25000),
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: "You are Gopal Tiwari Nohar AI. Reply in natural Hindi, English or Hinglish matching the user. Be accurate and clear. Never invent live prices. Finance and Forex content is educational, not financial advice. Never ask for passwords, OTPs or bank details." }] },
