@@ -20,6 +20,10 @@ jobs:
         run: npm test
       - name: Build PWA assets
         run: npm run build:www
+      - name: Verify built Chart Academy asset
+        run: |
+          test -s www/chart-academy.js
+          grep -Fq 'chart5000-patterns2' www/index.html
       - name: Deploy Cloudflare Worker and app
         uses: cloudflare/wrangler-action@v3
         with:
