@@ -28,6 +28,7 @@ if(!read('app.js').includes('async function libWiki(more)'))throw new Error('Wik
 if(!read('app.js').includes('async function libGoogle(more)')||!read('app.js').includes("filter:'free-ebooks'"))throw new Error('Free Hindi/English Google Books search missing');
 if(!read('app.js').includes('async function offlineStudy()')||!html.includes('id="offask"'))throw new Error('Offline local study helper missing');
 
+if(!html.includes('id="newsTimeFilter"')||!read('app.js').includes('gtn15_news_cache_')||!read('app.js').includes('AI हिंदी सारांश'))throw new Error('News time filter, offline cache, or Hindi summary missing');
 if(!html.includes('id="news"')||!html.includes('id="newsList"'))throw new Error('Live news UI missing');
 if(!html.includes('id="customInstructions"')||!read('app.js').includes('gtn15_custom_instructions'))throw new Error('Personal instructions missing');
 if(!html.includes('id="webSearch"')||!read('app.js').includes('/api/search?q='))throw new Error('Live news chat context missing');
@@ -37,7 +38,7 @@ if(!html.includes('id="chartBookmark"')||!read('chart-academy.js').includes('gtn
 if(!html.includes('id="saveInstructions"')||!read('app.js').includes('saveInstructions'))throw new Error('Personal instructions save missing');
 if(!read('app.js').includes('bubbleUser')||!read('app.js').includes('✎ Edit'))throw new Error('Edit and resend UI missing');
 if(!read('app.js').includes('renderStarters')||!html.includes('id="q"'))throw new Error('Chat starter prompts missing');
-if(!read('service-worker.js').includes('gtn-ai-shell-v52-chat-folders-image-controls'))throw new Error('Offline cache version not updated');
+if(!read('service-worker.js').includes('gtn-ai-shell-v53-news-cache-summary'))throw new Error('Offline cache version not updated');
 for(const id of ['privacy','about','contact'])if(!html.includes('id="'+id+'"'))throw new Error('Missing info page: '+id);
 if(/id="(gkey|qkey|mkey|ckey|okey|wurl|wtok)"/.test(html))throw new Error('Client-side API credentials field still exists');
 const app=read('app.js');
