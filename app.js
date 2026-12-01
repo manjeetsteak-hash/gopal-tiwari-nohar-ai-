@@ -636,11 +636,15 @@ $('newsSavedToggle').onclick=()=>{newsShowSaved=!newsShowSaved;$('newsSavedToggl
 
 /* Dedicated Hindi market news: Indian equities and Forex, separate from general news. */
 let marketNewsCategory=store.get('gtn15_market_news_category','sharemarket'),marketNewsItems=[],marketNewsTimer=null,marketNewsLoading=false,marketNewsTime=store.get('gtn15_market_news_time','all');
+let marketNewsPeriod=store.get('gtn15_market_news_period','latest');
+function indiaNewsDateOffset(days=0){const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const v=Object.fromEntries(p.map(x=>[x.type,x.value]));return new Date(Date.UTC(+v.year,+v.month-1,+v.day+days,12)).toISOString().slice(0,10)}
+function marketNewsDateRange(){if(marketNewsPeriod==='today')return {from:indiaNewsDateOffset(0),to:indiaNewsDateOffset(1)};if(marketNewsPeriod==='yesterday')return {from:indiaNewsDateOffset(-1),to:indiaNewsDateOffset(0)};if(marketNewsPeriod==='7d')return {from:indiaNewsDateOffset(-6),to:indiaNewsDateOffset(1)};return null}
 function renderMarketNews(items,updatedAt,stale){
  const box=$('marketNewsList');if(!box)return;box.textContent='';
  const now=Date.now(),cutoff=marketNewsTime==='24h'?now-86400000:marketNewsTime==='7d'?now-7*86400000:0,saved=new Set(newsBookmarks().map(x=>x.url));
  const visible=(items||[]).filter(x=>{const t=Date.parse(x.published||'');return !cutoff||(Number.isFinite(t)&&t>=cutoff)});
- $('marketNewsUpdated').textContent='आख़िरी अपडेट: '+(updatedAt?new Date(updatedAt).toLocaleString('hi-IN'):'समय उपलब्ध नहीं')+' · हिंदी Google News RSS'+(stale?' · पुरानी सेव खबरें':'')+' · '+(marketNewsCategory==='sharemarket'?'भारतीय शेयर बाज़ार':'Forex / विदेशी मुद्रा');
+ const periodLabel=marketNewsPeriod==='today'?'आज की खबरें':marketNewsPeriod==='yesterday'?'कल की खबरें':marketNewsPeriod==='7d'?'पिछले 7 दिन की खबरें':'ताज़ा खबरें';
+ $('marketNewsUpdated').textContent=periodLabel+' · आख़िरी अपडेट: '+(updatedAt?new Date(updatedAt).toLocaleString('hi-IN'):'समय उपलब्ध नहीं')+' · हिंदी समाचार स्रोत'+(stale?' · पुरानी सेव खबरें':'')+' · '+(marketNewsCategory==='sharemarket'?'भारतीय शेयर बाज़ार':'Forex / विदेशी मुद्रा');
  visible.forEach(x=>{
   const card=document.createElement('article');card.className='bk';
   const source=document.createElement('span');source.className='chip';source.style.cssText='display:inline-flex;min-height:28px;padding:3px 10px;font-size:12px;margin-bottom:7px';source.textContent=x.source||'समाचार प्रकाशक';
@@ -660,11 +664,13 @@ async function loadMarketNews(force=false){
  const box=$('marketNewsList');if(!box||marketNewsLoading)return;marketNewsLoading=true;
  const tabs=$('marketNewsTabs');if(tabs)tabs.querySelectorAll('[data-market-news]').forEach(b=>b.classList.toggle('on',b.dataset.marketNews===marketNewsCategory));
  const time=$('marketNewsTime');if(time&&!time.dataset.ready){time.value=marketNewsTime;time.onchange=()=>{marketNewsTime=time.value;store.set('gtn15_market_news_time',marketNewsTime);renderMarketNews(marketNewsItems,store.get('gtn15_market_news_updated_'+marketNewsCategory,''),false)};time.dataset.ready='1'}
+ const period=$('marketNewsPeriod');if(period){period.value=marketNewsPeriod;if(!period.dataset.ready){period.onchange=()=>{marketNewsPeriod=period.value;store.set('gtn15_market_news_period',marketNewsPeriod);loadMarketNews(true)};period.dataset.ready='1'}}
  const cacheKey='gtn15_market_news_cache_'+marketNewsCategory;let cached=null;try{cached=JSON.parse(store.get(cacheKey,'null'))}catch{}
  if(cached&&Array.isArray(cached.items)&&!force){marketNewsItems=cached.items;renderMarketNews(marketNewsItems,cached.updatedAt,true)}
  if(!cached||force)box.textContent='ताज़ा हिंदी बाजार खबरें लाई जा रही हैं…';
  try{
-  const r=await fetch(wurl()+'/api/news?category='+encodeURIComponent(marketNewsCategory)+(force?'&refresh='+Date.now():''),{cache:force?'no-store':'default'});
+  const range=marketNewsDateRange();const dateParams=range?'&from='+encodeURIComponent(range.from)+'&to='+encodeURIComponent(range.to):'';
+   const r=await fetch(wurl()+'/api/news?category='+encodeURIComponent(marketNewsCategory)+dateParams+(force?'&refresh='+Date.now():''),{cache:force?'no-store':'default'});
   if(!r.ok)throw Error('खबरें अभी नहीं मिलीं (HTTP '+r.status+')');
   const d=await r.json();marketNewsItems=Array.isArray(d.items)?d.items:[];
   const updated=d.updatedAt||new Date().toISOString();store.set(cacheKey,JSON.stringify({items:marketNewsItems,updatedAt:updated}));store.set('gtn15_market_news_updated_'+marketNewsCategory,updated);
