@@ -84,7 +84,7 @@ for(const symbol of appSymbols)if(!app.includes(symbol))throw new Error('Trading
 
 if(html.includes('उदाहरण 1 / 5000')||!html.includes('उदाहरण 1 / 25'))throw new Error('Chart Academy counter placeholder must show 1 / 25');
 if(!html.includes('id="webSearchHint"')||!html.includes('Screen Read'))throw new Error('Chat help/disclosure missing');
-if(!read('app.js').includes('gtn15_starred_replies')||!read('app.js').includes('✨ आसान करें'))throw new Error('Starred replies or simplify action missing');
+if(!read('app.js').includes('gtn15_starred_replies')||!read('app.js').includes('✨ सरल हिंदी'))throw new Error('Starred replies or simplify action missing');
 if(!read('app.js').includes("typed!=='DELETE'"))throw new Error('Local data wipe must require typed confirmation');
 if(!read('app.js').includes('चार्ट दोबारा लोड करें'))throw new Error('TradingView retry fallback missing');
 const worker=read('worker/index.js');
