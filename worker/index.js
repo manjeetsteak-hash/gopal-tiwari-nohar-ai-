@@ -40,18 +40,19 @@ function safeReply(value) {
     .replace(/<\s*script\b[^>]*>[\s\S]*?<\s*\/\s*script\s*>/gi, "")
     .replace(/<[^>]*>/g, "").trim();
 }
-function rateLimited(request) {
+function rateLimited(request, bucket = "chat", limit = 30) {
   const ip = request.headers.get("CF-Connecting-IP") ||
     (request.headers.get("X-Forwarded-For") || "").split(",").pop().trim() || "unknown";
+  const key = bucket + ":" + ip;
   const now = Date.now();
-  let entry = RATE.get(ip);
+  let entry = RATE.get(key);
   if (!entry || now - entry.start >= WINDOW_MS) entry = { start: now, count: 0 };
   entry.count++;
-  RATE.set(ip, entry);
+  RATE.set(key, entry);
   if (RATE.size > 5000) {
-    for (const [key, value] of RATE) if (now - value.start >= WINDOW_MS) RATE.delete(key);
+    for (const [k, value] of RATE) if (now - value.start >= WINDOW_MS) RATE.delete(k);
   }
-  return entry.count > 30;
+  return entry.count > limit;
 }
 function cleanHistory(history) {
   return (Array.isArray(history) ? history : []).slice(-10).map(m => ({
@@ -60,9 +61,28 @@ function cleanHistory(history) {
   })).filter(m => m.parts[0].text);
 }
 async function readBody(request) {
-  const raw = await request.text();
-  if (new TextEncoder().encode(raw).byteLength > MAX_REQUEST_BYTES) {
-    throw Object.assign(new Error("अनुरोध बहुत बड़ा है।"), { status: 413 });
+  const contentType = request.headers.get("Content-Type") || "";
+  if (!contentType.toLowerCase().startsWith("application/json")) {
+    throw Object.assign(new Error("अनुरोध का प्रारूप JSON होना चाहिए।"), { status: 415 });
+  }
+  if (!request.body) throw Object.assign(new Error("अनुरोध खाली है।"), { status: 400 });
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder();
+  let raw = "", total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > MAX_REQUEST_BYTES) {
+        await reader.cancel().catch(() => {});
+        throw Object.assign(new Error("अनुरोध बहुत बड़ा है।"), { status: 413 });
+      }
+      raw += decoder.decode(value, { stream: true });
+    }
+    raw += decoder.decode();
+  } finally {
+    reader.releaseLock();
   }
   try { return JSON.parse(raw); }
   catch { throw Object.assign(new Error("अनुरोध पढ़ा नहीं जा सका।"), { status: 400 }); }
@@ -92,12 +112,16 @@ export default {
       return json({ ok: true, version: VERSION, providers: { gemini: Boolean(env.GEMINI_API_KEY) } }, 200, cors);
     }
     if (url.pathname === "/api/news" && request.method === "GET") {
+      if (!originAllowed(request, env)) return json({ error: "केवल आधिकारिक ऐप से अनुरोध स्वीकार हैं।" }, 403, cors);
+      if (rateLimited(request, "news", 60)) return json({ error: "समाचार अनुरोध की सीमा पूरी हो गई। थोड़ी देर बाद कोशिश करें।" }, 429, cors);
       const category=String(url.searchParams.get("category")||"india");
       const query=NEWS_TOPICS[category]||NEWS_TOPICS.india;
       try{return json({category,updatedAt:new Date().toISOString(),items:await googleNews(query,"hi","IN","IN:hi",15)},200,cors,{"Cache-Control":"public, max-age=300, stale-while-revalidate=600"});}
       catch{return json({error:"समाचार स्रोत अभी उपलब्ध नहीं है।"},502,cors);}
     }
     if (url.pathname === "/api/search" && request.method === "GET") {
+      if (!originAllowed(request, env)) return json({ error: "केवल आधिकारिक ऐप से अनुरोध स्वीकार हैं।" }, 403, cors);
+      if (rateLimited(request, "search", 20)) return json({ error: "लाइव खोज की सीमा पूरी हो गई। थोड़ी देर बाद कोशिश करें।" }, 429, cors);
       const q=cleanText(url.searchParams.get("q"),180).trim();
       if(!q)return json({error:"खोजने के लिए सवाल लिखें।"},400,cors);
       try{return json({query:q,items:await googleNews(q+" latest news","en","IN","IN:en",6)},200,cors,{"Cache-Control":"public, max-age=180, stale-while-revalidate=300"});}
@@ -118,29 +142,12 @@ export default {
     }
     if (url.pathname === "/api/image" && request.method === "POST") {
       if (!originAllowed(request, env)) return json({ error: "केवल आधिकारिक ऐप से आए अनुरोध स्वीकार हैं।" }, 403, cors);
-      if (rateLimited(request)) return json({ error: "बहुत जल्दी-जल्दी अनुरोध भेजे गए। थोड़ी देर बाद कोशिश करें।" }, 429, cors);
-      if (!env.GEMINI_API_KEY) return json({ error: "Cloudflare पर Gemini API key सेट नहीं है।" }, 503, cors);
-      let body;
-      try { body = await readBody(request); } catch (e) { return json({ error: e.message || "अनुरोध गलत है।" }, e.status || 400, cors); }
-      const prompt = cleanText(body?.prompt, 3000).trim();
-      if (!prompt) return json({ error: "तस्वीर का विवरण लिखें।" }, 400, cors);
-      try {
-        const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent", {
-          method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY }, signal: AbortSignal.timeout(90000),
-          body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: "Generate one high-quality image for this request. Return an image, not only a description. Prompt: " + prompt }] }], generationConfig: { responseModalities: ["TEXT", "IMAGE"], imageConfig: { aspectRatio: "1:1", imageSize: "1K" } } })
-        });
-        const data = await upstream.json().catch(() => ({}));
-        if (!upstream.ok) return json({ error: cleanText(data?.error?.message || "Image generation सेवा अभी उपलब्ध नहीं है।", 400) }, upstream.status === 429 ? 429 : 502, cors);
-        const parts = data.candidates?.[0]?.content?.parts || [];
-        const img = parts.find(p => p.inlineData?.data && /^image\/(png|jpeg|webp)$/.test(p.inlineData.mimeType || ""));
-        if (!img) return json({ error: "AI ने इस बार तस्वीर नहीं लौटाई। अलग विवरण देकर दोबारा कोशिश करें।" }, 502, cors);
-        return json({ image: img.inlineData.data, mimeType: img.inlineData.mimeType, text: cleanText(parts.filter(p => p.text).map(p => p.text).join("\n"), 1000) }, 200, cors);
-      } catch (e) { return json({ error: e.name === "TimeoutError" ? "तस्वीर बनाने में समय लग गया। दोबारा कोशिश करें।" : "Image generation सेवा से संपर्क नहीं हो पाया।" }, 502, cors); }
+      return json({ error: "तस्वीर बनाने वाला मॉडल Gemini API के मुफ़्त tier में उपलब्ध नहीं है। कोई paid request नहीं भेजी गई।" }, 503, cors);
     }
     if (request.method === "GET" && env.ASSETS) return env.ASSETS.fetch(request);
     if (request.method !== "POST") return json({ error: "यह रास्ता उपलब्ध नहीं है।" }, 404, cors);
     if (!originAllowed(request, env)) return json({ error: "केवल आधिकारिक ऐप से आए अनुरोध स्वीकार हैं।" }, 403, cors);
-    if (rateLimited(request)) return json({ error: "बहुत जल्दी-जल्दी सवाल भेजे गए। 15 मिनट बाद फिर कोशिश करें।" }, 429, cors);
+    if (rateLimited(request, "chat", 30)) return json({ error: "बहुत जल्दी-जल्दी सवाल भेजे गए। 15 मिनट बाद फिर कोशिश करें।" }, 429, cors);
     if (!env.GEMINI_API_KEY) return json({ error: "Cloudflare पर Gemini API key सेट नहीं है।" }, 503, cors);
 
     let body;

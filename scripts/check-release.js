@@ -44,7 +44,7 @@ if(!html.includes('id="chartBookmark"')||!read('chart-academy.js').includes('gtn
 if(!html.includes('id="saveInstructions"')||!read('app.js').includes('saveInstructions'))throw new Error('Personal instructions save missing');
 if(!read('app.js').includes('bubbleUser')||!read('app.js').includes('✎ Edit'))throw new Error('Edit and resend UI missing');
 if(!read('app.js').includes('renderStarters')||!html.includes('id="q"'))throw new Error('Chat starter prompts missing');
-if(!read('service-worker.js').includes('gtn-ai-shell-v59-ui-clean'))throw new Error('Offline cache version not updated');
+if(!read('service-worker.js').includes('gtn-ai-shell-v60-security'))throw new Error('Offline cache version not updated');
 for(const id of ['privacy','about','contact'])if(!html.includes('id="'+id+'"'))throw new Error('Missing info page: '+id);
 if(/id="(gkey|qkey|mkey|ckey|okey|wurl|wtok)"/.test(html))throw new Error('Client-side API credentials field still exists');
 const proChart=fs.readFileSync(path.join(root,'inapp-pro-chart.js'),'utf8');
@@ -117,9 +117,12 @@ if(rendered.size!==25)throw new Error('Chart academy must render 25 unique patte
 for(const file of ['app.js','menu.js','chart-academy.js','service-worker.js','forex-data.js','share-market-data.js']){const syntax=spawnSync(process.execPath,['--check',path.join(root,file)],{encoding:'utf8'});if(syntax.status!==0)throw new Error(file+' syntax error: '+syntax.stderr);}
 const r=spawnSync(process.execPath,['--input-type=module','--check'],{input:worker,encoding:'utf8'});
 if(r.status!==0)throw new Error('Worker syntax error: '+r.stderr);
+if(!worker.includes('rateLimited(request, "search", 20)')||!worker.includes('rateLimited(request, "news", 60)')||!worker.includes('startsWith("application/json")'))throw new Error('Worker search/news rate limits or JSON body validation missing');
+if(!app.includes('release=()=>URL.revokeObjectURL(u)')||!app.includes('8_500_000')||!app.includes('20*1024*1024'))throw new Error('Attachment cleanup or upload size limits missing');
 console.log('Release checks passed: Cloudflare Worker, frontend, privacy pages, and PWA cache.');
 
+if(!worker.includes('मुफ़्त tier में उपलब्ध नहीं है। कोई paid request नहीं भेजी गई।')||!html.includes('id="makeImage" disabled')||hub.includes('400 पाठ'))throw new Error('Paid-only image generation or inaccurate course count regression');
 const hub=read('daily-hub.js');
 for(const id of ['hubCalc','hubNotes','hubTodo','hubLearn','hubWatch','hubHours','hubWrite','hubDict','hubGuide','hubBackup','hubUpdates','hubCases'])if(!hub.includes("'"+id+"'"))throw new Error('Daily hub section missing: '+id);
 for(const feature of ['EMI','नोट सेव करें','आज के काम','क्विज़ शुरू करें','वॉचलिस्ट','ऑफ़लाइन शब्दावली','बैकअप रीस्टोर करें','स्टोरेज अनुमान'])if(!hub.includes(feature))throw new Error('Daily hub feature missing: '+feature);
-if(!read('service-worker.js').includes('gtn-ai-shell-v59-ui-clean')||!read('service-worker.js').includes('daily-hub.js'))throw new Error('Daily hub offline cache not updated');
+if(!read('service-worker.js').includes('gtn-ai-shell-v60-security')||!read('service-worker.js').includes('daily-hub.js'))throw new Error('Daily hub offline cache not updated');
