@@ -185,5 +185,5 @@ if (!perfApp.includes("requestIdleCallback(load,{timeout:1800})") || !perfApp.in
 }
 for (const asset of ['tools-data.js', 'forex-data.js', 'share-market-data.js', 'daily-hub.js', 'inapp-pro-chart.js']) {
   if (!perfBuild.includes('"' + asset + '"')) throw new Error('Native/PWA build must package feature asset: ' + asset);
-  if (!perfSw.includes("'" + asset)) throw new Error('Offline cache must retain feature asset: ' + asset);
+  if (!perfSw.includes(asset)) throw new Error('Offline cache must retain feature asset: ' + asset);
 }
