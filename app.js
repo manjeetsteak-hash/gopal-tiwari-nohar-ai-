@@ -664,7 +664,7 @@ async function loadMarketNews(force=false){
  const box=$('marketNewsList');if(!box||marketNewsLoading)return;marketNewsLoading=true;
  const tabs=$('marketNewsTabs');if(tabs)tabs.querySelectorAll('[data-market-news]').forEach(b=>b.classList.toggle('on',b.dataset.marketNews===marketNewsCategory));
  const time=$('marketNewsTime');if(time&&!time.dataset.ready){time.value=marketNewsTime;time.onchange=()=>{marketNewsTime=time.value;store.set('gtn15_market_news_time',marketNewsTime);renderMarketNews(marketNewsItems,store.get('gtn15_market_news_updated_'+marketNewsCategory,''),false)};time.dataset.ready='1'}
- const period=$('marketNewsPeriod');if(period){period.value=marketNewsPeriod;if(!period.dataset.ready){period.onchange=()=>{marketNewsPeriod=period.value;store.set('gtn15_market_news_period',marketNewsPeriod);loadMarketNews(true)};period.dataset.ready='1'}}
+ const period=$('marketNewsPeriod');if(period){period.value=marketNewsPeriod;if(!period.dataset.ready){period.onchange=()=>{marketNewsPeriod=period.value;store.set('gtn15_market_news_period',marketNewsPeriod);marketNewsTime='all';store.set('gtn15_market_news_time','all');const time=$('marketNewsTime');if(time)time.value='all';loadMarketNews(true)};period.dataset.ready='1'}}
  const cacheKey='gtn15_market_news_cache_'+marketNewsCategory+'_'+marketNewsPeriod;let cached=null;try{cached=JSON.parse(store.get(cacheKey,'null'))}catch{}
  if(cached&&Array.isArray(cached.items)&&!force){marketNewsItems=cached.items;renderMarketNews(marketNewsItems,cached.updatedAt,true)}
  if(!cached||force)box.textContent='ताज़ा हिंदी बाजार खबरें लाई जा रही हैं…';
