@@ -128,7 +128,20 @@ async function scrapeHindiNewsPage(url,source,limit=20,terms=FOREX_NEWS_TERMS){
  return items;
 }
 async function marketRssNews(category,dateRange=null){
- if(dateRange){const base=NEWS_TOPICS[category]||NEWS_TOPICS.india;const query=base.replace(/\s+when:\d+d\b/g,'');let items=await googleNews(`${query} after:${dateRange.from} before:${dateRange.to}`,'hi','IN','IN:hi',30);if(category==='forexonly')items=items.filter(x=>FOREX_NEWS_TERMS.test(x.title+' '+x.description));return items.slice(0,30)}
+ if(dateRange){
+  const base=NEWS_TOPICS[category]||NEWS_TOPICS.india,query=base.replace(/\s+when:\d+d\b/g,'');
+  let items=[];
+  try{items=await googleNews(`${query} after:${dateRange.from} before:${dateRange.to}`,'hi','IN','IN:hi',30)}catch{}
+  if(category==='forexonly')items=items.filter(x=>FOREX_NEWS_TERMS.test(x.title+' '+x.description));
+  if(!items.length){
+   const feeds=category==='forexonly'?[['https://hindi.moneycontrol.com/news/rss/feeds/markets.xml','Moneycontrol हिंदी'],['https://hindi.goodreturns.in/rss/feeds/hindi-money-news-fb.xml','Goodreturns हिंदी'],['https://hindi.business-standard.com/rss/economy/finance.xml','Business Standard हिंदी']]:[['https://hindi.business-standard.com/rss/markets/share-market.xml','Business Standard हिंदी'],['https://hindi.business-standard.com/rss/markets/stock-market.xml','Business Standard हिंदी'],['https://api.livehindustan.com/feeds/rss/business/share-market/rssfeed.xml','Live Hindustan हिंदी'],['https://hindi.moneycontrol.com/news/rss/feeds/markets.xml','Moneycontrol हिंदी']];
+   const results=await Promise.allSettled(feeds.map(([url,source])=>rssFeed(url,source,30)));
+   const fromMs=Date.parse(dateRange.from+'T00:00:00Z'),toMs=Date.parse(dateRange.to+'T00:00:00Z');
+   items=results.flatMap(x=>x.status==='fulfilled'?x.value:[]).filter(x=>{const published=Date.parse(x.published||'');return Number.isFinite(published)&&published>=fromMs&&published<toMs;});
+   if(category==='forexonly')items=items.filter(x=>FOREX_NEWS_TERMS.test(x.title+' '+x.description));
+  }
+  const seen=new Set();return items.filter(x=>{if(seen.has(x.url))return false;seen.add(x.url);return true}).slice(0,30);
+ }
  const shareFeeds=[
   ['https://hindi.business-standard.com/rss/markets/share-market.xml','Business Standard हिंदी'],
   ['https://hindi.business-standard.com/rss/markets/stock-market.xml','Business Standard हिंदी'],
