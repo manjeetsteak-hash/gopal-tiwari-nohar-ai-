@@ -51,7 +51,7 @@ if(!html.includes('chart25-search-quiz-v52')||!html.includes('id="chartBookmark"
 if(!html.includes('id="saveInstructions"')||!read('app.js').includes('saveInstructions'))throw new Error('Personal instructions save missing');
 if(!read('app.js').includes('bubbleUser')||!read('app.js').includes('✎ Edit'))throw new Error('Edit and resend UI missing');
 if(!read('app.js').includes('renderStarters')||!html.includes('id="q"'))throw new Error('Chat starter prompts missing');
-if(!read('service-worker.js').includes('gtn-ai-shell-v67-news-refresh-1min'))throw new Error('One-minute news refresh cache version not updated');
+if(!read('service-worker.js').includes('gtn-ai-shell-v68-market-news-date-archive'))throw new Error('One-minute news refresh cache version not updated');
 for(const id of ['privacy','about','contact'])if(!html.includes('id="'+id+'"'))throw new Error('Missing info page: '+id);
 if(/id="(gkey|qkey|mkey|ckey|okey|wurl|wtok)"/.test(html))throw new Error('Client-side API credentials field still exists');
 const proChart=fs.readFileSync(path.join(root,'inapp-pro-chart.js'),'utf8');
@@ -103,10 +103,10 @@ if(!read('app.js').includes('gtn15_starred_replies')||!read('app.js').includes('
 if(!read('app.js').includes("typed!=='DELETE'"))throw new Error('Local data wipe must require typed confirmation');
 if(!read('app.js').includes('चार्ट दोबारा लोड करें'))throw new Error('TradingView retry fallback missing');
 const worker=read('worker/index.js');
-if(!html.includes('data-go="marketNews"')||!html.includes('id="marketNews"')||!html.includes('id="marketNewsTabs"')||!html.includes('id="marketNewsList"'))throw new Error('Dedicated Hindi Share Market + Forex news section missing');
+if(!html.includes('data-go="marketNews"')||!html.includes('id="marketNews"')||!html.includes('id="marketNewsTabs"')||!html.includes('id="marketNewsList"')||!html.includes('id="marketNewsPeriod"'))throw new Error('Dedicated Hindi Share Market + Forex news section missing');
 if(!app.includes("'sharemarket'")||!html.includes('data-market-news="forexonly"')||!app.includes('setInterval(()=>{if(document.visibilityState===\'visible\'&&curScreen===\'marketNews\')loadMarketNews(true)},60000)'))throw new Error('Dedicated market news categories or one-minute auto-refresh missing');
 if(!worker.includes('sharemarket:')||!worker.includes('forexonly:')||!worker.includes('max-age=60, stale-while-revalidate=120'))throw new Error('Hindi market news feeds or short cache freshness missing');
-if(!worker.includes('function googleNews')||!worker.includes('url.pathname === "/api/news"'))throw new Error('Live news API missing');
+if(!worker.includes('function googleNews')||!worker.includes('url.pathname === "/api/news"')||!worker.includes('after:${dateRange.from} before:${dateRange.to}'))throw new Error('Live news API missing');
 if(!worker.includes('async function marketRssNews')||!worker.includes('hindi.business-standard.com/rss/markets/share-market.xml')||!worker.includes('api.livehindustan.com/feeds/rss/business/share-market/rssfeed.xml'))throw new Error('Hindi share-market RSS fallbacks missing');
 if(!worker.includes('hindi.moneycontrol.com/news/rss/feeds/markets.xml')||!worker.includes('hindi.goodreturns.in/rss/feeds/hindi-money-news-fb.xml')||!worker.includes('FOREX_NEWS_TERMS'))throw new Error('Hindi Forex RSS fallbacks or topic filter missing');
 for(const token of ['GEMINI_API_KEY','/health','/api/models','ALLOWED_ORIGINS','MAX_PROMPT_CHARS','rateLimited','safeReply'])if(!worker.includes(token))throw new Error('Worker security/protocol check failed: '+token);
@@ -146,7 +146,7 @@ if(!worker.includes('मुफ़्त tier में उपलब्ध नह
 
 for(const id of ['hubCalc','hubNotes','hubTodo','hubLearn','hubWatch','hubHours','hubWrite','hubDict','hubGuide','hubBackup','hubUpdates','hubCases'])if(!hub.includes("'"+id+"'"))throw new Error('Daily hub section missing: '+id);
 for(const feature of ['EMI','नोट सेव करें','आज के काम','क्विज़ शुरू करें','वॉचलिस्ट','ऑफ़लाइन शब्दावली','बैकअप रीस्टोर करें','स्टोरेज अनुमान'])if(!hub.includes(feature))throw new Error('Daily hub feature missing: '+feature);
-if(!read('service-worker.js').includes('gtn-ai-shell-v67-news-refresh-1min')||!read('service-worker.js').includes('daily-hub.js'))throw new Error('Daily hub offline cache not updated');
+if(!read('service-worker.js').includes('gtn-ai-shell-v68-market-news-date-archive')||!read('service-worker.js').includes('daily-hub.js'))throw new Error('Daily hub offline cache not updated');
 if(!read('app.js').includes('अपडेट लागू करें')||!read('app.js').includes('कैश रीफ़्रेश')||!read('app.js').includes("reg.addEventListener('updatefound'"))throw new Error('PWA update notice or manual cache refresh controls missing');
 if(read('worker/index.js').includes('3-AI Combined')||read('worker/index.js').includes('unavailable:'))throw new Error('Unconfigured AI providers must not be advertised');
 if(!read('index.html').includes('id="india-ai-analysis"')||!read('index.html').includes('id="forex-ai-analysis"'))throw new Error('Direct India/Forex chart AI analysis controls missing');
