@@ -142,24 +142,7 @@ export default {
     }
     if (url.pathname === "/api/image" && request.method === "POST") {
       if (!originAllowed(request, env)) return json({ error: "केवल आधिकारिक ऐप से आए अनुरोध स्वीकार हैं।" }, 403, cors);
-      if (rateLimited(request, "image", 8)) return json({ error: "तस्वीर बनाने की सीमा पूरी हो गई। थोड़ी देर बाद कोशिश करें।" }, 429, cors);
-      if (!env.GEMINI_API_KEY) return json({ error: "Cloudflare पर Gemini API key सेट नहीं है।" }, 503, cors);
-      let body;
-      try { body = await readBody(request); } catch (e) { return json({ error: e.message || "अनुरोध गलत है।" }, e.status || 400, cors); }
-      const prompt = cleanText(body?.prompt, 3000).trim();
-      if (!prompt) return json({ error: "तस्वीर का विवरण लिखें।" }, 400, cors);
-      try {
-        const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent", {
-          method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY }, signal: AbortSignal.timeout(90000),
-          body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: "Generate one high-quality image for this request. Return an image, not only a description. Prompt: " + prompt }] }], generationConfig: { responseModalities: ["TEXT", "IMAGE"], imageConfig: { aspectRatio: "1:1", imageSize: "1K" } } })
-        });
-        const data = await upstream.json().catch(() => ({}));
-        if (!upstream.ok) return json({ error: cleanText(data?.error?.message || "Image generation सेवा अभी उपलब्ध नहीं है।", 400) }, upstream.status === 429 ? 429 : 502, cors);
-        const parts = data.candidates?.[0]?.content?.parts || [];
-        const img = parts.find(p => p.inlineData?.data && /^image\/(png|jpeg|webp)$/.test(p.inlineData.mimeType || ""));
-        if (!img) return json({ error: "AI ने इस बार तस्वीर नहीं लौटाई। अलग विवरण देकर दोबारा कोशिश करें।" }, 502, cors);
-        return json({ image: img.inlineData.data, mimeType: img.inlineData.mimeType, text: cleanText(parts.filter(p => p.text).map(p => p.text).join("\n"), 1000) }, 200, cors);
-      } catch (e) { return json({ error: e.name === "TimeoutError" ? "तस्वीर बनाने में समय लग गया। दोबारा कोशिश करें।" : "Image generation सेवा से संपर्क नहीं हो पाया।" }, 502, cors); }
+      return json({ error: "तस्वीर बनाने वाला मॉडल Gemini API के मुफ़्त tier में उपलब्ध नहीं है। कोई paid request नहीं भेजी गई।" }, 503, cors);
     }
     if (request.method === "GET" && env.ASSETS) return env.ASSETS.fetch(request);
     if (request.method !== "POST") return json({ error: "यह रास्ता उपलब्ध नहीं है।" }, 404, cors);
