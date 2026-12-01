@@ -178,18 +178,26 @@ const MARKET_QUOTE_SYMBOLS = {
  forex:[["EURUSD=X","EUR/USD","USD"],["GBPUSD=X","GBP/USD","USD"],["JPY=X","USD/JPY","JPY"],["INR=X","USD/INR","INR"],["AUDUSD=X","AUD/USD","USD"],["GC=F","Gold (XAU)","USD"],["SI=F","Silver (XAG)","USD"]]
 };
 async function yahooChartQuote(symbol,name,currency){
- const url="https://query1.finance.yahoo.com/v8/finance/chart/"+encodeURIComponent(symbol)+"?range=1d&interval=5m";
- const response=await fetch(url,{headers:{"Accept":"application/json","User-Agent":"Mozilla/5.0 (compatible; GopalTiwariNoharAI/1.0)"},signal:AbortSignal.timeout(7000),cf:{cacheTtl:60,cacheEverything:true}});
- if(!response.ok)throw new Error("Quote source HTTP "+response.status);
- const payload=await response.json(),result=payload?.chart?.result?.[0],meta=result?.meta;
- if(payload?.chart?.error||!meta)throw new Error("Quote unavailable");
- const closes=result?.indicators?.quote?.[0]?.close||[],lastClose=[...closes].reverse().find(v=>Number.isFinite(v));
- const price=Number.isFinite(meta.regularMarketPrice)?meta.regularMarketPrice:lastClose;
- if(!Number.isFinite(price))throw new Error("Price missing");
- const previous=Number.isFinite(meta.chartPreviousClose)?meta.chartPreviousClose:(Number.isFinite(meta.previousClose)?meta.previousClose:null);
- const change=Number.isFinite(previous)?price-previous:null;
- const timestamp=Number.isFinite(meta.regularMarketTime)?meta.regularMarketTime:(result.timestamp||[]).slice(-1)[0]||null;
- return {symbol,name,price,previousClose:previous,change,changePercent:previous?change/previous*100:null,currency:meta.currency||currency,timestamp:timestamp?new Date(timestamp*1000).toISOString():null,marketState:meta.marketState||"UNKNOWN"};
+ const path="/v8/finance/chart/"+encodeURIComponent(symbol)+"?range=1d&interval=5m";
+ const hosts=["query1.finance.yahoo.com","query2.finance.yahoo.com"];
+ let lastError=null;
+ for(const host of hosts){
+  try{
+   const response=await fetch("https://"+host+path,{headers:{"Accept":"application/json","User-Agent":"Mozilla/5.0 (compatible; GopalTiwariNoharAI/1.0)"},signal:AbortSignal.timeout(7000),cf:{cacheTtl:60,cacheEverything:true}});
+   if(!response.ok)throw new Error("Quote source HTTP "+response.status);
+   const payload=await response.json(),result=payload?.chart?.result?.[0],meta=result?.meta;
+   if(payload?.chart?.error||!meta)throw new Error("Quote unavailable");
+   const closes=result?.indicators?.quote?.[0]?.close||[],lastClose=[...closes].reverse().find(v=>Number.isFinite(v));
+   const price=Number.isFinite(meta.regularMarketPrice)?meta.regularMarketPrice:lastClose;
+   if(!Number.isFinite(price)||price<=0)throw new Error("Price missing or invalid");
+   const previous=Number.isFinite(meta.chartPreviousClose)?meta.chartPreviousClose:(Number.isFinite(meta.previousClose)?meta.previousClose:null);
+   const change=Number.isFinite(previous)&&previous>0?price-previous:null;
+   const timestamp=Number.isFinite(meta.regularMarketTime)?meta.regularMarketTime:(result.timestamp||[]).slice(-1)[0]||null;
+   if(!Number.isFinite(timestamp)||timestamp<=0)throw new Error("Quote timestamp missing");
+   return {symbol,name,price,previousClose:previous,change,changePercent:change!==null?change/previous*100:null,currency:meta.currency||currency,timestamp:new Date(timestamp*1000).toISOString(),marketState:meta.marketState||"UNKNOWN",providerHost:host};
+  }catch(error){lastError=error;}
+ }
+ throw lastError||new Error("All free quote sources unavailable");
 }
 async function getMarketQuotes(market){
  const symbols=MARKET_QUOTE_SYMBOLS[market],results=await Promise.allSettled(symbols.map(([symbol,name,currency])=>yahooChartQuote(symbol,name,currency)));
