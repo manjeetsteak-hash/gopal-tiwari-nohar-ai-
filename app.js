@@ -19,7 +19,16 @@ document.addEventListener('click',e=>{const dailyBtn=e.target.closest('#dailyLea
 
 
 const MK={
- india:{tz:'Asia/Kolkata',iv:'D',list:[['NSE:NIFTY','Nifty 50'],['NSE:BANKNIFTY','Nifty Bank'],['BSE:SENSEX','Sensex'],['BSE:BANKEX','Bankex'],['NSE:RELIANCE','Reliance'],['NSE:TCS','TCS'],['NSE:HDFCBANK','HDFC Bank'],['NSE:ICICIBANK','ICICI Bank'],['NSE:INFY','Infosys']]},
+ india:{tz:'Asia/Kolkata',iv:'D',list:[
+  ['NSE:NIFTY','Nifty 50'],['NSE:BANKNIFTY','Bank Nifty'],['BSE:SENSEX','Sensex'],
+  ['NSE:RELIANCE','Reliance Industries'],['NSE:TCS','Tata Consultancy Services'],
+  ['NSE:HDFCBANK','HDFC Bank'],['NSE:ICICIBANK','ICICI Bank'],['NSE:INFY','Infosys'],
+  ['NSE:SBIN','State Bank of India'],['NSE:BHARTIARTL','Bharti Airtel'],['NSE:ITC','ITC Limited'],
+  ['NSE:LT','Larsen & Toubro'],['NSE:AXISBANK','Axis Bank'],['NSE:KOTAKBANK','Kotak Mahindra Bank'],
+  ['NSE:WIPRO','Wipro'],['NSE:TATAMOTORS','Tata Motors'],['NSE:SUNPHARMA','Sun Pharma'],
+  ['NSE:MARUTI','Maruti Suzuki'],['NSE:BAJFINANCE','Bajaj Finance'],
+  ['NSE:ASIANPAINT','Asian Paints'],['NSE:HINDUNILVR','Hindustan Unilever']
+ ]},
  forex:{tz:'Etc/UTC',iv:'60',list:[['FX:EURUSD','EUR/USD'],['FX:GBPUSD','GBP/USD'],['FX:USDJPY','USD/JPY'],['FX_IDC:USDINR','USD/INR'],['OANDA:XAUUSD','Gold'],['OANDA:XAGUSD','Silver'],['FX:AUDUSD','AUD/USD']]}
 };
 const mkSym={india:MK.india.list[0][0],forex:MK.forex.list[0][0]};
@@ -45,9 +54,28 @@ function mkChart(k){
   tv($(k+'-chart'),'embed-widget-advanced-chart.js',{autosize:true,symbol:mkSym[k],interval:MK[k].iv,timezone:MK[k].tz,theme:dark()?'dark':'light',style:'1',locale:'en',allow_symbol_change:true,hide_side_toolbar:true,calendar:false,support_host:'https://www.tradingview.com'});
 }
 function mkLoad(k){
-  tv($(k+'-tape'),'embed-widget-ticker-tape.js',{symbols:MK[k].list.map(x=>({proName:x[0],title:x[1]})),showSymbolLogo:false,colorTheme:dark()?'dark':'light',isTransparent:true,displayMode:'regular',locale:'en'});
-  const c=$(k+'-chips');c.textContent='';
-  MK[k].list.forEach(([sym,name])=>{const b=document.createElement('button');b.className='chip'+(sym===mkSym[k]?' on':'');b.textContent=name;b.onclick=()=>{mkSym[k]=sym;c.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));mkChart(k)};c.appendChild(b)});
+  tv($(k+'-tape'),'embed-widget-ticker-tape.js',{symbols:MK[k].list.slice(0,9).map(x=>({proName:x[0],title:x[1]})),showSymbolLogo:false,colorTheme:dark()?'dark':'light',isTransparent:true,displayMode:'regular',locale:'en'});
+  const c=$(k+'-chips');
+  const renderChoices=(query='')=>{
+    c.textContent='';
+    const q=String(query).trim().toLowerCase();
+    const rows=MK[k].list.filter(([sym,name])=>!q||(sym+' '+name).toLowerCase().includes(q));
+    if(k==='india'){
+      const info=$('india-stock-count');
+      if(info)info.textContent='मिले: '+rows.length+' / '+MK[k].list.length+' चुने हुए शेयर/इंडेक्स';
+    }
+    rows.forEach(([sym,name])=>{
+      const b=document.createElement('button');b.className='chip'+(sym===mkSym[k]?' on':'');b.type='button';b.textContent=name;
+      b.onclick=()=>{mkSym[k]=sym;c.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));mkChart(k)};
+      c.appendChild(b);
+    });
+    if(!rows.length){const empty=document.createElement('span');empty.className='note';empty.textContent='कोई मेल नहीं मिला। दूसरा नाम या सिंबल खोजें।';c.appendChild(empty)}
+  };
+  renderChoices(k==='india'?($('india-stock-search')?.value||''):'');
+  if(k==='india'&&!$('india-stock-search').dataset.bound){
+    $('india-stock-search').addEventListener('input',e=>renderChoices(e.target.value));
+    $('india-stock-search').dataset.bound='1';
+  }
   mkChart(k);
 }
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{const on=document.querySelector('.screen.on');if(on&&MK[on.id])mkLoad(on.id)});
