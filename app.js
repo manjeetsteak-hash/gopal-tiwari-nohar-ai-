@@ -53,11 +53,7 @@ const log=$('log');
 function bubble(cls,txt){const d=document.createElement('div');d.className='m '+cls;d.textContent=txt;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
 
 function mdInline(par,text){
-  const re=/(`[^`
-]+`)|(\*\*[^*
-]+\*\*)|(\[[^\]
-]+\]\(https?:\/\/[^\s)]+\))|((?<![\w*])\*(?!\s)[^*
-]+?(?<!\s)\*(?![\w*]))/g;let i=0,m;
+  const re=/(`[^`\n]+`)|(\*\*[^*\n]+\*\*)|(\[[^\]\n]+\]\(https?:\/\/[^\s)]+\))|((?<![\w*])\*(?!\s)[^*\n]+?(?<!\s)\*(?![\w*]))/g;let i=0,m;
   while((m=re.exec(text))){if(m.index>i)par.appendChild(document.createTextNode(text.slice(i,m.index)));const t=m[0];let e;
     if(m[1]){e=document.createElement('code');e.textContent=t.slice(1,-1)}
     else if(m[2]){e=document.createElement('strong');e.textContent=t.slice(2,-2)}
@@ -66,14 +62,11 @@ function mdInline(par,text){
     par.appendChild(e);i=m.index+t.length}
   if(i<text.length)par.appendChild(document.createTextNode(text.slice(i)))}
 function mdInto(el,src){
-  el.textContent='';el.classList.add('md');const L=String(src).replace(/\r/g,'').split('
-');let i=0,para=null,list=null;
+  el.textContent='';el.classList.add('md');const L=String(src).replace(/\r/g,'').split('\n');let i=0,para=null,list=null;
   const end=()=>{para=null;list=null};
   while(i<L.length){const ln=L[i];let m;
-    if(/^\s*```/.test(ln)){end();const buf=[];i++;while(i<L.length&&!/^\s*```/.test(L[i])){buf.push(L[i]);i++}i++;const pre=document.createElement('pre'),c=document.createElement('code');c.textContent=buf.join('
-');pre.appendChild(c);el.appendChild(pre);continue}
-    if(/^\s*\|/.test(ln)){end();const buf=[];while(i<L.length&&/^\s*\|/.test(L[i])){buf.push(L[i]);i++}const pre=document.createElement('pre');pre.textContent=buf.join('
-');el.appendChild(pre);continue}
+    if(/^\s*```/.test(ln)){end();const buf=[];i++;while(i<L.length&&!/^\s*```/.test(L[i])){buf.push(L[i]);i++}i++;const pre=document.createElement('pre'),c=document.createElement('code');c.textContent=buf.join('\n');pre.appendChild(c);el.appendChild(pre);continue}
+    if(/^\s*\|/.test(ln)){end();const buf=[];while(i<L.length&&/^\s*\|/.test(L[i])){buf.push(L[i]);i++}const pre=document.createElement('pre');pre.textContent=buf.join('\n');el.appendChild(pre);continue}
     if((m=/^(#{1,6})\s+(.*)$/.exec(ln))){end();const h=document.createElement(m[1].length<=2?'h3':m[1].length===3?'h4':'h5');mdInline(h,m[2]);el.appendChild(h);i++;continue}
     if((m=/^\s*([-*•])\s+(.*)$/.exec(ln))||(m=/^\s*(\d+)[.)]\s+(.*)$/.exec(ln))){const ord=/\d/.test(m[1]);if(!list||list.tagName!==(ord?'OL':'UL')){para=null;list=document.createElement(ord?'ol':'ul');el.appendChild(list)}const li=document.createElement('li');mdInline(li,m[2]);list.appendChild(li);i++;continue}
     if(!ln.trim()){end();i++;continue}
@@ -108,8 +101,7 @@ hist.forEach(m=>m.role==='user'?bubble('u',m.content):bubbleMd(m.content));
 
 
 const paint=out=>{let raf=0,txt='';return{set(t){txt=t;if(!raf)raf=requestAnimationFrame(()=>{raf=0;out.textContent=txt;log.scrollTop=log.scrollHeight})},flush(){if(raf){cancelAnimationFrame(raf);raf=0}out.textContent=txt;log.scrollTop=log.scrollHeight}}};
-async function readSSE(r,on){const rd=r.body.getReader(),dec=new TextDecoder();let buf='';for(;;){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;while((i=buf.indexOf('
-'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!line.startsWith('data:'))continue;const raw=line.slice(5).trim();if(!raw||raw==='[DONE]')continue;let d;try{d=JSON.parse(raw)}catch{continue}on(d)}}}
+async function readSSE(r,on){const rd=r.body.getReader(),dec=new TextDecoder();let buf='';for(;;){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!line.startsWith('data:'))continue;const raw=line.slice(5).trim();if(!raw||raw==='[DONE]')continue;let d;try{d=JSON.parse(raw)}catch{continue}on(d)}}}
 let ctl=null;
 const setSend=on=>{const s=$('send');s.textContent=on?'⏹':'➤';s.setAttribute('aria-label',on?'रोकें':'भेजें')};
 function addBtn(out,label,fn){const b=document.createElement('button');b.className='chip';b.textContent=label;b.style.marginTop='8px';b.onclick=()=>{b.disabled=true;fn()};out.appendChild(document.createElement('br'));out.appendChild(b)}
@@ -127,29 +119,20 @@ async function run(text,out,st,opts){
       const ct=r.headers.get('Content-Type')||'';st.provider=r.headers.get('X-AI-Provider')||st.provider;st.model=r.headers.get('X-AI-Model')||st.model;
       if(!r.ok){let m='';try{m=(await r.json()).error||''}catch{}throw Error(m||('सर्वर त्रुटि '+r.status))}
       if(ct.includes('event-stream')){await readSSE(r,d=>{if(d.error)throw Error(d.error);if(d.sources)st.srcs=d.sources;if(d.notice)st.notice=d.notice;if(d.text){st.acc+=d.text;pt.set(st.acc)}})}
-      else{const d=await r.json();if(!r.ok)throw Error(d.error||'सर्वर से जवाब नहीं मिला');st.acc=d.reply||'';st.srcs=d.sources||[];if(d.notice)st.notice=d.notice;if(d.contributors)st.acc+='
-
-AI: '+d.contributors.join(', ')}
+      else{const d=await r.json();if(!r.ok)throw Error(d.error||'सर्वर से जवाब नहीं मिला');st.acc=d.reply||'';st.srcs=d.sources||[];if(d.notice)st.notice=d.notice;if(d.contributors)st.acc+='\n\nAI: '+d.contributors.join(', ')}
       if(!st.acc)throw Error('खाली जवाब मिला');pt.flush()}
     mdInto(out,st.acc);
     if(st.srcs.length){const s=document.createElement('div');s.className='src';st.srcs.forEach(x=>{if(!/^https?:\/\//.test(x.url))return;const a=document.createElement('a');a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=x.title||x.url;s.appendChild(a);s.appendChild(document.createElement('br'))});out.appendChild(s)}
-    {const f=document.createElement('div');f.className='src';f.dataset.timing='1';const tot=((performance.now()-t0)/1000).toFixed(1);f.textContent='⚡ '+(st.t1!==undefined?((st.t1-t0)/1000).toFixed(1)+'s पहला शब्द · ':'')+tot+'s कुल'+((st.model||st.provider)?' · '+(st.model||st.provider):'')+(st.notice?'
-ℹ '+st.notice:'');out.appendChild(f)}
+    {const f=document.createElement('div');f.className='src';f.dataset.timing='1';const tot=((performance.now()-t0)/1000).toFixed(1);f.textContent='⚡ '+(st.t1!==undefined?((st.t1-t0)/1000).toFixed(1)+'s पहला शब्द · ':'')+tot+'s कुल'+((st.model||st.provider)?' · '+(st.model||st.provider):'')+(st.notice?'\nℹ '+st.notice:'');out.appendChild(f)}
     addActs(out,text,st.acc);
     hist.push({role:'user',content:text},{role:'assistant',content:st.acc});saveHist();
     if(liveVoiceOn)speakText(st.acc,()=>{if(liveVoiceOn){liveRestart=true;startLiveRecognition()}});
   }catch(err){
     pt.flush();
-    if(err.name==='AbortError'){if(st.acc){out.textContent=st.acc+'
-
-[रोका गया]';hist.push({role:'user',content:text},{role:'assistant',content:st.acc});saveHist()}else{out.className='m e';out.textContent='रोका गया।'}}
-    else if(st.acc&&st.acc!==(opts.continueFrom||'')){const part=st.acc,prov=st.provider;out.className='m a';out.textContent=part+'
-
-⚠ जवाब बीच में रुक गया: '+err.message;
+    if(err.name==='AbortError'){if(st.acc){out.textContent=st.acc+'\n\n[रोका गया]';hist.push({role:'user',content:text},{role:'assistant',content:st.acc});saveHist()}else{out.className='m e';out.textContent='रोका गया।'}}
+    else if(st.acc&&st.acc!==(opts.continueFrom||'')){const part=st.acc,prov=st.provider;out.className='m a';out.textContent=part+'\n\n⚠ जवाब बीच में रुक गया: '+err.message;
       addBtn(out,'↻ दूसरे AI से जारी रखें',()=>{out.textContent=part;run(text,out,st,{append:true,continueFrom:part,exclude:[...(opts.exclude||[]),...(prov?[prov]:[])]})})}
-    else{out.className='m e';const em=/Failed to fetch|NetworkError|fetch failed/i.test(String(err.message))?'सर्वर से संपर्क नहीं हो पाया। इंटरनेट या सर्वर की स्थिति जाँचें।':/timeout|timed out/i.test(String(err.message))?'जवाब आने में समय लग गया। कृपया दोबारा कोशिश करें।':String(err.message).slice(0,180);out.textContent=(st.acc?st.acc+'
-
-':'')+'जवाब नहीं मिला। '+em;const o2=opts;addBtn(out,'↻ दोबारा कोशिश करें',()=>run(text,out,st,o2))}}
+    else{out.className='m e';const em=/Failed to fetch|NetworkError|fetch failed/i.test(String(err.message))?'सर्वर से संपर्क नहीं हो पाया। इंटरनेट या सर्वर की स्थिति जाँचें।':/timeout|timed out/i.test(String(err.message))?'जवाब आने में समय लग गया। कृपया दोबारा कोशिश करें।':String(err.message).slice(0,180);out.textContent=(st.acc?st.acc+'\n\n':'')+'जवाब नहीं मिला। '+em;const o2=opts;addBtn(out,'↻ दोबारा कोशिश करें',()=>run(text,out,st,o2))}}
   finally{ctl=null;setSend(false);atts=[];$('fstat').textContent=''}
 }
 async function ask(){
@@ -220,15 +203,12 @@ function imgB64(f){return new Promise((ok,no)=>{const im=new Image(),u=URL.creat
 async function pdfText(f){
   if(!window.pdfjsLib){await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}
   const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let t='',low=[];
-  for(let n=1;n<=Math.min(pdf.numPages,20);n++){const p=await pdf.getPage(n),s=(await p.getTextContent()).items.map(x=>x.str).join(' ').trim();if(s.length>35)t+='
-[Page '+n+'] '+s;else low.push(p)}
+  for(let n=1;n<=Math.min(pdf.numPages,20);n++){const p=await pdf.getPage(n),s=(await p.getTextContent()).items.map(x=>x.str).join(' ').trim();if(s.length>35)t+='\n[Page '+n+'] '+s;else low.push(p)}
   if(low.length){
     if(!window.Tesseract)await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
     const w=await Tesseract.createWorker('eng+hin',1,{logger:m=>{if(m.status==='recognizing text')$('fstat').textContent='OCR '+Math.round((m.progress||0)*100)+'%'}});
-    try{for(const p of low.slice(0,5)){const vp=p.getViewport({scale:1.6}),c=document.createElement('canvas');c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);await p.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;t+='
-[OCR Page '+p.pageNumber+'] '+((await w.recognize(c)).data.text||'')}}finally{await w.terminate()}
-    if(low.length>5)t+='
-[Note: OCR सिर्फ़ पहले 5 scanned पेज पर चला]'}
+    try{for(const p of low.slice(0,5)){const vp=p.getViewport({scale:1.6}),c=document.createElement('canvas');c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);await p.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;t+='\n[OCR Page '+p.pageNumber+'] '+((await w.recognize(c)).data.text||'')}}finally{await w.terminate()}
+    if(low.length>5)t+='\n[Note: OCR सिर्फ़ पहले 5 scanned पेज पर चला]'}
   return t.slice(0,60000)}
 $('att').onclick=()=>$('file').click();
 $('file').onchange=async e=>{for(const f of [...e.target.files]){if(atts.length>=3){$('fstat').textContent='अधिकतम 3 फाइलें।';break}
@@ -285,9 +265,7 @@ async function shareText(text){
   try{if(navigator.share){await navigator.share({text});return'share'}}catch(e){if(cancelled(e))return'cancel'}
   return(await copyText(text))?'copied':'fail'}
 const SAVE_MSG={native:'शेयर विंडो खुली: Drive/WhatsApp/Files चुनकर सेव करें।',share:'शेयर विंडो खुली।',download:'फाइल डाउनलोड हो गई।',copied:'फाइल नहीं बन सकी; टेक्स्ट कॉपी कर लिया।',fail:'सेव नहीं हो सका।',cancel:'रद्द किया।'};
-const transcript=h=>h.map(m=>(m.role==='user'?'आप: ':'AI: ')+m.content).join('
-
-');
+const transcript=h=>h.map(m=>(m.role==='user'?'आप: ':'AI: ')+m.content).join('\n\n');
 $('exp').onclick=async()=>{const r=await saveFile('nohar-ai-chat.json',JSON.stringify({app:'gtn-ai',v:26,exported:new Date().toISOString(),current:hist,archived:sessions()},null,2),'application/json');$('st').textContent=SAVE_MSG[r]||''};
 $('prn').onclick=async()=>{if(isNative()||!('print' in window)){const r=await saveFile('nohar-ai-chat.txt',transcript(hist)||'(चैट खाली है)','text/plain');$('st').textContent=SAVE_MSG[r]||'';return}go('chat');setTimeout(()=>print(),150)};
 const cleanMsgs=a=>(Array.isArray(a)?a:[]).filter(m=>m&&(m.role==='user'||m.role==='assistant')&&typeof m.content==='string'&&m.content).map(m=>({role:m.role,content:m.content.slice(0,20000)})).slice(-40);
@@ -385,7 +363,8 @@ $('lsrc').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;LIB.src=
 $('llang').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;LIB.lang=b.dataset.l;$('llang').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));libGo(0)};
 $('lq').onkeydown=e=>{if(e.key==='Enter'){LIB.q=$('lq').value.trim();libGo(0)}};
 $('lmore').onclick=()=>libGo(1);
-$('offask').onclick=offlineStudy;$('offq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();offlineStudy()}});
+$('offask').onclick=offlineStudy;
+$('offq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();offlineStudy()}});
 $('send').onclick=ask;
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask()}});
 $('clear').onclick=()=>{hist=[];saveHist();log.textContent='';bubble('a','चैट साफ़ हो गई।')};
