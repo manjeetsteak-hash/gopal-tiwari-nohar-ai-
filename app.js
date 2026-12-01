@@ -537,6 +537,39 @@ if(!$(curScreen)||!$(curScreen).classList.contains('screen'))curScreen='home';tr
 })();
 
 const NEWS_CATS=[['india','भारत'],['business','बिज़नेस'],['markets','शेयर बाज़ार'],['world','दुनिया'],['technology','टेक्नोलॉजी']];
-let newsCategory='india';
-async function loadNews(){const box=$('newsList');if(!box)return;box.textContent='ताज़ा खबरें लाई जा रही हैं…';const cat=$('newsCategory');if(cat&&!cat.dataset.ready){NEWS_CATS.forEach(([v,n])=>{const o=document.createElement('option');o.value=v;o.textContent=n;cat.appendChild(o)});cat.value=newsCategory;cat.onchange=()=>{newsCategory=cat.value;loadNews()};cat.dataset.ready='1'}try{const r=await fetch(wurl()+'/api/news?category='+encodeURIComponent(newsCategory));if(!r.ok)throw Error('खबरें अभी नहीं मिलीं');const d=await r.json();box.textContent='';$('newsUpdated').textContent='अपडेट: '+new Date(d.updatedAt||Date.now()).toLocaleString('hi-IN')+' · Google News RSS';(d.items||[]).forEach(x=>{const card=document.createElement('article');card.className='bk';const a=document.createElement('a');a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=x.title;a.style.cssText='font-weight:600;color:var(--rose)';const meta=document.createElement('p');meta.className='note';meta.textContent=(x.source||'समाचार स्रोत')+' · '+(x.published||'समय उपलब्ध नहीं');const desc=document.createElement('p');desc.textContent=x.description||'';card.append(a,meta,desc);box.appendChild(card)});if(!d.items?.length)box.textContent='इस श्रेणी में अभी खबरें नहीं मिलीं। दूसरी श्रेणी चुनें।'}catch(e){box.textContent='खबरें लोड नहीं हुईं: '+e.message+' · इंटरनेट जाँचकर फिर कोशिश करें。'}}
+let newsCategory='india',newsTimeFilter='all',newsItems=[];
+function renderNews(items,updatedAt,stale){
+  const box=$('newsList');box.textContent='';
+  const now=Date.now(),cutoff=newsTimeFilter==='24h'?now-86400000:newsTimeFilter==='7d'?now-7*86400000:0;
+  const visible=(items||[]).filter(x=>{if(!cutoff)return true;const t=Date.parse(x.published||'');return Number.isFinite(t)&&t>=cutoff});
+  $('newsUpdated').textContent='अपडेट: '+new Date(updatedAt||now).toLocaleString('hi-IN')+' · Google News RSS'+(stale?' · सेव की हुई पुरानी खबरें (ऑफ़लाइन/त्रुटि fallback)':'');
+  visible.forEach(x=>{
+    const card=document.createElement('article');card.className='bk';
+    const link=document.createElement('a');link.href=x.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=x.title;link.style.cssText='font-weight:600;color:var(--rose)';
+    const meta=document.createElement('p');meta.className='note';meta.textContent=(x.source||'समाचार स्रोत')+' · '+(x.published||'समय उपलब्ध नहीं');
+    const desc=document.createElement('p');desc.textContent=x.description||'';
+    const summary=document.createElement('button');summary.className='chip';summary.textContent='✨ AI हिंदी सारांश';
+    summary.onclick=()=>{setQ('इस समाचार का आसान हिंदी में सारांश दो। तथ्य और अनुमान अलग बताओ, बाजार पर संभावित असर हो तो उसे निश्चित दावा न बनाकर जोखिम सहित समझाओ। शीर्षक: '+(x.title||'')+'। विवरण: '+(x.description||'')+'। स्रोत: '+(x.url||''));go('chat');$('q').focus()};
+    card.append(link,meta,desc,summary);box.appendChild(card);
+  });
+  if(!visible.length)box.textContent=newsTimeFilter==='all'?'इस श्रेणी में अभी खबरें नहीं मिलीं। दूसरी श्रेणी चुनें।':'इस समय अवधि में तारीख सहित खबरें नहीं मिलीं। "सभी" चुनकर बाकी खबरें देखें।';
+}
+async function loadNews(){
+  const box=$('newsList');if(!box)return;box.textContent='ताज़ा खबरें लाई जा रही हैं…';
+  const cat=$('newsCategory'),time=$('newsTimeFilter');
+  if(cat&&!cat.dataset.ready){NEWS_CATS.forEach(([v,n])=>{const o=document.createElement('option');o.value=v;o.textContent=n;cat.appendChild(o)});cat.value=newsCategory;cat.onchange=()=>{newsCategory=cat.value;loadNews()};cat.dataset.ready='1'}
+  if(time&&!time.dataset.ready){time.value=newsTimeFilter;time.onchange=()=>{newsTimeFilter=time.value;renderNews(newsItems,Date.now(),false)};time.dataset.ready='1'}
+  const cacheKey='gtn15_news_cache_'+newsCategory;
+  try{
+    const r=await fetch(wurl()+'/api/news?category='+encodeURIComponent(newsCategory));
+    if(!r.ok)throw Error('खबरें अभी नहीं मिलीं');
+    const d=await r.json();newsItems=Array.isArray(d.items)?d.items:[];
+    const updated=d.updatedAt||Date.now();store.set(cacheKey,JSON.stringify({items:newsItems,updatedAt:updated}));
+    renderNews(newsItems,updated,false);
+  }catch(e){
+    let cached=null;try{cached=JSON.parse(store.get(cacheKey,'null'))}catch{}
+    if(cached&&Array.isArray(cached.items)){newsItems=cached.items;renderNews(newsItems,cached.updatedAt,true)}
+    else box.textContent='खबरें लोड नहीं हुईं: '+e.message+' · इंटरनेट जाँचकर फिर कोशिश करें।';
+  }
+}
 $('newsRefresh').onclick=loadNews;
