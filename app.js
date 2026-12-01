@@ -189,7 +189,7 @@ async function generateImage(){
   const rawImagePrompt=$('q').value.trim()||window.prompt('किस तरह की तस्वीर बनानी है?');
   if(!rawImagePrompt)return;
   const imageStyle=$('imageStyle')?.value||'natural',imageRatio=$('imageRatio')?.value||'square';
-  const styleText={natural:'स्वाभाविक और साफ़ दृश्य',illustration:'रंगीन digital illustration',photo:'यथार्थवादी professional photography',watercolor:'watercolor painting',3d:'3D render'}[imageStyle]||'स्वाभाविक';
+  const styleText={natural:'स्वाभाविक और साफ़ दृश्य',illustration:'रंगीन digital illustration',photo:'यथार्थवादी professional photography',watercolor:'watercolor painting','3d':'3D render'}[imageStyle]||'स्वाभाविक';
   const ratioText={square:'1:1 square composition',portrait:'4:5 portrait composition',landscape:'16:9 landscape composition'}[imageRatio]||'1:1 square composition';
   const imagePrompt=rawImagePrompt+'\nStyle: '+styleText+'. Aspect ratio/composition: '+ratioText+'. Keep the composition uncluttered.';
   if(!imagePrompt)return;
