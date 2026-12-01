@@ -125,14 +125,16 @@ $('cdelall').onclick=()=>{if(confirm('सभी पुरानी चैट ह
 
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch{try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();return ok}catch{return false}}}
 function addActs(out,text,answer){
-  document.querySelectorAll('.acts .rg').forEach(x=>x.remove());
   const d=document.createElement('div');d.className='acts';
   const c=document.createElement('button');c.className='chip cp';c.textContent='📋 कॉपी';c.onclick=async()=>{c.textContent=(await copyText(answer))?'✓ कॉपी हुआ':'कॉपी नहीं हुआ'};
-  const r=document.createElement('button');r.className='chip rg';r.textContent='↻ फिर से';r.onclick=()=>{if(ctl)return;const n=hist.length;if(n>=2&&hist[n-2].content===text&&hist[n-1].role==='assistant'){hist.splice(n-2,2);saveHist()}run(text,out,{acc:'',srcs:[]})};
-  const sh=document.createElement('button');sh.className='chip sh';sh.textContent='↗ शेयर';sh.onclick=async()=>{const x=await shareText(answer);sh.textContent=x==='copied'?'✓ कॉपी हुआ':x==='fail'?'शेयर नहीं हुआ':'↗ शेयर'};
-  const saved=()=>{try{return JSON.parse(store.get('gtn15_starred_replies','[]'))}catch{return[]}};const stars=saved();const star=document.createElement('button');star.className='chip';star.textContent=stars.some(x=>x.text===answer)?'★ Saved':'☆ Star';star.onclick=()=>{let a=saved();if(a.some(x=>x.text===answer))a=a.filter(x=>x.text!==answer);else a.unshift({text:answer,ts:Date.now()});store.set('gtn15_starred_replies',JSON.stringify(a.slice(0,100)));star.textContent=a.some(x=>x.text===answer)?'★ Saved':'☆ Star'};
-  const easy=document.createElement('button');easy.className='chip';easy.textContent='✨ आसान करें';easy.onclick=()=>{if(ctl)return;const prompt='नीचे दिए गए जवाब को बहुत आसान हिंदी में, छोटे बिंदुओं और एक सरल उदाहरण के साथ समझाओ। जवाब:\n'+answer;bubbleUser(prompt,hist.length);const next=bubble('a','…');run(prompt,next,{acc:'',srcs:[]})};
-  d.append(c,sh,r,star,easy);out.appendChild(d)}
+  const r=document.createElement('button');r.className='chip rg';r.textContent='↻ दोबारा बनाएँ';r.onclick=()=>{if(ctl)return;const n=hist.length;if(n>=2&&hist[n-2].content===text&&hist[n-1].role==='assistant'){hist.splice(n-2,2);saveHist()}run(text,out,{acc:'',srcs:[]})};
+  const follow=(label,prompt)=>{const b=document.createElement('button');b.className='chip';b.textContent=label;b.onclick=()=>{if(ctl)return;const q=prompt+'\n\nजवाब:\n'+answer;bubbleUser(q,hist.length);const next=bubble('a','…');run(q,next,{acc:'',srcs:[]})};d.appendChild(b)};
+  follow('✂️ छोटा करें','इस जवाब को 3 से 5 छोटे बिंदुओं में संक्षेप करें। जरूरी तथ्य और चेतावनी न हटाएँ।');
+  follow('✨ सरल हिंदी','इस जवाब को बहुत आसान हिंदी में, छोटे बिंदुओं और एक सरल उदाहरण के साथ समझाएँ।');
+  const more=document.createElement('details');more.className='act-more';const summary=document.createElement('summary');summary.textContent='और';more.appendChild(summary);
+  const sh=document.createElement('button');sh.className='chip sh';sh.textContent='↗ साझा करें';sh.onclick=async()=>{const x=await shareText(answer);sh.textContent=x==='copied'?'✓ कॉपी हुआ':x==='fail'?'शेयर नहीं हुआ':'↗ साझा करें'};
+  const saved=()=>{try{return JSON.parse(store.get('gtn15_starred_replies','[]'))}catch{return[]}};const stars=saved();const star=document.createElement('button');star.className='chip';star.textContent=stars.some(x=>x.text===answer)?'★ सेव':'☆ सेव';star.onclick=()=>{let a=saved();if(a.some(x=>x.text===answer))a=a.filter(x=>x.text!==answer);else a.unshift({text:answer,ts:Date.now()});store.set('gtn15_starred_replies',JSON.stringify(a.slice(0,100)));star.textContent=a.some(x=>x.text===answer)?'★ सेव':'☆ सेव'};
+  more.append(sh,star);d.append(c,r,more);out.appendChild(d)}
 hist.forEach(m=>m.role==='user'?bubble('u',m.content):bubbleMd(m.content));
 
 
@@ -487,7 +489,7 @@ async function refreshModels(){
     }else{
       const o=document.createElement('option');o.value='unavailable';o.textContent='AI मॉडल उपलब्ध नहीं';sel.appendChild(o);sel.disabled=true;
     }
-    if(note)note.textContent=(d.models&&d.models.length?'सर्वर पर उपलब्ध: '+d.models.map(m=>m.provider).join(', ')+'. ':'कोई AI provider configured नहीं है. ')+(d.unavailable||[]).map(x=>x.label+' उपलब्ध नहीं').join(' · ')+'.';
+    if(note)note.textContent=(d.models&&d.models.length?'उपलब्ध मॉडल: '+d.models.map(m=>m.provider).filter((v,i,a)=>a.indexOf(v)===i).join(', '):'अभी कोई AI मॉडल उपलब्ध नहीं है।');
   }catch{}
 }
 setTimeout(warm,600);setTimeout(refreshModels,900);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){warm();refreshModels()}});
@@ -496,7 +498,7 @@ if(!$(curScreen)||!$(curScreen).classList.contains('screen'))curScreen='home';tr
 
  // Voice preferences and status.
  const addEnh=(p,t,a={},s='')=>{const e=document.createElement(t);Object.entries(a).forEach(([k,v])=>k==='class'?e.className=v:k==='style'?e.style.cssText=v:e.setAttribute(k,v));if(s)e.textContent=s;p.appendChild(e);return e};
- const stl=addEnh(document.head,'style',{});stl.textContent='.enhbox{display:grid;gap:8px;margin:10px 0}.enhgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.voice-status{padding:8px;border:1px solid var(--line);border-radius:10px;font-size:13px;background:var(--card)}.lesson-progress{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin:6px 0}.lesson-progress span{display:block;height:100%;background:var(--rose)}.m.md pre{position:relative;padding-top:34px}html{letter-spacing:var(--letter-space,0)}.high-contrast{filter:contrast(1.18)}';
+ const stl=addEnh(document.head,'style',{});stl.textContent='.enhbox{display:grid;gap:8px;margin:10px 0}.enhgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.voice-status{padding:8px;border:1px solid var(--line);border-radius:10px;font-size:13px;background:var(--card)}.lesson-progress{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin:6px 0}.lesson-progress span{display:block;height:100%;background:var(--rose)}.m.md pre{position:relative;padding-top:34px}html{letter-spacing:var(--letter-space,0)}.high-contrast{filter:contrast(1.18)}.act-more{display:inline-block}.act-more>summary{display:inline-block;list-style:none;cursor:pointer;border:1px solid var(--line);border-radius:999px;padding:5px 12px;color:var(--mute);font-size:13px}.act-more[open]{display:block}.act-more[open]>summary{margin-bottom:5px}.act-more .chip{margin:2px}';
  const voiceBox=addEnh($('chat'),'div',{class:'voice-status'},'🔊 आवाज़ फोन के TTS engine से उपलब्ध होगी।');
  const vr=addEnh($('chat'),'div',{class:'tb'}),rate=addEnh(vr,'select');[['0.75','धीमी 0.75×'],['0.9','0.9×'],['1','सामान्य 1×'],['1.15','तेज़ 1.15×'],['1.3','बहुत तेज़ 1.3×']].forEach(([v,n])=>addEnh(rate,'option',{value:v},n));rate.value=store.get('gtn15_tts_rate','1');rate.onchange=()=>store.set('gtn15_tts_rate',rate.value);
  const voice=addEnh(vr,'select');function refreshTtsVoices(){if(!('speechSynthesis'in window))return;voice.textContent='';addEnh(voice,'option',{value:''},'फोन की डिफ़ॉल्ट आवाज़');speechSynthesis.getVoices().forEach(v=>{const o=addEnh(voice,'option',{value:v.name},v.name+' · '+v.lang);if(v.name===store.get('gtn15_tts_voice',''))o.selected=true})}if('speechSynthesis'in window){speechSynthesis.onvoiceschanged=refreshTtsVoices;refreshTtsVoices()}voice.onchange=()=>store.set('gtn15_tts_voice',voice.value);
@@ -538,7 +540,7 @@ const rr=addEnh(forexBox,'button',{class:'chip'},'🧮 Risk / Reward कैल�
  // Custom prompt tools.
  const custom=addEnh($('tools').querySelector('.panel'),'div',{class:'bk'});addEnh(custom,'b',{},'मेरा कस्टम टूल');const cn=addEnh(custom,'input',{type:'text',placeholder:'टूल का नाम',maxlength:'50'}),cp=addEnh(custom,'textarea',{rows:'2',placeholder:'टूल का निर्देश',maxlength:'1200',style:'width:100%;margin:6px 0'}),cl=addEnh(custom,'div',{class:'chips'});function renderCustom(){cl.textContent='';let a=[];try{a=JSON.parse(store.get('gtn15_custom_tools','[]'))}catch{}a.forEach((x,i)=>{addEnh(cl,'button',{class:'chip'},'▶ '+x.name).onclick=()=>{setQ(x.prompt);go('chat')};addEnh(cl,'button',{class:'chip'},'हटाएँ').onclick=()=>{a.splice(i,1);store.set('gtn15_custom_tools',JSON.stringify(a));renderCustom()}})}addEnh(custom,'button',{class:'btn'},'＋ टूल सेव करें').onclick=()=>{if(!cn.value.trim()||!cp.value.trim())return;let a=[];try{a=JSON.parse(store.get('gtn15_custom_tools','[]'))}catch{}a.unshift({name:cn.value.trim(),prompt:cp.value.trim()});store.set('gtn15_custom_tools',JSON.stringify(a.slice(0,30)));cn.value='';cp.value='';renderCustom()};renderCustom();
  // Follow-up chips and copy buttons for code blocks.
- const actsBase=addActs;addActs=function(out,text,answer){actsBase(out,text,answer);const box=addEnh(out,'div',{class:'acts'});[['और सरल करें','इस जवाब को सरल हिंदी में समझाओ।'],['उदाहरण दें','दो व्यावहारिक उदाहरण दो।'],['अगला कदम','आगे क्या करना चाहिए? चरण बताओ।']].forEach(([n,p])=>addEnh(box,'button',{class:'chip'},n).onclick=()=>{setQ(p+'\n\nसंदर्भ:\n'+answer.slice(0,4000));$('q').focus()})};
+ const actsBase=addActs;addActs=function(out,text,answer){actsBase(out,text,answer)};
  const mdBase=mdInto;mdInto=function(el,src){mdBase(el,src);el.querySelectorAll('pre').forEach(pre=>{if(pre.querySelector('.code-copy'))return;addEnh(pre,'button',{class:'chip code-copy'},'📋 Copy').onclick=async e=>{e.target.textContent=await copyText(pre.querySelector('code')?.textContent||pre.textContent)?'✓ कॉपी':'कॉपी नहीं हुआ'}})};
  const initial=store.get('gtn15_start_screen','home');if(curScreen==='home'&&initial!=='home'&&$(initial)){curScreen=initial;try{history.replaceState({s:curScreen},'')}catch{}}
  $('screenRead').title='यह सुविधा केवल समर्थित browser में चलती है। Android WebView/कई मोबाइल browser live screen capture नहीं देते; screenshot अपलोड करें।';

@@ -44,7 +44,7 @@ if(!html.includes('id="chartBookmark"')||!read('chart-academy.js').includes('gtn
 if(!html.includes('id="saveInstructions"')||!read('app.js').includes('saveInstructions'))throw new Error('Personal instructions save missing');
 if(!read('app.js').includes('bubbleUser')||!read('app.js').includes('✎ Edit'))throw new Error('Edit and resend UI missing');
 if(!read('app.js').includes('renderStarters')||!html.includes('id="q"'))throw new Error('Chat starter prompts missing');
-if(!read('service-worker.js').includes('gtn-ai-shell-v58-fast-cache'))throw new Error('Offline cache version not updated');
+if(!read('service-worker.js').includes('gtn-ai-shell-v59-ui-clean'))throw new Error('Offline cache version not updated');
 for(const id of ['privacy','about','contact'])if(!html.includes('id="'+id+'"'))throw new Error('Missing info page: '+id);
 if(/id="(gkey|qkey|mkey|ckey|okey|wurl|wtok)"/.test(html))throw new Error('Client-side API credentials field still exists');
 const proChart=fs.readFileSync(path.join(root,'inapp-pro-chart.js'),'utf8');
@@ -75,14 +75,16 @@ if(!html.includes('id="inAppProChart"')||!html.includes('DEMO DATA')||!html.incl
 if(!app.includes('Forex ट्रेडिंग सेशन (भारतीय समय)')||!app.includes('मुख्य overlap')||!app.includes('EUR/USD')||!app.includes('XAU/USD'))throw new Error('Forex session guide or pair comparison cards missing');
 if(!proChart.includes('pointerdown')||!proChart.includes('pinchStart')||proChart.includes('Math.random'))throw new Error('In-app chart touch/zoom or deterministic demo check failed');
 if(!app.includes('gtn15_custom_tools')||!app.includes('पुरानी archived चैट बदलें'))throw new Error('Custom tools or explicit import replace confirmation missing');
-if(!app.includes('और सरल करें')||!app.includes('code-copy'))throw new Error('Follow-up prompts or code copy controls missing');
+if(!app.includes('सरल हिंदी')||!app.includes('✂️ छोटा करें')||!app.includes('code-copy'))throw new Error('Quick simplify/shorten prompts or code copy controls missing');
+if(!html.includes('home-more')||!html.includes('chat-advanced')||!read('menu.js').includes("top.id='backTop'"))throw new Error('Simplified home/chat controls or back-to-top navigation missing');
+if(html.includes('3-AI Combined अभी उपलब्ध नहीं है'))throw new Error('Unavailable AI feature must not be shown as a chat control');
 if(app.includes('EQ'+String(1).padStart(4,'0'))||app.includes('Indian Stock '))throw new Error('Fake generated stock placeholders must not be presented as listed securities');
 
 for(const symbol of appSymbols)if(!app.includes(symbol))throw new Error('TradingView symbol missing: '+symbol);
 
 if(html.includes('उदाहरण 1 / 5000')||!html.includes('उदाहरण 1 / 25'))throw new Error('Chart Academy counter placeholder must show 1 / 25');
 if(!html.includes('id="webSearchHint"')||!html.includes('Screen Read'))throw new Error('Chat help/disclosure missing');
-if(!read('app.js').includes('gtn15_starred_replies')||!read('app.js').includes('✨ आसान करें'))throw new Error('Starred replies or simplify action missing');
+if(!read('app.js').includes('gtn15_starred_replies')||!read('app.js').includes('✨ सरल हिंदी'))throw new Error('Starred replies or simplify action missing');
 if(!read('app.js').includes("typed!=='DELETE'"))throw new Error('Local data wipe must require typed confirmation');
 if(!read('app.js').includes('चार्ट दोबारा लोड करें'))throw new Error('TradingView retry fallback missing');
 const worker=read('worker/index.js');
@@ -120,4 +122,4 @@ console.log('Release checks passed: Cloudflare Worker, frontend, privacy pages, 
 const hub=read('daily-hub.js');
 for(const id of ['hubCalc','hubNotes','hubTodo','hubLearn','hubWatch','hubHours','hubWrite','hubDict','hubGuide','hubBackup','hubUpdates','hubCases'])if(!hub.includes("'"+id+"'"))throw new Error('Daily hub section missing: '+id);
 for(const feature of ['EMI','नोट सेव करें','आज के काम','क्विज़ शुरू करें','वॉचलिस्ट','ऑफ़लाइन शब्दावली','बैकअप रीस्टोर करें','स्टोरेज अनुमान'])if(!hub.includes(feature))throw new Error('Daily hub feature missing: '+feature);
-if(!read('service-worker.js').includes('gtn-ai-shell-v58-fast-cache')||!read('service-worker.js').includes('daily-hub.js'))throw new Error('Daily hub offline cache not updated');
+if(!read('service-worker.js').includes('gtn-ai-shell-v59-ui-clean')||!read('service-worker.js').includes('daily-hub.js'))throw new Error('Daily hub offline cache not updated');

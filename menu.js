@@ -32,4 +32,7 @@ $('menuClose').onclick=close;
 $('drawerNew').onclick=()=>{close();const n=$('newchat');if(n)n.click();const c=document.querySelector('[data-go="chat"]');if(c)c.click()};
 drawer.addEventListener('click',e=>{if(e.target.closest('[data-go]'))close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+const top=document.createElement('button');top.id='backTop';top.type='button';top.textContent='↑';top.setAttribute('aria-label','पेज के ऊपर जाएँ');top.title='ऊपर जाएँ';top.onclick=()=>{const active=document.querySelector('.screen.on');if(!active)return;const target=active.id==='chat'?$('log'):active.querySelector('.panel,.mk')||active;target.scrollTo({top:0,behavior:'smooth'});};document.body.appendChild(top);
+const watchScroll=()=>{const active=document.querySelector('.screen.on');if(!active)return;const target=active.id==='chat'?$('log'):active.querySelector('.panel,.mk')||active;top.classList.toggle('visible',!!target&&target.scrollTop>220)};
+document.addEventListener('scroll',watchScroll,true);document.addEventListener('click',e=>{if(e.target.closest('[data-go]'))setTimeout(watchScroll,60)});setTimeout(watchScroll,300);
 })();
