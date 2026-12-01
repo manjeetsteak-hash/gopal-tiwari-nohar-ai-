@@ -62,7 +62,7 @@ function cleanHistory(history) {
 }
 async function readBody(request) {
   const contentType = request.headers.get("Content-Type") || "";
-  if (!/^application\\/json(?:\\s*;|$)/i.test(contentType)) {
+  if (!contentType.toLowerCase().startsWith("application/json")) {
     throw Object.assign(new Error("अनुरोध का प्रारूप JSON होना चाहिए।"), { status: 415 });
   }
   if (!request.body) throw Object.assign(new Error("अनुरोध खाली है।"), { status: 400 });
