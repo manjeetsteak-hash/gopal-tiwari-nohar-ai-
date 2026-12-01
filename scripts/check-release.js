@@ -37,7 +37,7 @@ if(!html.includes('id="chartBookmark"')||!read('chart-academy.js').includes('gtn
 if(!html.includes('id="saveInstructions"')||!read('app.js').includes('saveInstructions'))throw new Error('Personal instructions save missing');
 if(!read('app.js').includes('bubbleUser')||!read('app.js').includes('✎ Edit'))throw new Error('Edit and resend UI missing');
 if(!read('app.js').includes('renderStarters')||!html.includes('id="q"'))throw new Error('Chat starter prompts missing');
-if(!read('service-worker.js').includes('gtn-ai-shell-v50-live-news-personalization'))throw new Error('Offline cache version not updated');
+if(!read('service-worker.js').includes('gtn-ai-shell-v51-chart-counter-chat-controls'))throw new Error('Offline cache version not updated');
 for(const id of ['privacy','about','contact'])if(!html.includes('id="'+id+'"'))throw new Error('Missing info page: '+id);
 if(/id="(gkey|qkey|mkey|ckey|okey|wurl|wtok)"/.test(html))throw new Error('Client-side API credentials field still exists');
 const app=read('app.js');
@@ -54,6 +54,11 @@ for(const lesson of forexContext.__forexLessons){if(!lesson[0]||!lesson[2]||!les
 const appSymbols=['NSE:NIFTY','NSE:BANKNIFTY','BSE:SENSEX','BSE:BANKEX','NSE:RELIANCE','NSE:TCS','NSE:HDFCBANK','NSE:ICICIBANK','NSE:INFY','FX:EURUSD','FX:GBPUSD','FX:USDJPY','FX_IDC:USDINR','OANDA:XAUUSD','OANDA:XAGUSD','FX:AUDUSD'];
 for(const symbol of appSymbols)if(!app.includes(symbol))throw new Error('TradingView symbol missing: '+symbol);
 
+if(html.includes('उदाहरण 1 / 5000')||!html.includes('उदाहरण 1 / 25'))throw new Error('Chart Academy counter placeholder must show 1 / 25');
+if(!html.includes('id="webSearchHint"')||!html.includes('Screen Read'))throw new Error('Chat help/disclosure missing');
+if(!read('app.js').includes('gtn15_starred_replies')||!read('app.js').includes('✨ आसान करें'))throw new Error('Starred replies or simplify action missing');
+if(!read('app.js').includes("typed!=='DELETE'"))throw new Error('Local data wipe must require typed confirmation');
+if(!read('app.js').includes('चार्ट दोबारा लोड करें'))throw new Error('TradingView retry fallback missing');
 const worker=read('worker/index.js');
 if(!worker.includes('function googleNews')||!worker.includes('url.pathname === "/api/news"'))throw new Error('Live news API missing');
 for(const token of ['GEMINI_API_KEY','/health','/api/models','ALLOWED_ORIGINS','MAX_PROMPT_CHARS','rateLimited','safeReply'])if(!worker.includes(token))throw new Error('Worker security/protocol check failed: '+token);

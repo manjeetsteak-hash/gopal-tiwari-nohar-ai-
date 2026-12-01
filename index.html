@@ -151,7 +151,7 @@ body.menu-open #topicDrawer{transform:translateX(0)}
 <section id="chat" class="screen" aria-label="AI चैट">
   <div class="bar"><button class="ib" data-go="home" aria-label="वापस">←</button><h2 class="serif">Gopal Tiwari Nohar AI</h2><button class="ib" id="newchat" aria-label="नई चैट">＋</button><button class="ib" data-go="chats" aria-label="पुरानी चैट">🕘</button><button class="ib" id="clear" aria-label="चैट साफ़ करें">🗑</button></div>
   <div class="tb"><button class="chip" id="webSearch">🌐 लाइव खबर संदर्भ बंद</button><select id="mode" aria-label="AI मॉडल"><option value="auto" selected>Auto · Gemini Flash</option></select><span class="note" id="modelNote">सर्वर के अनुसार उपलब्ध AI मॉडल दिखेंगे। 3-AI Combined अभी उपलब्ध नहीं है।</span><button class="chip" id="spk">🔊 पढ़ें</button><button class="chip" id="liveVoice">🎙️ Live Voice</button><button class="chip" id="screenRead">📱 स्क्रीन पढ़ें</button><button class="chip" id="makeImage">🎨 तस्वीर बनाएँ</button><button class="chip" id="makePdf">📄 PDF बनाएँ</button></div>
-  <div id="fstat" class="note" aria-live="polite"></div>
+  <p class="note" id="webSearchHint">बंद: सामान्य AI जवाब। आज की खबर, सरकारी घोषणा या हालिया घटना पूछते समय चालू करें।</p><p class="note">इनपुट मदद: 📎 एक बार में अधिकतम 3 PNG/JPEG/WEBP फोटो या PDF; फोटो 1600px तक resize होती है। PDF में 20 पेज तक text पढ़ा जाता है और scanned PDF में OCR पहले 5 पेज तक। 🎤 आवाज़ browser/Android Speech Services पर निर्भर है। 📱 Screen Read हर मोबाइल browser में उपलब्ध नहीं—न हो तो screenshot जोड़ें। 🎨 तस्वीर बनाने के लिए इंटरनेट और उपलब्ध image सेवा चाहिए। 📄 PDF export browser के print/share support पर निर्भर है।</p><div id="fstat" class="note" aria-live="polite"></div>
   <div id="log" aria-live="polite"><div class="m a">नमस्ते! मैं Gopal Tiwari Nohar AI हूँ। हिंदी, English या Hinglish में पूछिए।</div></div>
   <div class="compose">
     <button class="ib" id="att" aria-label="फोटो या PDF जोड़ें">📎</button><input id="file" type="file" accept="image/png,image/jpeg,image/webp,application/pdf" multiple hidden>
@@ -165,19 +165,19 @@ body.menu-open #topicDrawer{transform:translateX(0)}
 
 <section id="chats" class="screen" aria-label="पुरानी चैट">
   <div class="bar"><button class="ib" data-go="home" aria-label="वापस">←</button><h2 class="serif">पुरानी चैट</h2></div>
-  <div class="panel"><input id="cfind" type="search" placeholder="चैट खोजें…" aria-label="चैट खोजें" style="width:100%;margin-bottom:8px"><div id="clist"></div><p id="cnote" class="note"></p><button class="btn" id="cdelall" hidden>सभी पुरानी चैट हटाएँ</button></div>
+  <div class="panel"><input id="cfind" type="search" placeholder="चैट खोजें…" aria-label="चैट खोजें" style="width:100%;margin-bottom:8px"><h3>★ सेव किए जवाब</h3><div id="starredReplies"></div><div id="clist"></div><p id="cnote" class="note"></p><button class="btn" id="cdelall" hidden>सभी पुरानी चैट हटाएँ</button></div>
 </section>
 
 <section id="india" class="screen" aria-label="इंडियन शेयर बाजार">
   <div class="bar"><button class="ib" data-go="home" aria-label="वापस">←</button><h2 class="serif">इंडियन शेयर बाजार</h2></div>
   <div class="mk"><div class="tape" id="india-tape"></div><div class="chips" id="india-chips"></div><div class="chart" id="india-chart"></div>
-  <p class="note">यहाँ NSE का Nifty 50 (NSE:NIFTY), Nifty Bank और चुनिंदा NSE/BSE शेयरों के TradingView चार्ट हैं। मुफ़्त फ़ीड में भाव देरी से आ सकते हैं। चार्ट/भाव मुफ़्त फ़ीड में देरी से आ सकते हैं। यह निवेश सलाह नहीं है।</p></div>
+  <p class="note">यहाँ NSE का Nifty 50 (NSE:NIFTY), Nifty Bank और चुनिंदा NSE/BSE शेयरों के TradingView चार्ट हैं। मुफ़्त फ़ीड में देरी संभव है; यह exchange का guaranteed real-time feed नहीं है। यदि कोई symbol न खुले तो retry करें या TradingView पर खोलें। यह निवेश सलाह नहीं है।</p></div>
 </section>
 
 <section id="forex" class="screen" aria-label="फॉरेक्स मार्केट">
   <div class="bar"><button class="ib" data-go="home" aria-label="वापस">←</button><h2 class="serif">फॉरेक्स मार्केट</h2></div>
   <div class="mk"><div class="tape" id="forex-tape"></div><div class="chips" id="forex-chips"></div><div class="chart" id="forex-chart"></div>
-  <p class="note">चार्ट और भाव TradingView से लाइव आते हैं। मुफ़्त फ़ीड में कुछ बाज़ार देरी से दिख सकते हैं। यह निवेश सलाह नहीं है।</p></div>
+  <p class="note">चार्ट/भाव TradingView के बाहरी feed पर निर्भर हैं; मुफ़्त feed में देरी या अनुपलब्ध symbol संभव है। न खुले तो retry करें या TradingView पर खोलें। यह guaranteed real-time quote नहीं है और निवेश सलाह नहीं है।</p></div>
 </section>
 
 <section id="academy" class="screen" aria-label="सीखें">
@@ -188,11 +188,11 @@ body.menu-open #topicDrawer{transform:translateX(0)}
 <section id="chartAcademy" class="screen" aria-label="Premium Chart Academy">
   <div class="bar"><button class="ib" data-go="home" aria-label="वापस">←</button><h2 class="serif">Premium Chart Academy</h2></div>
   <div class="panel" id="chartPanel">
-    <p class="note">महत्वपूर्ण कैंडलस्टिक और चार्ट पैटर्न को उदाहरण सहित सीखें। सभी चार्ट 2140 × 1200 px SVG में बनते हैं; ज़ूम और डाउनलोड कर सकते हैं।</p>
+    <p class="note">25 अलग पैटर्न—हर पैटर्न का एक चार्ट उदाहरण। चार्ट 2140 × 1200 px SVG में बनते हैं; ज़ूम और डाउनलोड कर सकते हैं। OHLC डेटा काल्पनिक/शैक्षिक है, वास्तविक बाजार डेटा नहीं।</p>
     <div class="bk"><b id="chartCount">25 अलग पैटर्न उदाहरण</b><p id="chartPatternCount" class="note"></p></div>
     <input id="chartSearch" type="search" placeholder="Doji, Hammer, Triangle खोजें…" aria-label="चार्ट पैटर्न खोजें" style="width:100%;margin:8px 0">
     <div class="chips" id="chartFilters"></div><div class="chips" id="chartPatternList"></div>
-    <div class="bk"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><b id="chartNumber">उदाहरण 1 / 5000</b><span class="note" id="chartCategory"></span></div><h3 id="chartName" style="margin:8px 0"></h3><div id="chartSvg" class="chart-visual"></div><div class="chips" style="margin-top:10px"><button class="chip" id="chartPrev">← पिछला</button><button class="chip" id="chartNext">अगला →</button><button class="chip" id="chartRandom">अलग उदाहरण</button><button class="chip" id="chartBookmark">☆ Bookmark</button><button class="chip" id="chartDownload">↓ 2140px SVG डाउनलोड</button></div></div>
+    <div class="bk"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><b id="chartNumber">उदाहरण 1 / 25</b><span class="note" id="chartCategory"></span></div><h3 id="chartName" style="margin:8px 0"></h3><div id="chartSvg" class="chart-visual"></div><div class="chips" style="margin-top:10px"><button class="chip" id="chartPrev">← पिछला</button><button class="chip" id="chartNext">अगला →</button><button class="chip" id="chartRandom">अलग उदाहरण</button><button class="chip" id="chartBookmark">☆ Bookmark</button><button class="chip" id="chartDownload">↓ 2140px SVG डाउनलोड</button></div></div>
     <div class="bk"><b>यह क्यों बनता है?</b><p id="chartWhy"></p><b>कैसे पहचानें?</b><p id="chartHow"></p><b>क्या करना चाहिए?</b><p id="chartAction"></p><b>उदाहरण</b><p id="chartExample"></p></div>
     <p class="note">शिक्षा के लिए काल्पनिक OHLC डेटा। कोई पैटर्न निश्चित संकेत या लाभ की गारंटी नहीं देता। ट्रेड से पहले trend, timeframe, volume, support/resistance और जोखिम की जाँच करें।</p>
   </div>
@@ -200,7 +200,7 @@ body.menu-open #topicDrawer{transform:translateX(0)}
 
 <section id="tools" class="screen" aria-label="टूल्स">
   <div class="bar"><button class="ib" data-go="home" aria-label="वापस">←</button><h2 class="serif">293 टूल्स</h2></div>
-  <div class="panel"><input id="tsearch" type="search" placeholder="नाम, काम या उदाहरण से टूल खोजें…" aria-label="टूल खोजें"><select id="tcat" aria-label="काम के अनुसार श्रेणी"></select><p id="tcount" class="note"></p><h3>लोकप्रिय टूल्स</h3><div class="chips" id="tpopular"></div><div class="chips" id="trecent" style="margin-bottom:6px"></div><div id="tlist"></div></div>
+  <div class="panel"><input id="tsearch" type="search" placeholder="नाम, काम या उदाहरण से टूल खोजें…" aria-label="टूल खोजें"><select id="tcat" aria-label="काम के अनुसार श्रेणी"></select><p id="tcount" class="note">टूल खोजें या श्रेणी चुनें—293 टूल्स को नाम, काम और उदाहरण से छाँट सकते हैं।</p><h3>लोकप्रिय टूल्स</h3><div class="chips" id="tpopular"></div><div class="chips" id="trecent" style="margin-bottom:6px"></div><div id="tlist"></div></div>
 </section>
 
 <section id="library" class="screen" aria-label="मुफ़्त पुस्तकालय">
@@ -236,8 +236,8 @@ body.menu-open #topicDrawer{transform:translateX(0)}
 <section id="privacy" class="screen" aria-label="Privacy Policy"><div class="bar"><button class="ib" data-go="home">←</button><h2 class="serif">Privacy Policy</h2></div><div class="panel"><h3>आपकी जानकारी</h3><p>आपकी चैट का इतिहास इस फोन के ब्राउज़र/ऐप स्टोरेज में रहता है। सवाल का जवाब पाने के लिए आपका सवाल और ज़रूरी बातचीत इंटरनेट के ज़रिए हमारे सर्वर तक, और वहाँ से AI सेवा (Google Gemini) तक भेजी जाती है।</p><p>API keys सर्वर के Environment Variables में रहती हैं; ऐप में दिखाई या सेव नहीं होतीं। शेयर बाजार, फॉरेक्स, पुस्तकालय और बाहरी टूल खोलने पर संबंधित सेवा की वेबसाइट/नीति लागू हो सकती है।</p><p>ऐप में चैट मिटाने या सेटिंग से डेटा हटाने पर इस फोन में सेव डेटा हट सकता है। AI सेवा की अपनी डेटा-रिटेंशन नीति अलग हो सकती है। संवेदनशील जानकारी, पासवर्ड या OTP न भेजें।</p></div></section>
 <section id="about" class="screen" aria-label="About"><div class="bar"><button class="ib" data-go="home">←</button><h2 class="serif">About</h2></div><div class="panel"><h3>Gopal Tiwari Nohar AI</h3><p>हिंदी और Hinglish AI चैट ऐप। इसमें आवाज़, शेयर बाजार, फॉरेक्स, पाठ, टूल्स, पुस्तकालय और पुरानी चैट जैसी सुविधाएँ हैं।</p><p>AI के जवाब गलत या अधूरे हो सकते हैं। वित्तीय जानकारी निवेश सलाह नहीं है।</p></div></section>
 <section id="contact" class="screen" aria-label="संपर्क"><div class="bar"><button class="ib" data-go="home">←</button><h2 class="serif">संपर्क</h2></div><div class="panel"><p>फिलहाल कोई सार्वजनिक संपर्क लिंक उपलब्ध नहीं है।</p></div></section>
-<script src="./chart-academy.js?v=chart25-bookmarks1" defer></script>
-<script src="./app.js?v=chat-news-personal-memory1" defer></script>
+<script src="./chart-academy.js?v=chart25-counter-v51" defer></script>
+<script src="./app.js?v=chat-controls-v51" defer></script>
 <script src="./menu.js?v=refresh-no-duplicates3" defer></script>
 
 <section id="terms" class="screen" aria-label="Terms"><div class="bar"><button class="ib" data-go="home">←</button><h2 class="serif">उपयोग की शर्तें</h2></div><div class="panel"><h3>Gopal Tiwari Nohar AI — Terms</h3><p>यह ऐप सामान्य जानकारी, सीखने और उत्पादकता के लिए दिया गया है। AI उत्तर गलत, अधूरे या पुराने हो सकते हैं; महत्वपूर्ण निर्णय से पहले स्वतंत्र और आधिकारिक स्रोत से जाँचें।</p><p>शेयर बाजार और Forex की सामग्री केवल शिक्षा है, निवेश/ट्रेडिंग सलाह, buy/sell signal या लाभ की गारंटी नहीं। वास्तविक ट्रेड से पहले अपने देश के कानून, broker/platform की अनुमति, contract specifications, शुल्क और जोखिम जाँचें।</p><p>अपना पासवर्ड, OTP, API key, बैंक विवरण या अन्य संवेदनशील जानकारी चैट में न भेजें। सवाल और ज़रूरी बातचीत AI सेवा को जवाब बनाने के लिए भेजी जाती है। बाहरी वेबसाइट/सेवा अपनी अलग शर्तों और privacy policy के अधीन है।</p><p>ऐप का उपयोग अपने जोखिम पर करें। लागू कानून के तहत उपलब्ध अधिकारों को छोड़कर कोई विशेष परिणाम या उपलब्धता की गारंटी नहीं दी जाती।</p></div></section>
