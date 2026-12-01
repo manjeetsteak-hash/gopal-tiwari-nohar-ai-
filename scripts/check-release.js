@@ -104,8 +104,8 @@ if(!read('app.js').includes("typed!=='DELETE'"))throw new Error('Local data wipe
 if(!read('app.js').includes('चार्ट दोबारा लोड करें'))throw new Error('TradingView retry fallback missing');
 const worker=read('worker/index.js');
 if(!html.includes('data-go="marketNews"')||!html.includes('id="marketNews"')||!html.includes('id="marketNewsTabs"')||!html.includes('id="marketNewsList"'))throw new Error('Dedicated Hindi Share Market + Forex news section missing');
-if(!app.includes("'sharemarket'")||!html.includes('data-market-news="forexonly"')||!app.includes('setInterval(()=>{if(document.visibilityState===\'visible\'&&curScreen===\'marketNews\')loadMarketNews(true)},300000)'))throw new Error('Dedicated market news categories or five-minute auto-refresh missing');
-if(!worker.includes('sharemarket:')||!worker.includes('forexonly:')||!worker.includes('max-age=120, stale-while-revalidate=180'))throw new Error('Hindi market news feeds or short cache freshness missing');
+if(!app.includes("'sharemarket'")||!html.includes('data-market-news="forexonly"')||!app.includes('setInterval(()=>{if(document.visibilityState===\'visible\'&&curScreen===\'marketNews\')loadMarketNews(true)},60000)'))throw new Error('Dedicated market news categories or one-minute auto-refresh missing');
+if(!worker.includes('sharemarket:')||!worker.includes('forexonly:')||!worker.includes('max-age=60, stale-while-revalidate=120'))throw new Error('Hindi market news feeds or short cache freshness missing');
 if(!worker.includes('function googleNews')||!worker.includes('url.pathname === "/api/news"'))throw new Error('Live news API missing');
 if(!worker.includes('async function marketRssNews')||!worker.includes('hindi.business-standard.com/rss/markets/share-market.xml')||!worker.includes('api.livehindustan.com/feeds/rss/business/share-market/rssfeed.xml'))throw new Error('Hindi share-market RSS fallbacks missing');
 if(!worker.includes('hindi.moneycontrol.com/news/rss/feeds/markets.xml')||!worker.includes('hindi.goodreturns.in/rss/feeds/hindi-money-news-fb.xml')||!worker.includes('FOREX_NEWS_TERMS'))throw new Error('Hindi Forex RSS fallbacks or topic filter missing');
