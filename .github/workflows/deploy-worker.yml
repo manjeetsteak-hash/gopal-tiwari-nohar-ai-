@@ -29,7 +29,7 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: deploy --var ALLOWED_ORIGINS:https://nohar-ai-api.manjeetsteak.workers.dev,capacitor://localhost,http://localhost,https://localhost
+          command: deploy --var ALLOWED_ORIGINS:https://gopal-tiwari-nohar-ai.manjeetsteak.workers.dev,https://nohar-ai-api.manjeetsteak.workers.dev,capacitor://localhost,http://localhost,https://localhost
       - name: Set Gemini API key as Cloudflare Worker secret
         run: printf '%s' "$GEMINI_API_KEY" | npx wrangler secret put GEMINI_API_KEY
         env:
@@ -39,7 +39,7 @@ jobs:
 
       - name: Verify live Worker health
         env:
-          BASE_URL: https://nohar-ai-api.manjeetsteak.workers.dev
+          BASE_URL: https://gopal-tiwari-nohar-ai.manjeetsteak.workers.dev
         run: |
           set -euo pipefail
           curl -fsS --retry 4 --retry-all-errors --retry-delay 2 "$BASE_URL/health" -o /tmp/nohar-health.json
@@ -47,7 +47,7 @@ jobs:
 
       - name: Verify Gemini model configuration endpoint
         env:
-          BASE_URL: https://nohar-ai-api.manjeetsteak.workers.dev
+          BASE_URL: https://gopal-tiwari-nohar-ai.manjeetsteak.workers.dev
         run: |
           set -euo pipefail
           curl -fsS --retry 4 --retry-all-errors --retry-delay 2 "$BASE_URL/api/models" -o /tmp/nohar-models.json
@@ -55,7 +55,7 @@ jobs:
 
       - name: Verify live app index
         env:
-          BASE_URL: https://nohar-ai-api.manjeetsteak.workers.dev
+          BASE_URL: https://gopal-tiwari-nohar-ai.manjeetsteak.workers.dev
         run: |
           set -euo pipefail
           curl -fsS --retry 4 --retry-all-errors --retry-delay 2 "$BASE_URL/" -o /tmp/nohar-index.html
@@ -64,7 +64,7 @@ jobs:
 
       - name: Verify live Chart Academy script
         env:
-          BASE_URL: https://nohar-ai-api.manjeetsteak.workers.dev
+          BASE_URL: https://gopal-tiwari-nohar-ai.manjeetsteak.workers.dev
         run: |
           set -euo pipefail
           curl -fsS --retry 4 --retry-all-errors --retry-delay 2 "$BASE_URL/chart-academy.js?v=chart25-search-quiz-v52" -o /tmp/nohar-chart.js
