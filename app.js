@@ -14,7 +14,7 @@ function go(id,pop){if(!pop&&id!==curScreen){try{history.pushState({s:id},'');de
 function back(){if(depth>0)history.back();else go('home',true)}
 try{history.replaceState({s:'home'},'')}catch{}
 addEventListener('popstate',e=>{const sid=(e.state&&e.state.s)||'home';if(depth>0)depth--;go($(sid)&&$(sid).classList.contains('screen')?sid:'home',true)});
-document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(!t)return;if(t.dataset.go==='home'&&t.closest('.bar'))back();else{if(t.dataset.go==='academy'){acadType=t.dataset.course==='share'?'share':'forex';$('academyTitle').textContent=acadType==='forex'?'Forex सीखें':'भारतीय शेयर बाज़ार सीखें'}go(t.dataset.go)}});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(!t)return;if(t.dataset.go==='home'&&t.closest('.bar'))back();else{if(t.dataset.go==='academy'){acadType=t.dataset.course==='share'?'share':'forex';store.set('gtn15_acad_type',acadType);cur=0;store.set('gtn15_acad_cur','0');$('academyTitle').textContent=acadType==='forex'?'Forex सीखें':'भारतीय शेयर बाज़ार सीखें'}go(t.dataset.go)}});
 
 
 
@@ -290,14 +290,14 @@ $('tsearch').oninput=()=>toolsReady&&rTools();tc.onchange=()=>toolsReady&&rTools
 
 let done=[];try{done=JSON.parse(store.get('gtn15_fx','[]'))}catch{}
 let shareDone=[];try{shareDone=JSON.parse(store.get('gtn15_share_done','[]'))}catch{}
-let cur=0,acadType='share',acadReady=false;
-async function initAcad(){if(!acadReady){try{await Promise.all([lazy('./share-market-data.js?v=allshares13'),lazy('./forex-data.js?v=allshares13')])}catch(x){$('lesson').textContent='पाठ्यक्रम लोड नहीं हुआ: '+x.message;return}acadReady=true}rAcad()}
-$('lessonPrev').onclick=()=>{if(cur>0){cur--;rAcad()}};
-$('lessonNext').onclick=()=>{const max=acadType==='share'?shareLessons.length:forexLessons.length;if(cur<max-1){cur++;rAcad()}};
+let cur=Math.max(0,Number(store.get('gtn15_acad_cur','0'))||0),acadType=store.get('gtn15_acad_type','share'),acadReady=false;
+async function initAcad(){if(!acadReady){try{await Promise.all([lazy('./share-market-data.js?v=allshares13'),lazy('./forex-data.js?v=allshares13')])}catch(x){$('lesson').textContent='पाठ्यक्रम लोड नहीं हुआ: '+x.message;return}acadReady=true}$('academyTitle').textContent=acadType==='forex'?'Forex सीखें':'भारतीय शेयर बाज़ार सीखें';rAcad()}
+$('lessonPrev').onclick=()=>{if(cur>0){cur--;store.set('gtn15_acad_cur',String(cur));rAcad()}};
+$('lessonNext').onclick=()=>{const max=acadType==='share'?shareLessons.length:forexLessons.length;if(cur<max-1){cur++;store.set('gtn15_acad_cur',String(cur));rAcad()}};
 function rAcad(){const L=acadType==='share'?shareLessons:forexLessons,c=$('lessonList'),a=$('lesson'),completed=acadType==='share'?shareDone:done;
   $('prog').textContent=(acadType==='share'?'शेयर बाजार · ':'Forex · ')+completed.length+' / '+L.length+' पाठ पूरे';c.textContent='';a.textContent='';
-  const first=Math.floor(cur/10)*10,last=Math.min(first+10,L.length);
-  for(let i=first;i<last;i++){const l=L[i],b=document.createElement('button');b.className='chip'+(i===cur?' on':'');b.textContent=(completed.includes(i)?'✓ ':'')+(i+1);b.title=acadType==='share'?l.title:l[0];b.onclick=()=>{cur=i;rAcad()};c.appendChild(b)}
+  cur=Math.max(0,Math.min(cur,L.length-1));const first=Math.floor(cur/10)*10,last=Math.min(first+10,L.length);
+  for(let i=first;i<last;i++){const l=L[i],b=document.createElement('button');b.className='chip'+(i===cur?' on':'');b.textContent=(completed.includes(i)?'✓ ':'')+(i+1);b.title=acadType==='share'?l.title:l[0];b.onclick=()=>{cur=i;store.set('gtn15_acad_cur',String(cur));rAcad()};c.appendChild(b)}
   $('lessonPrev').disabled=cur===0;$('lessonNext').disabled=cur===L.length-1;
   const l=L[cur],add=(tag,txt,cls)=>{const e=document.createElement(tag);e.textContent=txt;if(cls)e.className=cls;a.appendChild(e);return e};
   if(acadType==='share'){
