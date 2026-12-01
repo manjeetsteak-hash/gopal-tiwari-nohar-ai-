@@ -27,7 +27,7 @@ if(!html.includes('data-go="chartAcademy"')||!html.includes('ऑफ़लाइ�
 if(!read('app.js').includes('async function libWiki(more)'))throw new Error('Wikisource search adapter missing');
 if(!read('app.js').includes('async function libGoogle(more)')||!read('app.js').includes("filter:'free-ebooks'"))throw new Error('Free Hindi/English Google Books search missing');
 if(!read('app.js').includes('async function offlineStudy()')||!html.includes('id="offask"'))throw new Error('Offline local study helper missing');
-if(!worker.includes('function googleNews')||!worker.includes('url.pathname === "/api/news"'))throw new Error('Live news API missing');
+
 if(!html.includes('id="news"')||!html.includes('id="newsList"'))throw new Error('Live news UI missing');
 if(!html.includes('id="customInstructions"')||!read('app.js').includes('gtn15_custom_instructions'))throw new Error('Personal instructions missing');
 if(!html.includes('id="webSearch"')||!read('app.js').includes('/api/search?q='))throw new Error('Live news chat context missing');
@@ -55,6 +55,7 @@ const appSymbols=['NSE:NIFTY','NSE:BANKNIFTY','BSE:SENSEX','BSE:BANKEX','NSE:REL
 for(const symbol of appSymbols)if(!app.includes(symbol))throw new Error('TradingView symbol missing: '+symbol);
 
 const worker=read('worker/index.js');
+if(!worker.includes('function googleNews')||!worker.includes('url.pathname === "/api/news"'))throw new Error('Live news API missing');
 for(const token of ['GEMINI_API_KEY','/health','/api/models','ALLOWED_ORIGINS','MAX_PROMPT_CHARS','rateLimited','safeReply'])if(!worker.includes(token))throw new Error('Worker security/protocol check failed: '+token);
 const wrangler=read('wrangler.toml');
 if(!wrangler.includes('worker/index.js')||!wrangler.includes('./www'))throw new Error('Cloudflare assets configuration missing');
