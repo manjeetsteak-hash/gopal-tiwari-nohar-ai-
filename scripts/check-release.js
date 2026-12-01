@@ -168,10 +168,10 @@ const perfApp = read('app.js');
 const perfBuild = read('scripts/build-www.js');
 const perfSw = read('service-worker.js');
 for (const script of ['chart-academy.js', 'inapp-pro-chart.js', 'app.js', 'menu.js']) {
-  const re = new RegExp('<script[^>]+src=["\\'][^"\\']*' + script.replace('.', '\\.') + '(?:\\?[^"\\']*)?["\\'][^>]*defer');
-  if (!re.test(perfHtml)) throw new Error('Startup script must remain deferred: ' + script);
+  const tag = [...perfHtml.matchAll(/<script\b[^>]*>/g)].find(match => match[0].includes(script));
+  if (!tag || !/\bdefer\b/.test(tag[0])) throw new Error('Startup script must remain deferred: ' + script);
 }
-if (/<script[^>]+src=["'][^"']*(?:tools-data|forex-data|share-market-data|daily-hub)\\.js/.test(perfHtml)) {
+if (/<script[^>]+src=["'][^"']*(?:tools-data|forex-data|share-market-data|daily-hub)\.js/.test(perfHtml)) {
   throw new Error('Large feature data must not be eagerly parsed at app startup');
 }
 if (!perfApp.includes("await lazy('./tools-data.js')") || !perfApp.includes("async function initTools()")) {
