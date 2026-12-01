@@ -38,7 +38,7 @@ if(!html.includes('id="chartBookmark"')||!read('chart-academy.js').includes('gtn
 if(!html.includes('id="saveInstructions"')||!read('app.js').includes('saveInstructions'))throw new Error('Personal instructions save missing');
 if(!read('app.js').includes('bubbleUser')||!read('app.js').includes('✎ Edit'))throw new Error('Edit and resend UI missing');
 if(!read('app.js').includes('renderStarters')||!html.includes('id="q"'))throw new Error('Chat starter prompts missing');
-if(!read('service-worker.js').includes('gtn-ai-shell-v54-inapp-pro-chart'))throw new Error('Offline cache version not updated');
+if(!read('service-worker.js').includes('gtn-ai-shell-v55-forex-session-guide'))throw new Error('Offline cache version not updated');
 for(const id of ['privacy','about','contact'])if(!html.includes('id="'+id+'"'))throw new Error('Missing info page: '+id);
 if(/id="(gkey|qkey|mkey|ckey|okey|wurl|wtok)"/.test(html))throw new Error('Client-side API credentials field still exists');
 const proChart=fs.readFileSync(path.join(root,'inapp-pro-chart.js'),'utf8');
@@ -66,6 +66,7 @@ if(!app.includes('learnSearch')||!app.includes('lesson-progress')||!app.includes
 if(!app.includes('chatFolderFilter')||!app.includes('चैट फ़ोल्डर बदलें'))throw new Error('Chat folders missing');
 if(!html.includes('id="imageStyle"')||!html.includes('id="imageRatio"')||!app.includes('Aspect ratio/composition'))throw new Error('Image style/size controls missing');
 if(!html.includes('id="inAppProChart"')||!html.includes('DEMO DATA')||!html.includes('id="proChartCanvas"'))throw new Error('In-app demo chart UI missing');
+if(!app.includes('Forex ट्रेडिंग सेशन (भारतीय समय)')||!app.includes('मुख्य overlap')||!app.includes('EUR/USD')||!app.includes('XAU/USD'))throw new Error('Forex session guide or pair comparison cards missing');
 if(!proChart.includes('pointerdown')||!proChart.includes('pinchStart')||proChart.includes('Math.random'))throw new Error('In-app chart touch/zoom or deterministic demo check failed');
 if(!app.includes('gtn15_custom_tools')||!app.includes('पुरानी archived चैट बदलें'))throw new Error('Custom tools or explicit import replace confirmation missing');
 if(!app.includes('और सरल करें')||!app.includes('code-copy'))throw new Error('Follow-up prompts or code copy controls missing');
