@@ -529,8 +529,8 @@ if(!$(curScreen)||!$(curScreen).classList.contains('screen'))curScreen='home';tr
  const sessionHead=addEnh(forexBox,'h3',{},'🌍 Forex ट्रेडिंग सेशन (भारतीय समय)');
  addEnh(forexBox,'p',{class:'note'},'सामान्य weekday बाजार घंटे; DST के कारण मौसम के अनुसार समय बदलता है। Broker/holiday schedule अलग हो सकता है। ये indicative hours हैं, live market status नहीं।');
  const sessionGrid=addEnh(forexBox,'div',{class:'session-grid'});
- const sessions=[['Sydney','सुबह 3:30–दोपहर 12:30 (AEDT)\nसुबह 4:30–दोपहर 1:30 (AEST)','ऑस्ट्रेलिया'],['Tokyo','सुबह 5:30–दोपहर 2:30 (JST)','जापान · DST नहीं'],['London','दोपहर 12:30–रात 9:30 (BST)\nदोपहर 1:30–रात 10:30 (GMT)','यूरोप'],['New York','शाम 5:30–रात 2:30 (EDT)\nशाम 6:30–सुबह 3:30 (EST)','अमेरिका']];
- sessions.forEach(([name,hours,region])=>{const card=addEnh(sessionGrid,'div',{class:'bk'});addEnh(card,'b',{},name);addEnh(card,'p',{style:'white-space:pre-line;margin:5px 0'},hours);addEnh(card,'span',{class:'note'},region)});
+ const forexSessions=[['Sydney','सुबह 3:30–दोपहर 12:30 (AEDT)\nसुबह 4:30–दोपहर 1:30 (AEST)','ऑस्ट्रेलिया'],['Tokyo','सुबह 5:30–दोपहर 2:30 (JST)','जापान · DST नहीं'],['London','दोपहर 12:30–रात 9:30 (BST)\nदोपहर 1:30–रात 10:30 (GMT)','यूरोप'],['New York','शाम 5:30–रात 2:30 (EDT)\nशाम 6:30–सुबह 3:30 (EST)','अमेरिका']];
+ forexSessions.forEach(([name,hours,region])=>{const card=addEnh(sessionGrid,'div',{class:'bk'});addEnh(card,'b',{},name);addEnh(card,'p',{style:'white-space:pre-line;margin:5px 0'},hours);addEnh(card,'span',{class:'note'},region)});
  addEnh(forexBox,'p',{class:'note'},'मुख्य overlap: London–New York में अक्सर liquidity अधिक रहती है। रविवार/शुक्रवार के छोटे सत्र, छुट्टियाँ और broker maintenance अलग हो सकते हैं।');
  addEnh(forexBox,'h3',{},'💱 प्रमुख Forex पेयर तुलना');
  const pairGrid=addEnh(forexBox,'div',{class:'pair-grid'});
