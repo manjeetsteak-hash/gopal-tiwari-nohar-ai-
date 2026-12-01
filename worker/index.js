@@ -29,7 +29,7 @@ function corsHeaders(request, env) {
 }
 function json(data, status, cors, extra = {}) {
   return new Response(JSON.stringify(data), {
-    status, headers: { ...cors, ...extra, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
+    status, headers: { ...cors, ...extra, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...extra }
   });
 }
 function cleanText(value, max) {
@@ -173,6 +173,30 @@ async function marketRssNews(category,dateRange=null){
 }
 const NEWS_TOPICS={india:'India latest news Hindi',business:'India business economy latest news',markets:'India stock market NSE BSE latest news',world:'world latest news Hindi',technology:'technology AI latest news',forex:'India stock market NSE Nifty Sensex today rise fall; Indian rupee USD INR forex market today; global forex currencies dollar euro yen gold market news',events:'India today RBI meeting speech press conference economic calendar central bank policy; US Federal Reserve today meeting speech economic data; global central bank speeches meetings',rajasthan:'Rajasthan Jaipur latest news today economy business markets',sharemarket:'(शेयर बाजार OR शेयर मार्केट OR भारतीय शेयर बाजार OR निफ्टी OR सेंसेक्स OR NSE OR BSE) when:1d',forexonly:'(विदेशी मुद्रा OR फॉरेक्स OR मुद्रा बाजार OR रुपया डॉलर OR डॉलर रुपया OR आरबीआई विदेशी मुद्रा OR विदेशी मुद्रा बाजार) when:1d'};
 
+const MARKET_QUOTE_SYMBOLS = {
+ india:[["^NSEI","Nifty 50","INR"],["^NSEBANK","Bank Nifty","INR"],["^BSESN","Sensex","INR"],["RELIANCE.NS","Reliance Industries","INR"],["TCS.NS","TCS","INR"],["HDFCBANK.NS","HDFC Bank","INR"],["ICICIBANK.NS","ICICI Bank","INR"],["INFY.NS","Infosys","INR"],["SBIN.NS","SBI","INR"],["BHARTIARTL.NS","Bharti Airtel","INR"],["ITC.NS","ITC","INR"],["LT.NS","Larsen & Toubro","INR"],["AXISBANK.NS","Axis Bank","INR"],["KOTAKBANK.NS","Kotak Mahindra Bank","INR"],["WIPRO.NS","Wipro","INR"],["TATAMOTORS.NS","Tata Motors","INR"],["SUNPHARMA.NS","Sun Pharma","INR"],["MARUTI.NS","Maruti Suzuki","INR"],["BAJFINANCE.NS","Bajaj Finance","INR"],["ASIANPAINT.NS","Asian Paints","INR"],["HINDUNILVR.NS","Hindustan Unilever","INR"]],
+ forex:[["EURUSD=X","EUR/USD","USD"],["GBPUSD=X","GBP/USD","USD"],["JPY=X","USD/JPY","JPY"],["INR=X","USD/INR","INR"],["AUDUSD=X","AUD/USD","USD"],["GC=F","Gold (XAU)","USD"],["SI=F","Silver (XAG)","USD"]]
+};
+async function yahooChartQuote(symbol,name,currency){
+ const url="https://query1.finance.yahoo.com/v8/finance/chart/"+encodeURIComponent(symbol)+"?range=1d&interval=5m";
+ const response=await fetch(url,{headers:{"Accept":"application/json","User-Agent":"Mozilla/5.0 (compatible; GopalTiwariNoharAI/1.0)"},signal:AbortSignal.timeout(7000),cf:{cacheTtl:60,cacheEverything:true}});
+ if(!response.ok)throw new Error("Quote source HTTP "+response.status);
+ const payload=await response.json(),result=payload?.chart?.result?.[0],meta=result?.meta;
+ if(payload?.chart?.error||!meta)throw new Error("Quote unavailable");
+ const closes=result?.indicators?.quote?.[0]?.close||[],lastClose=[...closes].reverse().find(v=>Number.isFinite(v));
+ const price=Number.isFinite(meta.regularMarketPrice)?meta.regularMarketPrice:lastClose;
+ if(!Number.isFinite(price))throw new Error("Price missing");
+ const previous=Number.isFinite(meta.chartPreviousClose)?meta.chartPreviousClose:(Number.isFinite(meta.previousClose)?meta.previousClose:null);
+ const change=Number.isFinite(previous)?price-previous:null;
+ const timestamp=Number.isFinite(meta.regularMarketTime)?meta.regularMarketTime:(result.timestamp||[]).slice(-1)[0]||null;
+ return {symbol,name,price,previousClose:previous,change,changePercent:previous?change/previous*100:null,currency:meta.currency||currency,timestamp:timestamp?new Date(timestamp*1000).toISOString():null,marketState:meta.marketState||"UNKNOWN"};
+}
+async function getMarketQuotes(market){
+ const symbols=MARKET_QUOTE_SYMBOLS[market],results=await Promise.allSettled(symbols.map(([symbol,name,currency])=>yahooChartQuote(symbol,name,currency)));
+ const items=results.flatMap(r=>r.status==="fulfilled"?[r.value]:[]);
+ return {market,source:"Yahoo Finance",disclaimer:"मुफ़्त, अनौपचारिक और विलंबित/संकेतात्मक डेटा; एक्सचेंज का आधिकारिक real-time feed नहीं।",updatedAt:new Date().toISOString(),items,unavailable:symbols.length-items.length};
+}
+
 export default {
   async fetch(request, env) {
     const cors = corsHeaders(request, env);
@@ -183,6 +207,14 @@ export default {
     }
     if (url.pathname === "/health" && request.method === "GET") {
       return json({ ok: true, version: VERSION, providers: { gemini: Boolean(env.GEMINI_API_KEY) } }, 200, cors);
+    }
+    if (url.pathname === "/api/quotes" && request.method === "GET") {
+      if (!originAllowed(request, env)) return json({ error: "केवल आधिकारिक ऐप से अनुरोध स्वीकार हैं।" }, 403, cors);
+      if (rateLimited(request, "quotes", 30)) return json({ error: "भाव अनुरोध की सीमा पूरी हो गई। थोड़ी देर बाद फिर कोशिश करें।" }, 429, cors);
+      const market=String(url.searchParams.get("market")||"");
+      if(!Object.prototype.hasOwnProperty.call(MARKET_QUOTE_SYMBOLS,market))return json({error:"बाज़ार का नाम सही नहीं है।"},400,cors);
+      try{const data=await getMarketQuotes(market);if(!data.items.length)return json({error:"इस समय मुफ़्त भाव स्रोत से कोई सत्यापित quote नहीं मिला।",source:data.source,unavailable:data.unavailable},502,cors);return json(data,200,cors,{"Cache-Control":"public, max-age=30, stale-while-revalidate=60"});}
+      catch{return json({error:"मुफ़्त भाव स्रोत अभी उपलब्ध नहीं है। थोड़ी देर बाद फिर कोशिश करें।"},502,cors);}
     }
     if (url.pathname === "/api/news" && request.method === "GET") {
       if (!originAllowed(request, env)) return json({ error: "केवल आधिकारिक ऐप से अनुरोध स्वीकार हैं।" }, 403, cors);
