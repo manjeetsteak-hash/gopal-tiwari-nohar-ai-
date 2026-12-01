@@ -498,7 +498,32 @@ async function refreshModels(){
   }catch{}
 }
 setTimeout(warm,600);setTimeout(refreshModels,900);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){warm();refreshModels()}});
-if('serviceWorker' in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('./service-worker.js').catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(curScreen==='offline')offline()})}
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
+ let updateReg=null,updateNotice=null;
+ const showUpdateNotice=()=>{
+  if(!updateNotice){
+   updateNotice=document.createElement('div');
+   updateNotice.setAttribute('role','status');
+   updateNotice.style.cssText='position:fixed;z-index:120;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:540px;margin:auto;padding:12px;border:1px solid var(--gold);border-radius:14px;background:var(--card);color:var(--ink);box-shadow:0 8px 28px #0003;display:flex;gap:8px;align-items:center;flex-wrap:wrap';
+   const msg=document.createElement('span');msg.textContent='ऐप का नया अपडेट उपलब्ध है।';msg.style.cssText='flex:1;min-width:150px;font-weight:600';
+   const reload=document.createElement('button');reload.className='chip on';reload.textContent='↻ अपडेट लागू करें';reload.onclick=()=>location.reload();
+   const cache=document.createElement('button');cache.className='chip';cache.textContent='कैश रीफ़्रेश';cache.onclick=async()=>{cache.disabled=true;cache.textContent='रीफ़्रेश…';try{const keys=await caches.keys();await Promise.all(keys.filter(k=>k.startsWith('gtn-ai-shell-')).map(k=>caches.delete(k)));if(updateReg)await updateReg.update();location.reload()}catch(e){cache.disabled=false;cache.textContent='कैश रीफ़्रेश';msg.textContent='कैश रीफ़्रेश नहीं हुआ। अपडेट लागू करें दबाएँ।'}};
+   updateNotice.append(msg,reload,cache);document.body.appendChild(updateNotice);
+  }
+  updateNotice.hidden=false;
+ };
+ navigator.serviceWorker.register('./service-worker.js').then(reg=>{
+  updateReg=reg;
+  const check=()=>{if(reg.waiting&&navigator.serviceWorker.controller)showUpdateNotice()};
+  check();
+  reg.addEventListener('updatefound',()=>{
+   const worker=reg.installing;if(!worker)return;
+   worker.addEventListener('statechange',()=>{if(worker.state==='installed'&&navigator.serviceWorker.controller)showUpdateNotice()});
+  });
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})});
+ }).catch(()=>{});
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(curScreen==='offline')offline()});
+}
 if(!$(curScreen)||!$(curScreen).classList.contains('screen'))curScreen='home';try{history.replaceState({s:curScreen},'')}catch{}show(curScreen);
 
  // Voice preferences and status.
