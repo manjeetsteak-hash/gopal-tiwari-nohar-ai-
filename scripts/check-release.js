@@ -30,6 +30,11 @@ if(!read('app.js').includes('async function offlineStudy()')||!html.includes('id
 
 if(!html.includes('id="newsTimeFilter"')||!read('app.js').includes('gtn15_news_cache_')||!read('app.js').includes('AI हिंदी सारांश'))throw new Error('News time filter, offline cache, or Hindi summary missing');
 if(!html.includes('id="news"')||!html.includes('id="newsList"'))throw new Error('Live news UI missing');
+if(!html.includes('id="newsTopicChips"')||!html.includes('id="newsSavedToggle"')||!app.includes("gtn15_news_bookmarks"))throw new Error('News topic tabs or saved bookmarks missing');
+for(const cat of ["forex","events","rajasthan"])if(!app.includes("['"+cat+"'")||!worker.includes(cat+":'"))throw new Error('News category missing: '+cat);
+if(!app.includes('newsRelative')||!app.includes('मूल खबर खोलें')||!app.includes('दोबारा कोशिश करें'))throw new Error('News source/time/retry card controls missing');
+if(!worker.includes('cacheTtl:300')||!worker.includes('stale-while-revalidate'))throw new Error('News edge cache policy missing');
+
 if(!html.includes('id="customInstructions"')||!read('app.js').includes('gtn15_custom_instructions'))throw new Error('Personal instructions missing');
 if(!html.includes('id="webSearch"')||!read('app.js').includes('/api/search?q='))throw new Error('Live news chat context missing');
 if(!html.includes('id="dailyLearn"')||!read('app.js').includes('const dailyData='))throw new Error('Daily learning missing');
