@@ -90,13 +90,52 @@ async function readBody(request) {
 
 function decodeXml(s){return String(s||'').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g,'$1').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&#(\d+);/g,(_,n)=>String.fromCodePoint(Number(n))).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim()}
 function xmlTag(item,tag){const m=new RegExp('<'+tag+'(?:\\s[^>]*)?>([\\s\\S]*?)<\\/'+tag+'>','i').exec(item);return m?decodeXml(m[1]):''}
+async function parseRss(xml,defaultSource='समाचार',limit=20){
+ const items=[],re=/<item>([\s\S]*?)<\/item>/gi;let m;
+ while((m=re.exec(xml))&&items.length<limit){
+  const item=m[1],title=xmlTag(item,'title'),link=xmlTag(item,'link'),description=xmlTag(item,'description'),published=xmlTag(item,'pubDate'),source=/<source[^>]*>([\s\S]*?)<\/source>/i.exec(item);
+  if(!title||!/^https?:\/\//i.test(link))continue;
+  items.push({title,description:description.slice(0,500),url:link,source:source?decodeXml(source[1]):defaultSource,published});
+ }
+ return items;
+}
+async function rssFeed(url,source,limit=20){
+ const r=await fetch(url,{headers:{'Accept':'application/rss+xml, application/xml, text/xml','User-Agent':'GopalTiwariNoharAI/1.0 RSS reader'},signal:AbortSignal.timeout(7500),cf:{cacheTtl:120,cacheEverything:true}});
+ if(!r.ok)throw new Error(source+' RSS unavailable');
+ return parseRss(await r.text(),source,limit);
+}
 async function googleNews(query,hl='hi',gl='IN',ceid='IN:hi',limit=12){
  const url='https://news.google.com/rss/search?q='+encodeURIComponent(query)+'&hl='+hl+'&gl='+gl+'&ceid='+encodeURIComponent(ceid);
- const r=await fetch(url,{headers:{'Accept':'application/rss+xml, application/xml, text/xml'},signal:AbortSignal.timeout(9000),cf:{cacheTtl:120,cacheEverything:true}});
- if(!r.ok)throw new Error('news feed unavailable');
- const xml=await r.text(),items=[];const re=/<item>([\s\S]*?)<\/item>/gi;let m;
- while((m=re.exec(xml))&&items.length<limit){const item=m[1],title=xmlTag(item,'title'),link=xmlTag(item,'link'),description=xmlTag(item,'description'),published=xmlTag(item,'pubDate');const source=/<source[^>]*>([\s\S]*?)<\/source>/i.exec(item);if(!title||!/^https?:\/\//i.test(link))continue;items.push({title,description:description.slice(0,500),url:link,source:source?decodeXml(source[1]):'Google News',published})}
- return items
+ const r=await fetch(url,{headers:{'Accept':'application/rss+xml, application/xml, text/xml'},signal:AbortSignal.timeout(7000),cf:{cacheTtl:120,cacheEverything:true}});
+ if(!r.ok)throw new Error('Google News RSS unavailable');
+ return parseRss(await r.text(),'Google News',limit);
+}
+const FOREX_NEWS_TERMS=/रुपया|रुपये|रुपए|डॉलर|विदेशी मुद्रा|फॉरेक्स|मुद्रा बाजार|मुद्रा|करेंसी|currency|forex|usd|eur|gbp|jpy|येन|पाउंड|exchange rate|आरबीआई.*डॉलर|रिजर्व बैंक.*रुपया/i;
+async function marketRssNews(category){
+ const shareFeeds=[
+  ['https://hindi.business-standard.com/rss/markets/share-market.xml','Business Standard हिंदी'],
+  ['https://api.livehindustan.com/feeds/rss/business/share-market/rssfeed.xml','Live Hindustan हिंदी'],
+  ['https://hindi.moneycontrol.com/news/rss/feeds/markets.xml','Moneycontrol हिंदी']
+ ];
+ const forexFeeds=[
+  ['https://hindi.moneycontrol.com/news/rss/feeds/markets.xml','Moneycontrol हिंदी'],
+  ['https://hindi.goodreturns.in/rss/feeds/hindi-money-news-fb.xml','Goodreturns हिंदी']
+ ];
+ const feeds=category==='forexonly'?forexFeeds:shareFeeds;
+ const results=await Promise.allSettled(feeds.map(([url,source])=>rssFeed(url,source,20)));
+ let items=results.flatMap(x=>x.status==='fulfilled'?x.value:[]);
+ if(category==='forexonly')items=items.filter(x=>FOREX_NEWS_TERMS.test(x.title+' '+x.description));
+ const seen=new Set();
+ items=items.filter(x=>{const k=x.url;if(seen.has(k))return false;seen.add(k);return true;});
+ if(items.length>=3)return items.slice(0,20);
+ const query=NEWS_TOPICS[category]||NEWS_TOPICS.india;
+ try{
+  const extra=await googleNews(query,'hi','IN','IN:hi',20);
+  const filtered=category==='forexonly'?extra.filter(x=>FOREX_NEWS_TERMS.test(x.title+' '+x.description)):extra;
+  for(const item of filtered){if(!seen.has(item.url)){seen.add(item.url);items.push(item)}}
+ }catch{}
+ if(!items.length)throw new Error('No Hindi market news feeds available');
+ return items.slice(0,20);
 }
 const NEWS_TOPICS={india:'India latest news Hindi',business:'India business economy latest news',markets:'India stock market NSE BSE latest news',world:'world latest news Hindi',technology:'technology AI latest news',forex:'India stock market NSE Nifty Sensex today rise fall; Indian rupee USD INR forex market today; global forex currencies dollar euro yen gold market news',events:'India today RBI meeting speech press conference economic calendar central bank policy; US Federal Reserve today meeting speech economic data; global central bank speeches meetings',rajasthan:'Rajasthan Jaipur latest news today economy business markets',sharemarket:'(शेयर बाजार OR शेयर मार्केट OR भारतीय शेयर बाजार OR निफ्टी OR सेंसेक्स OR NSE OR BSE) when:1d',forexonly:'(विदेशी मुद्रा OR फॉरेक्स OR मुद्रा बाजार OR रुपया डॉलर OR डॉलर रुपया OR आरबीआई विदेशी मुद्रा OR विदेशी मुद्रा बाजार) when:1d'};
 
@@ -116,8 +155,8 @@ export default {
       if (rateLimited(request, "news", 60)) return json({ error: "समाचार अनुरोध की सीमा पूरी हो गई। थोड़ी देर बाद कोशिश करें।" }, 429, cors);
       const category=String(url.searchParams.get("category")||"india");
       const query=NEWS_TOPICS[category]||NEWS_TOPICS.india;
-      try{return json({category,updatedAt:new Date().toISOString(),items:await googleNews(query,"hi","IN","IN:hi",20)},200,cors,{"Cache-Control":"public, max-age=120, stale-while-revalidate=180"});}
-      catch{return json({error:"समाचार स्रोत अभी उपलब्ध नहीं है।"},502,cors);}
+      try{return json({category,updatedAt:new Date().toISOString(),items:await marketRssNews(category)},200,cors,{"Cache-Control":"public, max-age=120, stale-while-revalidate=180"});}
+      catch{return json({error:"हिंदी बाजार समाचार स्रोत अभी उपलब्ध नहीं हैं। कृपया थोड़ी देर बाद फिर कोशिश करें।"},502,cors);}
     }
     if (url.pathname === "/api/search" && request.method === "GET") {
       if (!originAllowed(request, env)) return json({ error: "केवल आधिकारिक ऐप से अनुरोध स्वीकार हैं।" }, 403, cors);
