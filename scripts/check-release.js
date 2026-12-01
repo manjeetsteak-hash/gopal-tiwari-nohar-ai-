@@ -3,7 +3,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const root = path.resolve(__dirname, '..');
 const read = p => fs.readFileSync(path.join(root, p), 'utf8');
-const required = ['index.html','app.js','menu.js','chart-academy.js','service-worker.js','manifest.webmanifest','icon.svg','worker/index.js','share-market-data.js','forex-data.js','wrangler.toml','scripts/build-www.js'];
+const required = ['index.html','inapp-pro-chart.js','app.js','menu.js','chart-academy.js','service-worker.js','manifest.webmanifest','icon.svg','worker/index.js','share-market-data.js','forex-data.js','wrangler.toml','scripts/build-www.js'];
 const webBuild=read('scripts/build-www.js');
 if(!webBuild.includes('"chart-academy.js"'))throw new Error('PWA and Android builds must include Chart Academy');
 for (const file of required) if (!fs.existsSync(path.join(root,file))) throw new Error('Missing required file: '+file);
@@ -66,7 +66,7 @@ if(!app.includes('learnSearch')||!app.includes('lesson-progress')||!app.includes
 if(!app.includes('chatFolderFilter')||!app.includes('चैट फ़ोल्डर बदलें'))throw new Error('Chat folders missing');
 if(!html.includes('id="imageStyle"')||!html.includes('id="imageRatio"')||!app.includes('Aspect ratio/composition'))throw new Error('Image style/size controls missing');
 if(!html.includes('id="inAppProChart"')||!html.includes('DEMO DATA')||!html.includes('id="proChartCanvas"'))throw new Error('In-app demo chart UI missing');
-if(!proChart.includes('pointerdown')||!proChart.includes('pinchStart')||!proChart.includes('Math.random')===false)throw new Error('In-app chart touch/zoom or deterministic demo check failed');
+if(!proChart.includes('pointerdown')||!proChart.includes('pinchStart')||proChart.includes('Math.random'))throw new Error('In-app chart touch/zoom or deterministic demo check failed');
 if(!app.includes('gtn15_custom_tools')||!app.includes('पुरानी archived चैट बदलें'))throw new Error('Custom tools or explicit import replace confirmation missing');
 if(!app.includes('और सरल करें')||!app.includes('code-copy'))throw new Error('Follow-up prompts or code copy controls missing');
 if(app.includes('EQ'+String(1).padStart(4,'0'))||app.includes('Indian Stock '))throw new Error('Fake generated stock placeholders must not be presented as listed securities');
