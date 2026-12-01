@@ -37,7 +37,7 @@ if(!html.includes('id="chartBookmark"')||!read('chart-academy.js').includes('gtn
 if(!html.includes('id="saveInstructions"')||!read('app.js').includes('saveInstructions'))throw new Error('Personal instructions save missing');
 if(!read('app.js').includes('bubbleUser')||!read('app.js').includes('✎ Edit'))throw new Error('Edit and resend UI missing');
 if(!read('app.js').includes('renderStarters')||!html.includes('id="q"'))throw new Error('Chat starter prompts missing');
-if(!read('service-worker.js').includes('gtn-ai-shell-v51-chart-counter-chat-controls'))throw new Error('Offline cache version not updated');
+if(!read('service-worker.js').includes('gtn-ai-shell-v52-chat-folders-image-controls'))throw new Error('Offline cache version not updated');
 for(const id of ['privacy','about','contact'])if(!html.includes('id="'+id+'"'))throw new Error('Missing info page: '+id);
 if(/id="(gkey|qkey|mkey|ckey|okey|wurl|wtok)"/.test(html))throw new Error('Client-side API credentials field still exists');
 const app=read('app.js');
@@ -61,6 +61,8 @@ if(!app.includes('gtn15_tts_rate')||!app.includes('speechSynthesis.pause()')||!a
 if(!app.includes('gtn15_start_screen')||!app.includes('gtn15_contrast')||!app.includes('gtn15_letter_space'))throw new Error('Accessibility/start-screen settings missing');
 if(!app.includes('gtn15_watchlist')||!app.includes('Position Size कैलकुलेटर')||!app.includes('Risk / Reward कैलकुलेटर'))throw new Error('Market watchlist or risk calculators missing');
 if(!app.includes('learnSearch')||!app.includes('lesson-progress')||!app.includes('gtn15_daily_history'))throw new Error('Learning syllabus search/progress/history missing');
+if(!app.includes('chatFolderFilter')||!app.includes('चैट फ़ोल्डर बदलें'))throw new Error('Chat folders missing');
+if(!html.includes('id="imageStyle"')||!html.includes('id="imageRatio"')||!app.includes('Aspect ratio/composition'))throw new Error('Image style/size controls missing');
 if(!app.includes('gtn15_custom_tools')||!app.includes('पुरानी archived चैट बदलें'))throw new Error('Custom tools or explicit import replace confirmation missing');
 if(!app.includes('और सरल करें')||!app.includes('code-copy'))throw new Error('Follow-up prompts or code copy controls missing');
 if(app.includes('EQ'+String(1).padStart(4,'0'))||app.includes('Indian Stock '))throw new Error('Fake generated stock placeholders must not be presented as listed securities');
