@@ -69,7 +69,7 @@ jobs:
           set -euo pipefail
           for category in sharemarket forexonly; do
             curl -fsS -H "Origin: $BASE_URL" --retry 3 --retry-all-errors --retry-delay 2 "$BASE_URL/api/news?category=$category" -o "/tmp/nohar-$category.json"
-            CATEGORY="$category" node -e 'const fs=require("node:fs");const d=JSON.parse(fs.readFileSync("/tmp/nohar-"+process.env.CATEGORY+".json","utf8"));if(d.category!==process.env.CATEGORY||!Array.isArray(d.items)||!d.items.length)process.exit(1);if(d.items.some(x=>!x.title||!(String(x.url||'').startsWith('https://')||String(x.url||'').startsWith('http://'))))process.exit(1);console.log(process.env.CATEGORY+" Hindi news feed OK ("+d.items.length+" items).");'
+            CATEGORY="$category" node -e 'const fs=require("node:fs");const d=JSON.parse(fs.readFileSync("/tmp/nohar-"+process.env.CATEGORY+".json","utf8"));if(d.category!==process.env.CATEGORY||!Array.isArray(d.items)||!d.items.length)process.exit(1);if(d.items.some(x=>!x.title||!(String(x.url||"").startsWith("https://")||String(x.url||"").startsWith("http://"))))process.exit(1);console.log(process.env.CATEGORY+" Hindi news feed OK ("+d.items.length+" items).");'
           done
 
       - name: Verify live Chart Academy script
