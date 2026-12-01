@@ -262,7 +262,7 @@ $('file').onchange=async e=>{for(const f of [...e.target.files]){if(atts.length>
     if(f.type.startsWith('image/')&&f.size>8*1024*1024)throw Error('तस्वीर 8 MB से छोटी रखें。');
     let item;
     if(f.type==='application/pdf')item={type:'pdf_text',name:f.name,text:await pdfText(f)};
-    else if(['image/png','image/jpeg','image/webp'].includes(f.type)item={type:'image',mimeType:'image/jpeg',data:await imgB64(f)};
+    else if(['image/png','image/jpeg','image/webp'].includes(f.type))item={type:'image',mimeType:'image/jpeg',data:await imgB64(f)};
     else throw Error('सिर्फ़ PNG/JPEG/WEBP या PDF');
     if(JSON.stringify([...atts,item]).length>8_500_000)throw Error('कुल जुड़ी फाइलें बड़ी हैं। कम/छोटी फाइलें चुनें।');
     atts.push(item);
