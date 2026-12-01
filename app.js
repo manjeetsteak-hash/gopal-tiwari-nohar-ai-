@@ -7,7 +7,7 @@ const wurl=()=>location.protocol==='capacitor:'?API_ORIGIN:location.origin;
 let hist=[];try{hist=JSON.parse(store.get('gtn15_chat','[]'))}catch{}
 const saveHist=()=>{if(!store.set('gtn15_chat',JSON.stringify(hist.slice(-40)))){const f=document.getElementById('fstat');if(f)f.textContent='⚠ फोन का स्टोरेज/ब्राउज़र स्टोरेज भर गया; पुरानी चैट हटाइए।'}};
 
-function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));if(id==='cfg'){$('theme').value=store.get('gtn15_theme','auto');$('fsize').value=store.get('gtn15_fs','m');$('mlang').value=mlang();$('customInstructions').value=store.get('gtn15_custom_instructions','')}if(id==='news')loadNews();if(id==='marketNews'){loadMarketNews();startMarketNewsAutoRefresh()}else stopMarketNewsAutoRefresh();if(id==='offline')offline();if(id==='chats')rChats();if(MK[id])mkLoad(id);if(id==='academy')initAcad();if(id==='chartAcademy')initChartAcademy();if(id==='library'){rShelf();if(!$('lres').children.length)libGo(0)}if(id==='tools')initTools();}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));if(id==='cfg'){$('theme').value=store.get('gtn15_theme','auto');$('fsize').value=store.get('gtn15_fs','m');$('mlang').value=mlang();$('customInstructions').value=store.get('gtn15_custom_instructions','')}if(id==='news')loadNews();if(id==='marketNews'){loadMarketNews();startMarketNewsAutoRefresh()}else stopMarketNewsAutoRefresh();if(id==='offline')offline();if(id==='chats')rChats();if(MK[id]){mkLoad(id);startMarketQuoteRefresh(id)}else stopMarketQuoteRefresh();if(id==='academy')initAcad();if(id==='chartAcademy')initChartAcademy();if(id==='library'){rShelf();if(!$('lres').children.length)libGo(0)}if(id==='tools')initTools();}
 let depth=0,curScreen=store.get('gtn15_screen','home');
 function go(id,pop){if(!pop&&id!==curScreen){try{history.pushState({s:id},'');depth++}catch{}}curScreen=id;store.set('gtn15_screen',id);show(id);const sc=$(id);if(sc){const l=sc.querySelector('#log,.panel,.mk');if(l&&id!=='chat')l.scrollTop=0}}
 function back(){if(depth>0)history.back();else go('home',true)}
@@ -52,8 +52,21 @@ function tv(host,file,cfg){
 function mkChart(k){
   tv($(k+'-chart'),'embed-widget-advanced-chart.js',{autosize:true,symbol:mkSym[k],interval:MK[k].iv,timezone:MK[k].tz,theme:dark()?'dark':'light',style:'1',locale:'en',allow_symbol_change:true,hide_side_toolbar:true,calendar:false,support_host:'https://www.tradingview.com'});
 }
+let marketQuoteTimer=null;
+function stopMarketQuoteRefresh(){if(marketQuoteTimer){clearInterval(marketQuoteTimer);marketQuoteTimer=null}}
+function startMarketQuoteRefresh(k){stopMarketQuoteRefresh();const refresh=()=>{if(document.visibilityState==="visible"&&document.querySelector(".screen.on")?.id===k)loadMarketQuotes(k)};refresh();marketQuoteTimer=setInterval(refresh,60000)}
+async function loadMarketQuotes(k){
+ const host=$(k+"-tape");if(!host)return;
+ try{
+  const response=await fetch(wurl()+"/api/quotes?market="+encodeURIComponent(k),{headers:{"Accept":"application/json"}}),data=await response.json();
+  if(!response.ok||!Array.isArray(data.items)||!data.items.length)throw new Error(data.error||"भाव उपलब्ध नहीं हैं");
+  host.textContent="";const row=document.createElement("div");row.className="quote-row";
+  for(const item of data.items){const card=document.createElement("div");card.className="quote-card";const name=document.createElement("b");name.className="quote-name";name.textContent=item.name;const price=document.createElement("strong");price.className="quote-price";const digits=item.currency==="INR"?2:4;price.textContent=Number(item.price).toLocaleString("en-IN",{minimumFractionDigits:digits,maximumFractionDigits:digits})+" "+String(item.currency||"");const change=document.createElement("span");change.className="quote-change";if(Number.isFinite(item.changePercent)){const sign=item.changePercent>0?"+":"";change.textContent=sign+Number(item.change).toFixed(2)+" ("+sign+item.changePercent.toFixed(2)+"%)";change.classList.add(item.changePercent>0?"up":item.changePercent<0?"down":"flat")}else change.textContent="बदलाव उपलब्ध नहीं";card.append(name,price,change);row.appendChild(card)}
+  const note=document.createElement("div");note.className="quote-source";const times=data.items.map(x=>x.timestamp).filter(Boolean).sort(),latest=times.length?new Date(times[times.length-1]).toLocaleString("hi-IN",{timeZone:"Asia/Kolkata"}):"समय उपलब्ध नहीं";note.textContent="स्रोत: Yahoo Finance · अंतिम डेटा समय: "+latest+" · मुफ्त/अनौपचारिक, विलंबित या संकेतात्मक भाव · "+(data.unavailable?data.unavailable+" सिंबल उपलब्ध नहीं":"");host.append(row,note);
+ }catch(error){host.textContent="";const msg=document.createElement("span");msg.className="note";msg.textContent="भाव अभी नहीं मिल पाए: "+String(error.message||error);const retry=document.createElement("button");retry.className="chip";retry.type="button";retry.textContent="↻ भाव फिर लाएँ";retry.onclick=()=>loadMarketQuotes(k);host.append(msg,retry)}
+}
 function mkLoad(k){
-  tv($(k+'-tape'),'embed-widget-ticker-tape.js',{symbols:MK[k].list.slice(0,9).map(x=>({proName:x[0],title:x[1]})),showSymbolLogo:false,colorTheme:dark()?'dark':'light',isTransparent:true,displayMode:'regular',locale:'en'});
+ loadMarketQuotes(k);
   const c=$(k+'-chips');
   const renderChoices=(query='')=>{
     c.textContent='';
@@ -77,7 +90,7 @@ function mkLoad(k){
   }
   mkChart(k);
 }
-matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{const on=document.querySelector('.screen.on');if(on&&MK[on.id])mkLoad(on.id)});
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{const on=document.querySelector('.screen.on');if(on&&MK[on.id])mkChart(on.id)});document.addEventListener('visibilitychange',()=>{const on=document.querySelector('.screen.on');if(document.visibilityState==='visible'&&on&&MK[on.id])loadMarketQuotes(on.id)});
 
 const log=$('log');
 function bubble(cls,txt){const d=document.createElement('div');d.className='m '+cls;d.textContent=txt;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
