@@ -592,3 +592,5 @@ async function loadNews(force){
 }
 $('newsRefresh').onclick=()=>loadNews(true);
 $('newsSavedToggle').onclick=()=>{newsShowSaved=!newsShowSaved;$('newsSavedToggle').classList.toggle('on',newsShowSaved);renderNews(newsItems,store.get('gtn15_news_updated_'+newsCategory,''),false)};
+
+;(()=>{const s=document.createElement('script');s.src='./daily-hub.js?v=hub-v1';s.defer=true;document.head.appendChild(s)})();
