@@ -87,7 +87,7 @@ const shareRememberTemplates=[
 const shareRemember=(title,mi,ti)=>shareRememberTemplates[ti%10](title);
 const shareLessons = shareLessonModules.flatMap((m,mi)=>m[7].map((title,ti)=>({
  id:mi*10+ti+1,module:m[0],level:m[1],title,
- learn:m[2]+"\n\nइस पाठ का focus: "+title+"। इस concept को परिभाषा, कारण, calculation, real-world use और limitation के साथ समझें।",
+ learn:shareModuleFocus[mi]+"\n\n"+shareLearnModes[ti]+" पाठ का केंद्र: "+title+"।",
  examples:shareExample(title,mi,ti),remember:shareRemember(title,mi,ti),question:m[5][0],options:m[5].slice(1),answer:m[6]
 })));
 
