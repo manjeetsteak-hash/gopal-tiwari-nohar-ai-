@@ -1,5 +1,6 @@
 // Fonts are loaded asynchronously from the app script; CSP blocks inline event handlers.
-(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap';document.head.appendChild(l)})();
+(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap';document.head.appendChild(l)if(!$(curScreen)||!$(curScreen).classList.contains('screen'))curScreen='home';try{history.replaceState({s:curScreen},'')}catch{}show(curScreen);
+})();
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch{return d}},set(k,v){try{localStorage.setItem(k,v);return true}catch{return false}}};
@@ -9,8 +10,8 @@ let hist=[];try{hist=JSON.parse(store.get('gtn15_chat','[]'))}catch{}
 const saveHist=()=>{if(!store.set('gtn15_chat',JSON.stringify(hist.slice(-40)))){const f=document.getElementById('fstat');if(f)f.textContent='⚠ फोन का स्टोरेज/ब्राउज़र स्टोरेज भर गया; पुरानी चैट हटाइए।'}};
 
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));if(id==='cfg'){$('theme').value=store.get('gtn15_theme','auto');$('fsize').value=store.get('gtn15_fs','m');$('mlang').value=mlang()}if(id==='offline')offline();if(id==='chats')rChats();if(MK[id])mkLoad(id);if(id==='academy')initAcad();if(id==='chartAcademy')initChartAcademy();if(id==='library'){rShelf();if(!$('lres').children.length)libGo(0)}if(id==='tools')initTools();}
-let depth=0,curScreen='home';
-function go(id,pop){if(!pop&&id!==curScreen){try{history.pushState({s:id},'');depth++}catch{}}curScreen=id;show(id);const sc=$(id);if(sc){const l=sc.querySelector('#log,.panel,.mk');if(l&&id!=='chat')l.scrollTop=0}}
+let depth=0,curScreen=store.get('gtn15_screen','home');
+function go(id,pop){if(!pop&&id!==curScreen){try{history.pushState({s:id},'');depth++}catch{}}curScreen=id;store.set('gtn15_screen',id);show(id);const sc=$(id);if(sc){const l=sc.querySelector('#log,.panel,.mk');if(l&&id!=='chat')l.scrollTop=0}}
 function back(){if(depth>0)history.back();else go('home',true)}
 try{history.replaceState({s:'home'},'')}catch{}
 addEventListener('popstate',e=>{const sid=(e.state&&e.state.s)||'home';if(depth>0)depth--;go($(sid)&&$(sid).classList.contains('screen')?sid:'home',true)});
@@ -301,9 +302,9 @@ function rAcad(){const L=acadType==='share'?shareLessons:forexLessons,c=$('lesso
   $('lessonPrev').disabled=cur===0;$('lessonNext').disabled=cur===L.length-1;
   const l=L[cur],add=(tag,txt,cls)=>{const e=document.createElement(tag);e.textContent=txt;if(cls)e.className=cls;a.appendChild(e);return e};
   if(acadType==='share'){
-    add('div','पाठ '+(cur+1)+' / 200 · '+l.module,'note');add('h3',l.title);add('div',l.level,'note');add('p',l.learn);add('h4','उदाहरण');add('p',l.examples);add('p','याद रखें: '+l.remember);
+    add('div','पाठ '+(cur+1)+' / '+L.length+' · '+l.module,'note');add('h3',l.title);add('div',l.level,'note');add('p',l.learn);add('h4','उदाहरण');add('p',l.examples);add('p','याद रखें: '+l.remember);
   }else{
-    add('div','पाठ '+(cur+1)+' / 200 · '+l[1],'note');add('h3',l[0]);const body=add('div','');mdInto(body,l[2]);add('h4','Worked example / अभ्यास');mdInto(add('div',''),l[3]);add('h4','गहरी लेकिन छोटी Summary');add('p',l[8]||l[4]);add('h4','Sources / मूल स्रोत');const src=add('div','');src.className='course-sources';(l[9]||[]).forEach(x=>{if(!x||!/^https:\/\//.test(x.url||''))return;const a=document.createElement('a');a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=x.title||x.url;src.appendChild(a);src.appendChild(document.createElement('br'))});const v=document.createElement('div');v.innerHTML=chartIllustration(cur);a.appendChild(v);
+    add('div','पाठ '+(cur+1)+' / '+L.length+' · '+l[1],'note');add('h3',l[0]);const body=add('div','');mdInto(body,l[2]);add('h4','Worked example / अभ्यास');mdInto(add('div',''),l[3]);add('h4','गहरी लेकिन छोटी Summary');add('p',l[8]||l[4]);add('h4','Sources / मूल स्रोत');const src=add('div','');src.className='course-sources';(l[9]||[]).forEach(x=>{if(!x||!/^https:\/\//.test(x.url||''))return;const a=document.createElement('a');a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=x.title||x.url;src.appendChild(a);src.appendChild(document.createElement('br'))});const v=document.createElement('div');v.innerHTML=chartIllustration(cur);a.appendChild(v);
   }
   const question=acadType==='share'?l.question:l[5],options=acadType==='share'?l.options:l[6],answer=acadType==='share'?l.answer:l[7];
   add('h4','अपनी समझ जाँचें');add('p','प्रश्न: '+question);const res=add('div','','note');
