@@ -12,6 +12,10 @@ const courseContext={};
 vm.runInNewContext(read('share-market-data.js')+';globalThis.__shareLessons=shareLessons;',courseContext);
 if(courseContext.__shareLessons.length!==200)throw new Error('Share market course must contain exactly 200 lessons');
 for(const lesson of courseContext.__shareLessons){if(!lesson.title||!lesson.learn||!lesson.examples||!lesson.answer||lesson.options.length<2)throw new Error('Incomplete share lesson: '+lesson.id);}
+const shareExamples=courseContext.__shareLessons.map(x=>x.examples.replace(/\\s+/g,' ').trim().toLowerCase());
+if(new Set(shareExamples).size!==shareExamples.length)throw new Error('Duplicate share-market lesson example found');
+const shareReminders=courseContext.__shareLessons.map(x=>x.remember.replace(/\\s+/g,' ').trim().toLowerCase());
+if(new Set(shareReminders).size!==shareReminders.length)throw new Error('Duplicate share-market lesson reminder found');
 const manifest=JSON.parse(read('manifest.webmanifest'));
 for(const icon of manifest.icons||[])if(!fs.existsSync(path.join(root,icon.src)))throw new Error('Manifest icon missing: '+icon.src);
 const sw=read('service-worker.js');
