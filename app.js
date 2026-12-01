@@ -14,7 +14,7 @@ function go(id,pop){if(!pop&&id!==curScreen){try{history.pushState({s:id},'');de
 function back(){if(depth>0)history.back();else go('home',true)}
 try{history.replaceState({s:'home'},'')}catch{}
 addEventListener('popstate',e=>{const sid=(e.state&&e.state.s)||'home';if(depth>0)depth--;go($(sid)&&$(sid).classList.contains('screen')?sid:'home',true)});
-document.addEventListener('click',e=>{const dailyBtn=e.target.closest('#dailyLearn');if(dailyBtn){const d=dailyData[(new Date().getDate()+new Date().getMonth()*31)%dailyData.length];setQ(d.prompt);go('chat');return}const t=e.target.closest('[data-go]');if(!t)return;if(t.dataset.go==='home'&&t.closest('.bar'))back();else{if(t.dataset.go==='academy'){acadType=t.dataset.course==='share'?'share':'forex';store.set('gtn15_acad_type',acadType);cur=0;store.set('gtn15_acad_cur','0');$('academyTitle').textContent=acadType==='forex'?'Forex सीखें':'भारतीय शेयर बाज़ार सीखें'}go(t.dataset.go)}});
+document.addEventListener('click',e=>{const dailyBtn=e.target.closest('#dailyLearn');if(dailyBtn){const d=dailyData[(new Date().getDate()+new Date().getMonth()*31)%dailyData.length];setQ(d.prompt);go('chat');return}const cont=e.target.closest('#continueLearn');if(cont){acadType=store.get('gtn15_acad_type','share');cur=Number(store.get('gtn15_acad_cur','0'))||0;go('academy');return}const t=e.target.closest('[data-go]');if(!t)return;if(t.dataset.go==='home'&&t.closest('.bar'))back();else{if(t.dataset.go==='academy'){acadType=t.dataset.course==='share'?'share':'forex';store.set('gtn15_acad_type',acadType);cur=0;store.set('gtn15_acad_cur','0');$('academyTitle').textContent=acadType==='forex'?'Forex सीखें':'भारतीय शेयर बाज़ार सीखें'}go(t.dataset.go)}});
 
 
 
@@ -310,6 +310,7 @@ function rAcad(){const L=acadType==='share'?shareLessons:forexLessons,c=$('lesso
   $('lessonPrev').disabled=cur===0;$('lessonNext').disabled=cur===L.length-1;
   const l=L[cur],add=(tag,txt,cls)=>{const e=document.createElement(tag);e.textContent=txt;if(cls)e.className=cls;a.appendChild(e);return e};
   let marks=[];try{marks=JSON.parse(store.get('gtn_lesson_bookmarks','[]'))}catch{}
+  const saved=$('lessonBookmarks');saved.textContent='';marks.filter(k=>k.startsWith(acadType+':')).forEach(k=>{const n=Number(k.split(':')[1]);if(!Number.isInteger(n)||!L[n])return;const b=document.createElement('button');b.className='chip';b.textContent='★ '+(acadType==='share'?L[n].title:L[n][0]);b.onclick=()=>{cur=n;store.set('gtn15_acad_cur',String(cur));rAcad()};saved.appendChild(b)});
   const controls=add('div','','chips'),mark=add('button',completed.includes(cur)?'✓ पूरा हुआ':'○ पूरा चिह्नित करें','chip');
   mark.onclick=()=>{if(!completed.includes(cur))completed.push(cur);store.set(acadType==='share'?'gtn15_share_done':'gtn15_fx',JSON.stringify(completed));rAcad()};
   const key=acadType+':'+cur,fav=add('button',marks.includes(key)?'★ पसंदीदा':'☆ Bookmark','chip');
