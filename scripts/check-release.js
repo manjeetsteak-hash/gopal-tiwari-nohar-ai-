@@ -103,7 +103,7 @@ if(!read('app.js').includes("typed!=='DELETE'"))throw new Error('Local data wipe
 if(!read('app.js').includes('चार्ट दोबारा लोड करें'))throw new Error('TradingView retry fallback missing');
 const worker=read('worker/index.js');
 if(!html.includes('data-go="marketNews"')||!html.includes('id="marketNews"')||!html.includes('id="marketNewsTabs"')||!html.includes('id="marketNewsList"'))throw new Error('Dedicated Hindi Share Market + Forex news section missing');
-if(!app.includes("'sharemarket'")||!app.includes("'forexonly'")||!app.includes('setInterval(()=>{if(document.visibilityState===\'visible\'&&curScreen===\'marketNews\')loadMarketNews(true)},300000)'))throw new Error('Dedicated market news categories or five-minute auto-refresh missing');
+if(!app.includes("'sharemarket'")||!html.includes('data-market-news="forexonly"')||!app.includes('setInterval(()=>{if(document.visibilityState===\'visible\'&&curScreen===\'marketNews\')loadMarketNews(true)},300000)'))throw new Error('Dedicated market news categories or five-minute auto-refresh missing');
 if(!worker.includes('sharemarket:')||!worker.includes('forexonly:')||!worker.includes('max-age=120, stale-while-revalidate=180'))throw new Error('Hindi market news feeds or short cache freshness missing');
 if(!worker.includes('function googleNews')||!worker.includes('url.pathname === "/api/news"'))throw new Error('Live news API missing');
 for(const token of ['GEMINI_API_KEY','/health','/api/models','ALLOWED_ORIGINS','MAX_PROMPT_CHARS','rateLimited','safeReply'])if(!worker.includes(token))throw new Error('Worker security/protocol check failed: '+token);
