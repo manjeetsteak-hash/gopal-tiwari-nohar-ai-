@@ -72,6 +72,19 @@ jobs:
             CATEGORY="$category" node -e 'const fs=require("node:fs");const d=JSON.parse(fs.readFileSync("/tmp/nohar-"+process.env.CATEGORY+".json","utf8"));if(d.category!==process.env.CATEGORY||!Array.isArray(d.items)||!d.items.length)process.exit(1);if(d.items.some(x=>!x.title||!(String(x.url||"").startsWith("https://")||String(x.url||"").startsWith("http://"))))process.exit(1);console.log(process.env.CATEGORY+" Hindi news feed OK ("+d.items.length+" items).");'
           done
 
+      - name: Verify live date-filtered Hindi news archive
+        env:
+          BASE_URL: https://nohar-ai-api.manjeetsteak.workers.dev
+        run: |
+          set -euo pipefail
+          for category in sharemarket forexonly; do
+            curl -fsS -H "Origin: $BASE_URL" --retry 3 --retry-all-errors --retry-delay 2 "$BASE_URL/api/news?category=$category&from=2026-11-30&to=2026-12-01" -o "/tmp/nohar-archive-$category.json"
+            CATEGORY="$category" node -e 'const fs=require("node:fs");const d=JSON.parse(fs.readFileSync("/tmp/nohar-archive-"+process.env.CATEGORY+".json","utf8"));if(d.category!==process.env.CATEGORY||d.from!=="2026-11-30"||d.to!=="2026-12-01"||!Array.isArray(d.items))process.exit(1);console.log(process.env.CATEGORY+" date archive OK ("+d.items.length+" items; requested dates echoed).");'
+          done
+          code=$(curl -sS -o /tmp/nohar-archive-invalid.json -w '%{http_code}' -H "Origin: $BASE_URL" "$BASE_URL/api/news?category=sharemarket&from=bad-date&to=2026-12-01")
+          test "$code" = "400"
+          echo "Invalid archive date rejected as expected."
+
       - name: Verify live Indian and Forex quote feeds
         env:
           BASE_URL: https://nohar-ai-api.manjeetsteak.workers.dev
