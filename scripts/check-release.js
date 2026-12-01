@@ -50,7 +50,7 @@ if(!html.includes('id="chartBookmark"')||!read('chart-academy.js').includes('gtn
 if(!html.includes('id="saveInstructions"')||!read('app.js').includes('saveInstructions'))throw new Error('Personal instructions save missing');
 if(!read('app.js').includes('bubbleUser')||!read('app.js').includes('✎ Edit'))throw new Error('Edit and resend UI missing');
 if(!read('app.js').includes('renderStarters')||!html.includes('id="q"'))throw new Error('Chat starter prompts missing');
-if(!read('service-worker.js').includes('gtn-ai-shell-v64-update-notice'))throw new Error('Offline cache version not updated');
+if(!read('service-worker.js').includes('gtn-ai-shell-v65-market-learning-controls'))throw new Error('Offline cache version not updated');
 for(const id of ['privacy','about','contact'])if(!html.includes('id="'+id+'"'))throw new Error('Missing info page: '+id);
 if(/id="(gkey|qkey|mkey|ckey|okey|wurl|wtok)"/.test(html))throw new Error('Client-side API credentials field still exists');
 const proChart=fs.readFileSync(path.join(root,'inapp-pro-chart.js'),'utf8');
@@ -143,7 +143,7 @@ if(!worker.includes('मुफ़्त tier में उपलब्ध नह
 
 for(const id of ['hubCalc','hubNotes','hubTodo','hubLearn','hubWatch','hubHours','hubWrite','hubDict','hubGuide','hubBackup','hubUpdates','hubCases'])if(!hub.includes("'"+id+"'"))throw new Error('Daily hub section missing: '+id);
 for(const feature of ['EMI','नोट सेव करें','आज के काम','क्विज़ शुरू करें','वॉचलिस्ट','ऑफ़लाइन शब्दावली','बैकअप रीस्टोर करें','स्टोरेज अनुमान'])if(!hub.includes(feature))throw new Error('Daily hub feature missing: '+feature);
-if(!read('service-worker.js').includes('gtn-ai-shell-v64-update-notice')||!read('service-worker.js').includes('daily-hub.js'))throw new Error('Daily hub offline cache not updated');
+if(!read('service-worker.js').includes('gtn-ai-shell-v65-market-learning-controls')||!read('service-worker.js').includes('daily-hub.js'))throw new Error('Daily hub offline cache not updated');
 if(!read('app.js').includes('अपडेट लागू करें')||!read('app.js').includes('कैश रीफ़्रेश')||!read('app.js').includes("reg.addEventListener('updatefound'"))throw new Error('PWA update notice or manual cache refresh controls missing');
 if(read('worker/index.js').includes('3-AI Combined')||read('worker/index.js').includes('unavailable:'))throw new Error('Unconfigured AI providers must not be advertised');
 if(!read('index.html').includes('id="india-ai-analysis"')||!read('index.html').includes('id="forex-ai-analysis"'))throw new Error('Direct India/Forex chart AI analysis controls missing');
