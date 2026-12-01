@@ -322,6 +322,19 @@ async function libGut(more){const p=new URLSearchParams({languages:LIB.lang,sort
   const d=await(await fetch(more&&LIB.next?LIB.next:'https://gutendex.com/books/?'+p)).json();LIB.next=d.next;
   return(d.results||[]).map(b=>{const f=b.formats||{},g=k=>Object.entries(f).find(([m])=>m.startsWith(k))?.[1];
     return{t:b.title,a:(b.authors||[]).map(x=>x.name).join(', '),page:'https://www.gutenberg.org/ebooks/'+b.id,btns:[['PDF',0,g('application/pdf')],['EPUB',0,g('application/epub')],['Kindle',0,g('application/x-mobipocket')],['पढ़ें',0,g('text/html')]].filter(x=>x[2])}})}
+async function libGoogle(more){
+  const p=new URLSearchParams({q:LIB.q||'subject:fiction',filter:'free-ebooks',langRestrict:LIB.lang==='hi'?'hi':'en',maxResults:'20',startIndex:String(more&&LIB.next?LIB.next:0)});
+  const d=await(await fetch('https://www.googleapis.com/books/v1/volumes?'+p)).json();
+  LIB.next=(d.items&&d.items.length===20)?(more&&LIB.next?LIB.next:0)+20:null;
+  return(d.items||[]).map(x=>{
+    const v=x.volumeInfo||{},a=x.accessInfo||{},btns=[];
+    const read=a.webReaderLink||v.infoLink;
+    if(read)btns.push(['मुफ़्त पढ़ें',0,read]);
+    if(a.pdf&&a.pdf.isAvailable&&a.pdf.downloadLink)btns.push(['PDF डाउनलोड',0,a.pdf.downloadLink]);
+    if(a.epub&&a.epub.isAvailable&&a.epub.downloadLink)btns.push(['EPUB डाउनलोड',0,a.epub.downloadLink]);
+    return{t:v.title||'बिना शीर्षक',a:(v.authors||[]).join(', ')+(v.description?' · '+v.description.slice(0,220):''),page:read||v.infoLink||'https://books.google.com/',btns};
+  }).filter(x=>x.btns.length);
+}
 async function iaPdf(id){const s=$('lstat');s.textContent='PDF खोज रही है…';
   try{const m=await(await fetch('https://archive.org/metadata/'+id)).json();const f=(m.files||[]).find(x=>/PDF/i.test(x.format||'')&&!/encrypted/i.test(x.format));
     if(!f){s.textContent='इस किताब में PDF नहीं मिला। "खोलें" से देखें।';return}
@@ -344,13 +357,13 @@ async function libWiki(more){
   return rows.map(x=>({t:x.title,a:String(x.snippet||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/&quot;/g,'"').replace(/&amp;/g,'&'),page:host+'/wiki/'+encodeURIComponent(x.title.replace(/ /g,'_')),btns:[['पढ़ें',0,host+'/wiki/'+encodeURIComponent(x.title.replace(/ /g,'_'))]]}));
 }
 async function libGo(more){const l=$('lres'),s=$('lstat');if(!more)l.textContent='';s.textContent='खोज रही है…';
-  try{const a=await(LIB.src==='gut'?libGut(more):LIB.src==='wiki'?libWiki(more):libIA(more));a.forEach(b=>l.appendChild(bk(b)));s.textContent=a.length?'':'कोई किताब नहीं मिली। दूसरा शब्द या स्रोत आज़माइए।';$('lmore').hidden=!(LIB.next&&a.length)}
+  try{const a=await(LIB.src==='gut'?libGut(more):LIB.src==='wiki'?libWiki(more):LIB.src==='gbooks'?libGoogle(more):libIA(more));a.forEach(b=>l.appendChild(bk(b)));s.textContent=a.length?'':'कोई किताब नहीं मिली। दूसरा शब्द या स्रोत आज़माइए।';$('lmore').hidden=!(LIB.next&&a.length)}
   catch{s.textContent='किताबें लोड नहीं हुईं। इंटरनेट जाँचिए या बाद में कोशिश कीजिए।';$('lmore').hidden=true}}
 $('lsrc').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;LIB.src=b.dataset.s;$('lsrc').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));libGo(0)};
 $('llang').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;LIB.lang=b.dataset.l;$('llang').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));libGo(0)};
 $('lq').onkeydown=e=>{if(e.key==='Enter'){LIB.q=$('lq').value.trim();libGo(0)}};
 $('lmore').onclick=()=>libGo(1);
-$('send').onclick=ask;
+$('offask').onclick=offlineStudy;$('offq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();offlineStudy()}});\n$('send').onclick=ask;
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask()}});
 $('clear').onclick=()=>{hist=[];saveHist();log.textContent='';bubble('a','चैट साफ़ हो गई।')};
 
@@ -391,6 +404,24 @@ function offline(){
     (cached?'ऐप का shell cache उपलब्ध है। ':'ऐप का shell cache अभी confirm नहीं है। ')+
     'पुरानी चैट और कैश किए हुए पाठ फोन में पढ़ सकते हैं। Forex, शेयर बाज़ार के पाठ और 25 चार्ट स्थानीय फ़ाइलों से खुलते हैं। AI के नए जवाब और ऑनलाइन पुस्तक खोज के लिए इंटरनेट चाहिए।';
 }
+async function offlineStudy(){
+  const q=$('offq').value.trim(),out=$('offanswer');out.textContent='';
+  if(!q){out.textContent='पहले कोई सवाल लिखें, जैसे “support resistance क्या है?”';return}
+  out.textContent='फोन में सेव पाठ खोजे जा रहे हैं…';
+  try{
+    await Promise.all([lazy('./share-market-data.js?v=allshares14'),lazy('./forex-data.js?v=allshares13')]);
+    const words=q.toLocaleLowerCase('hi').match(/[\\p{L}\\p{N}]+/gu)||[];
+    const rows=[];
+    if(typeof forexLessons!=='undefined')forexLessons.forEach((x,i)=>rows.push({course:'Forex',title:x[0],body:[x[2],x[3],x[8]||x[4]].filter(Boolean).join(' '),index:i}));
+    if(typeof shareLessons!=='undefined')shareLessons.forEach((x,i)=>rows.push({course:'शेयर बाज़ार',title:x.title,body:[x.learn,x.examples,x.remember].filter(Boolean).join(' '),index:i}));
+    const ranked=rows.map(x=>{const hay=(x.title+' '+x.body).toLocaleLowerCase('hi');return {...x,score:words.reduce((n,w)=>n+(hay.includes(w)?1:0),0)}}).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,4);
+    out.textContent='';
+    if(!ranked.length){out.textContent='इस सवाल से मिलता पाठ फोन में नहीं मिला। कोई दूसरा शब्द आज़माएँ। यह सहायक सेव किए गए पाठ खोजता है; यह पूरा generative AI मॉडल नहीं है।';return}
+    const note=document.createElement('p');note.className='note';note.textContent='ऑफ़लाइन पाठ-सहायक · जवाब नीचे आपके डाउनलोड/कैश किए गए पाठों से मिले हैं; यह नया AI-generated उत्तर नहीं है।';out.appendChild(note);
+    ranked.forEach(x=>{const card=document.createElement('div');card.className='bk';const h=document.createElement('b');h.textContent=x.course+' · '+x.title;const p=document.createElement('p');p.textContent=x.body.slice(0,900);card.append(h,p);out.appendChild(card)});
+  }catch(e){out.textContent='ऑफ़लाइन पाठ अभी उपलब्ध नहीं हुए। ऐप को एक बार इंटरनेट पर खोलकर पाठ लोड/कैश करें, फिर कोशिश करें।'}
+}
+
 let _warm=0;function warm(){const b=location.protocol==='capacitor:'?API_ORIGIN:location.origin;if(Date.now()-_warm<120000)return;_warm=Date.now();try{const o=new URL(b).origin;if(!document.querySelector('link[rel=preconnect][href="'+o+'"]')){const l=document.createElement('link');l.rel='preconnect';l.href=o;l.crossOrigin='anonymous';document.head.appendChild(l)}}catch{}fetch(b+'/health',{cache:'no-store'}).catch(()=>{})}
 async function refreshModels(){
   try{
