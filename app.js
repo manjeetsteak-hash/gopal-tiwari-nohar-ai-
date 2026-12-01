@@ -334,8 +334,17 @@ async function libIA(more){LIB.page=more?LIB.page+1:1;
   const p=new URLSearchParams({q,rows:20,page:LIB.page,output:'json'});['identifier','title','creator'].forEach(x=>p.append('fl[]',x));p.append('sort[]','downloads desc');
   const docs=(await(await fetch('https://archive.org/advancedsearch.php?'+p)).json()).response.docs||[];LIB.next=docs.length===20;
   return docs.map(x=>({t:x.title,a:[].concat(x.creator||[]).join(', '),page:'https://archive.org/details/'+x.identifier,btns:[['PDF डाउनलोड',()=>iaPdf(x.identifier),0],['खोलें',0,'https://archive.org/details/'+x.identifier]]}))}
+async function libWiki(more){
+  const base=LIB.lang==='hi'?'https://hi.wikisource.org/w/api.php':'https://en.wikisource.org/w/api.php';
+  const p=new URLSearchParams({action:'query',list:'search',srsearch:LIB.q||'हिंदी साहित्य',srnamespace:'0',srlimit:'20',format:'json',origin:'*'});
+  if(more&&LIB.next)p.set('sroffset',String(LIB.next));
+  const d=await(await fetch(base+'?'+p)).json(),rows=d.query?.search||[];
+  LIB.next=d.continue?.sroffset||null;
+  const host=LIB.lang==='hi'?'https://hi.wikisource.org':'https://en.wikisource.org';
+  return rows.map(x=>({t:x.title,a:String(x.snippet||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/&quot;/g,'"').replace(/&amp;/g,'&'),page:host+'/wiki/'+encodeURIComponent(x.title.replace(/ /g,'_')),btns:[['पढ़ें',0,host+'/wiki/'+encodeURIComponent(x.title.replace(/ /g,'_'))]]}));
+}
 async function libGo(more){const l=$('lres'),s=$('lstat');if(!more)l.textContent='';s.textContent='खोज रही है…';
-  try{const a=await(LIB.src==='gut'?libGut(more):libIA(more));a.forEach(b=>l.appendChild(bk(b)));s.textContent=a.length?'':'कोई किताब नहीं मिली। दूसरा शब्द या स्रोत आज़माइए।';$('lmore').hidden=!(LIB.next&&a.length)}
+  try{const a=await(LIB.src==='gut'?libGut(more):LIB.src==='wiki'?libWiki(more):libIA(more));a.forEach(b=>l.appendChild(bk(b)));s.textContent=a.length?'':'कोई किताब नहीं मिली। दूसरा शब्द या स्रोत आज़माइए।';$('lmore').hidden=!(LIB.next&&a.length)}
   catch{s.textContent='किताबें लोड नहीं हुईं। इंटरनेट जाँचिए या बाद में कोशिश कीजिए।';$('lmore').hidden=true}}
 $('lsrc').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;LIB.src=b.dataset.s;$('lsrc').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));libGo(0)};
 $('llang').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;LIB.lang=b.dataset.l;$('llang').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));libGo(0)};
@@ -380,7 +389,7 @@ function offline(){
   const cached=controlled;
   $('offmsg').textContent=(online?'🟢 ऑनलाइन — डिवाइस में नेटवर्क कनेक्शन उपलब्ध है। ':'🔴 ऑफ़लाइन — डिवाइस में नेटवर्क कनेक्शन नहीं है। ')+
     (cached?'ऐप का shell cache उपलब्ध है। ':'ऐप का shell cache अभी confirm नहीं है। ')+
-    'पुरानी चैट फोन के local storage में पढ़ सकते हैं; सेव किए हुए पाठ app cache में तभी खुलेंगे जब वे पहले load हुए हों। AI और live charts के लिए इंटरनेट चाहिए।';
+    'पुरानी चैट और कैश किए हुए पाठ फोन में पढ़ सकते हैं। Forex, शेयर बाज़ार के पाठ और 25 चार्ट स्थानीय फ़ाइलों से खुलते हैं। AI के नए जवाब और ऑनलाइन पुस्तक खोज के लिए इंटरनेट चाहिए।';
 }
 let _warm=0;function warm(){const b=location.protocol==='capacitor:'?API_ORIGIN:location.origin;if(Date.now()-_warm<120000)return;_warm=Date.now();try{const o=new URL(b).origin;if(!document.querySelector('link[rel=preconnect][href="'+o+'"]')){const l=document.createElement('link');l.rel='preconnect';l.href=o;l.crossOrigin='anonymous';document.head.appendChild(l)}}catch{}fetch(b+'/health',{cache:'no-store'}).catch(()=>{})}
 async function refreshModels(){

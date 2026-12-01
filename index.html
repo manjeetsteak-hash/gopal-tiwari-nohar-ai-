@@ -135,7 +135,7 @@ body.menu-open #topicDrawer{transform:translateX(0)}
   <div class="tiles">
     <button class="tile" data-go="india"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><b>इंडियन शेयर बाजार</b><span>Indian Market · Live</span></button>
     <button class="tile" data-go="forex"><svg viewBox="0 0 24 24"><path d="M3 17l5-6 4 3 8-9"/><path d="M15 5h5v5"/></svg><b>फॉरेक्स मार्केट</b><span>Forex Market · Live</span></button>
-    <button class="tile" data-go="offline"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 13h7M9 17h5"/></svg><b>ऑफ़लाइन पुरानी चैट</b><span>पुरानी चैट बिना इंटरनेट पढ़ें</span></button>
+    <button class="tile" data-go="offline"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 13h7M9 17h5"/></svg><b>ऑफ़लाइन अध्ययन</b><span>कैश किए पाठ, चार्ट और पुरानी चैट</span></button>
   <button class="tile" data-go="academy" data-course="forex"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><b>Forex सीखें</b><span>200 पाठ · Beginner से Advanced</span></button>
   <button class="tile" data-go="academy" data-course="share"><svg viewBox="0 0 24 24"><path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11.5V16c3 2 7 2 10 0v-4.5"/></svg><b>भारतीय शेयर बाज़ार सीखें</b><span>200 पाठ · Beginner से Advanced</span></button>
     <button class="tile" data-go="chartAcademy"><svg viewBox="0 0 24 24"><path d="M3 19V5M3 19h18M6 15l4-5 3 3 6-8"/><path d="M15 5h4v4"/></svg><b>चार्ट सीखें</b><span>25 अलग चार्ट · बिना दोहराव</span></button>
@@ -202,18 +202,18 @@ body.menu-open #topicDrawer{transform:translateX(0)}
   <div class="bar"><button class="ib" data-go="home" aria-label="वापस">←</button><h2 class="serif">मुफ़्त पुस्तकालय</h2></div>
   <div class="panel">
     <input id="lq" type="search" placeholder="किताब या लेखक खोजें, फिर Enter…" aria-label="किताब खोजें" style="width:100%;margin-bottom:8px">
-    <div class="chips" id="lsrc"><button class="chip on" data-s="ia">PDF (Internet Archive)</button><button class="chip" data-s="gut">EPUB/Kindle (Gutenberg)</button></div>
+    <div class="chips" id="lsrc"><button class="chip on" data-s="ia">PDF (Internet Archive)</button><button class="chip" data-s="wiki">हिंदी विकिस्रोत</button><button class="chip" data-s="gut">Gutenberg</button></div>
     <div class="chips" id="llang" style="margin-top:6px"><button class="chip on" data-l="hi">हिंदी</button><button class="chip" data-l="en">English</button></div>
     <div id="lstat" class="note" aria-live="polite" style="margin:8px 0"></div>
     <div id="lres"></div><button class="btn" id="lmore" hidden>और दिखाएँ</button>
     <h3>मेरी शेल्फ</h3><div id="lshelf" class="note">⭐ दबाकर किताब यहाँ सेव करें।</div>
-    <p class="note">यहाँ सिर्फ़ public-domain या ओपन-लाइसेंस वाली किताबें खोजी जाती हैं; ये फ़ाइलें इस ऐप में सेव नहीं हैं, सीधे स्रोत साइट से आती हैं। Gutenberg में हिंदी किताबें कम हैं; ज़्यादा हिंदी PDF Internet Archive पर मिलती हैं। अपने देश के कॉपीराइट नियम खुद जाँचें। आधिकारिक मुफ़्त पाठ्यपुस्तकें: <a href="https://ncert.nic.in/textbook.php" target="_blank" rel="noopener noreferrer">NCERT</a> · <a href="https://hi.wikisource.org" target="_blank" rel="noopener noreferrer">हिंदी विकिस्रोत</a></p>
+    <p class="note">यहाँ सिर्फ़ public-domain या ओपन-लाइसेंस वाली किताबें खोजी जाती हैं; ये फ़ाइलें इस ऐप में सेव नहीं हैं, सीधे स्रोत साइट से आती हैं। Gutenberg में हिंदी किताबें कम हैं। अब हिंदी विकिस्रोत पर सीधे खोजें; NCERT की मुफ्त पाठ्यपुस्तकें भी उपलब्ध हैं। अपने देश के कॉपीराइट नियम जाँचें। आधिकारिक मुफ़्त पाठ्यपुस्तकें: <a href="https://ncert.nic.in/textbook.php" target="_blank" rel="noopener noreferrer">NCERT</a> · <a href="https://hi.wikisource.org" target="_blank" rel="noopener noreferrer">हिंदी विकिस्रोत</a></p>
   </div>
 </section>
 
 <section id="offline" class="screen" aria-label="ऑफ़लाइन">
-  <div class="bar"><button class="ib" data-go="home" aria-label="वापस">←</button><h2 class="serif">ऑफ़लाइन पुरानी चैट</h2></div>
-  <div class="panel"><p id="offmsg">स्थिति जाँचें…</p><p>ऑफ़लाइन में सिर्फ़ ऐप का ढाँचा और पुरानी चैट खुलती हैं। AI के जवाब के लिए इंटरनेट ज़रूरी है।</p></div>
+  <div class="bar"><button class="ib" data-go="home" aria-label="वापस">←</button><h2 class="serif">ऑफ़लाइन अध्ययन</h2></div>
+  <div class="panel"><p id="offmsg">स्थिति जाँचें…</p><p><b>इंटरनेट के बिना उपलब्ध:</b> पहले से इंस्टॉल/कैश हुए Forex और भारतीय शेयर बाज़ार के पाठ, 25 Chart Academy उदाहरण, पुरानी चैट और स्थानीय टूल सूची।</p><div class="chips"><button class="chip" data-go="academy" data-course="forex">Forex पाठ खोलें</button><button class="chip" data-go="academy" data-course="share">शेयर बाज़ार पाठ खोलें</button><button class="chip" data-go="chartAcademy">25 चार्ट अभ्यास खोलें</button><button class="chip" data-go="tools">टूल सूची खोलें</button><button class="chip" data-go="chats">पुरानी चैट</button></div><p class="note">स्पष्ट सूचना: यह ऑन-डिवाइस AI मॉडल नहीं है। नए AI जवाब, लाइव चार्ट/भाव और किताबों की ऑनलाइन खोज के लिए इंटरनेट ज़रूरी है। भविष्य में असली ऑफ़लाइन AI के लिए अलग स्थानीय मॉडल डाउनलोड करना होगा, जो फोन में अतिरिक्त जगह और संसाधन लेगा।</p></div>
 </section>
 
 <section id="cfg" class="screen" aria-label="सेटिंग">
@@ -232,7 +232,7 @@ body.menu-open #topicDrawer{transform:translateX(0)}
 <section id="about" class="screen" aria-label="About"><div class="bar"><button class="ib" data-go="home">←</button><h2 class="serif">About</h2></div><div class="panel"><h3>Gopal Tiwari Nohar AI</h3><p>हिंदी और Hinglish AI चैट ऐप। इसमें आवाज़, शेयर बाजार, फॉरेक्स, पाठ, टूल्स, पुस्तकालय और पुरानी चैट जैसी सुविधाएँ हैं।</p><p>AI के जवाब गलत या अधूरे हो सकते हैं। वित्तीय जानकारी निवेश सलाह नहीं है।</p></div></section>
 <section id="contact" class="screen" aria-label="संपर्क"><div class="bar"><button class="ib" data-go="home">←</button><h2 class="serif">संपर्क</h2></div><div class="panel"><p>फिलहाल कोई सार्वजनिक संपर्क लिंक उपलब्ध नहीं है।</p></div></section>
 <script src="./chart-academy.js?v=chart25-unique-patterns3" defer></script>
-<script src="./app.js?v=refresh-no-duplicates3" defer></script>
+<script src="./app.js?v=offline-study-wikisource1" defer></script>
 <script src="./menu.js?v=refresh-no-duplicates3" defer></script>
 
 <section id="terms" class="screen" aria-label="Terms"><div class="bar"><button class="ib" data-go="home">←</button><h2 class="serif">उपयोग की शर्तें</h2></div><div class="panel"><h3>Gopal Tiwari Nohar AI — Terms</h3><p>यह ऐप सामान्य जानकारी, सीखने और उत्पादकता के लिए दिया गया है। AI उत्तर गलत, अधूरे या पुराने हो सकते हैं; महत्वपूर्ण निर्णय से पहले स्वतंत्र और आधिकारिक स्रोत से जाँचें।</p><p>शेयर बाजार और Forex की सामग्री केवल शिक्षा है, निवेश/ट्रेडिंग सलाह, buy/sell signal या लाभ की गारंटी नहीं। वास्तविक ट्रेड से पहले अपने देश के कानून, broker/platform की अनुमति, contract specifications, शुल्क और जोखिम जाँचें।</p><p>अपना पासवर्ड, OTP, API key, बैंक विवरण या अन्य संवेदनशील जानकारी चैट में न भेजें। सवाल और ज़रूरी बातचीत AI सेवा को जवाब बनाने के लिए भेजी जाती है। बाहरी वेबसाइट/सेवा अपनी अलग शर्तों और privacy policy के अधीन है।</p><p>ऐप का उपयोग अपने जोखिम पर करें। लागू कानून के तहत उपलब्ध अधिकारों को छोड़कर कोई विशेष परिणाम या उपलब्धता की गारंटी नहीं दी जाती।</p></div></section>
