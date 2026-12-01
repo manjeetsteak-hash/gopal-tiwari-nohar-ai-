@@ -71,7 +71,7 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 textarea,input[type=url]{flex:1;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);padding:10px 14px;font:inherit;resize:none;max-height:120px}
 .send{background:var(--rose);color:#fff;border-color:var(--rose)}
 .mk{flex:1;display:flex;flex-direction:column;min-height:0;gap:8px;padding:8px 0}
-.tape{height:76px;flex:none}.chart{flex:1;min-height:300px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.tape{height:auto;min-height:76px;max-height:112px;flex:none;overflow:auto}.quote-row{display:flex;gap:8px;width:max-content;padding:2px 0}.quote-card{min-width:132px;max-width:180px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);display:flex;flex-direction:column;gap:1px}.quote-name{font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.quote-price{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}.quote-change{font-size:11px;font-variant-numeric:tabular-nums}.quote-change.up{color:#16834b}.quote-change.down{color:#c33}.quote-change.flat{color:var(--mute)}.quote-source{font-size:10px;color:var(--mute);padding:4px 2px 0}.chart{flex:1;min-height:300px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .chips{display:flex;gap:8px;overflow-x:auto;flex:none;padding:2px 0}
 .chip{flex:none;min-height:36px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;font:inherit;font-size:14px}
 .chip.on{background:var(--rose);border-color:var(--rose);color:#fff}
@@ -274,7 +274,7 @@ body.menu-open #topicDrawer{transform:translateX(0)}
 <section id="contact" class="screen" aria-label="संपर्क"><div class="bar"><button class="ib" data-go="home">←</button><h2 class="serif">संपर्क</h2></div><div class="panel"><p>Gopal Tiwari Nohar AI से संपर्क और सुझाव के लिए:</p><p><a href="mailto:Gopalpareeknohar@gmail.com">Gopalpareeknohar@gmail.com</a></p></div></section>
 <script src="./chart-academy.js?v=chart25-search-quiz-v52" defer></script>
 <script src="./inapp-pro-chart.js?v=pro-demo-v1" defer></script>
-<script src="./app.js?v=ui-clean-v2" defer></script>
+<script src="./app.js?v=ui-clean-v3-market-quotes" defer></script>
 <script src="./menu.js?v=ui-clean-v1" defer></script>
 
 <section id="terms" class="screen" aria-label="Terms"><div class="bar"><button class="ib" data-go="home">←</button><h2 class="serif">उपयोग की शर्तें</h2></div><div class="panel"><h3>Gopal Tiwari Nohar AI — Terms</h3><p>यह ऐप सामान्य जानकारी, सीखने और उत्पादकता के लिए दिया गया है। AI उत्तर गलत, अधूरे या पुराने हो सकते हैं; महत्वपूर्ण निर्णय से पहले स्वतंत्र और आधिकारिक स्रोत से जाँचें।</p><p>शेयर बाजार और Forex की सामग्री केवल शिक्षा है, निवेश/ट्रेडिंग सलाह, buy/sell signal या लाभ की गारंटी नहीं। वास्तविक ट्रेड से पहले अपने देश के कानून, broker/platform की अनुमति, contract specifications, शुल्क और जोखिम जाँचें।</p><p>अपना पासवर्ड, OTP, API key, बैंक विवरण या अन्य संवेदनशील जानकारी चैट में न भेजें। सवाल और ज़रूरी बातचीत AI सेवा को जवाब बनाने के लिए भेजी जाती है। बाहरी वेबसाइट/सेवा अपनी अलग शर्तों और privacy policy के अधीन है।</p><p>ऐप का उपयोग अपने जोखिम पर करें। लागू कानून के तहत उपलब्ध अधिकारों को छोड़कर कोई विशेष परिणाम या उपलब्धता की गारंटी नहीं दी जाती।</p></div></section>
