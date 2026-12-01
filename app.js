@@ -7,7 +7,7 @@ const wurl=()=>location.protocol==='capacitor:'?API_ORIGIN:location.origin;
 let hist=[];try{hist=JSON.parse(store.get('gtn15_chat','[]'))}catch{}
 const saveHist=()=>{if(!store.set('gtn15_chat',JSON.stringify(hist.slice(-40)))){const f=document.getElementById('fstat');if(f)f.textContent='⚠ फोन का स्टोरेज/ब्राउज़र स्टोरेज भर गया; पुरानी चैट हटाइए।'}};
 
-function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));if(id==='cfg'){$('theme').value=store.get('gtn15_theme','auto');$('fsize').value=store.get('gtn15_fs','m');$('mlang').value=mlang();$('customInstructions').value=store.get('gtn15_custom_instructions','')}if(id==='news')loadNews();if(id==='offline')offline();if(id==='chats')rChats();if(MK[id])mkLoad(id);if(id==='academy')initAcad();if(id==='chartAcademy')initChartAcademy();if(id==='library'){rShelf();if(!$('lres').children.length)libGo(0)}if(id==='tools')initTools();}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));if(id==='cfg'){$('theme').value=store.get('gtn15_theme','auto');$('fsize').value=store.get('gtn15_fs','m');$('mlang').value=mlang();$('customInstructions').value=store.get('gtn15_custom_instructions','')}if(id==='news')loadNews();if(id==='marketNews'){loadMarketNews();startMarketNewsAutoRefresh()}else stopMarketNewsAutoRefresh();if(id==='offline')offline();if(id==='chats')rChats();if(MK[id])mkLoad(id);if(id==='academy')initAcad();if(id==='chartAcademy')initChartAcademy();if(id==='library'){rShelf();if(!$('lres').children.length)libGo(0)}if(id==='tools')initTools();}
 let depth=0,curScreen=store.get('gtn15_screen','home');
 function go(id,pop){if(!pop&&id!==curScreen){try{history.pushState({s:id},'');depth++}catch{}}curScreen=id;store.set('gtn15_screen',id);show(id);const sc=$(id);if(sc){const l=sc.querySelector('#log,.panel,.mk');if(l&&id!=='chat')l.scrollTop=0}}
 function back(){if(depth>0)history.back();else go('home',true)}
@@ -600,3 +600,48 @@ $('newsRefresh').onclick=()=>loadNews(true);
 $('newsSavedToggle').onclick=()=>{newsShowSaved=!newsShowSaved;$('newsSavedToggle').classList.toggle('on',newsShowSaved);renderNews(newsItems,store.get('gtn15_news_updated_'+newsCategory,''),false)};
 
 ;(()=>{const load=()=>{if(document.querySelector('script[data-daily-hub]'))return;const s=document.createElement('script');s.src='./daily-hub.js?v=hub-v1';s.defer=true;s.dataset.dailyHub='1';document.head.appendChild(s)};if('requestIdleCallback' in window)requestIdleCallback(load,{timeout:1800});else setTimeout(load,350)})();
+
+/* Dedicated Hindi market news: Indian equities and Forex, separate from general news. */
+let marketNewsCategory=store.get('gtn15_market_news_category','sharemarket'),marketNewsItems=[],marketNewsTimer=null,marketNewsLoading=false,marketNewsTime=store.get('gtn15_market_news_time','all');
+function renderMarketNews(items,updatedAt,stale){
+ const box=$('marketNewsList');if(!box)return;box.textContent='';
+ const now=Date.now(),cutoff=marketNewsTime==='24h'?now-86400000:marketNewsTime==='7d'?now-7*86400000:0,saved=new Set(newsBookmarks().map(x=>x.url));
+ const visible=(items||[]).filter(x=>{const t=Date.parse(x.published||'');return !cutoff||(Number.isFinite(t)&&t>=cutoff)});
+ $('marketNewsUpdated').textContent='आख़िरी अपडेट: '+(updatedAt?new Date(updatedAt).toLocaleString('hi-IN'):'समय उपलब्ध नहीं')+' · हिंदी Google News RSS'+(stale?' · पुरानी सेव खबरें':'')+' · '+(marketNewsCategory==='sharemarket'?'भारतीय शेयर बाज़ार':'Forex / विदेशी मुद्रा');
+ visible.forEach(x=>{
+  const card=document.createElement('article');card.className='bk';
+  const source=document.createElement('span');source.className='chip';source.style.cssText='display:inline-flex;min-height:28px;padding:3px 10px;font-size:12px;margin-bottom:7px';source.textContent=x.source||'समाचार प्रकाशक';
+  const title=document.createElement('a');title.href=x.url;title.target='_blank';title.rel='noopener noreferrer';title.textContent=x.title;title.style.cssText='display:block;font-weight:700;color:var(--rose);text-decoration:none;line-height:1.5';
+  const meta=document.createElement('p');meta.className='note';meta.textContent=newsRelative(x.published)+' · '+(x.published?new Date(x.published).toLocaleString('hi-IN'):'प्रकाशन समय उपलब्ध नहीं');
+  const desc=document.createElement('p');desc.textContent=x.description||'मूल खबर में पूरा विवरण पढ़ें।';
+  const actions=document.createElement('div');actions.className='bkb';
+  const open=document.createElement('a');open.className='chip';open.href=x.url;open.target='_blank';open.rel='noopener noreferrer';open.textContent='मूल खबर खोलें';
+  const summary=document.createElement('button');summary.className='chip';summary.textContent='✨ हिंदी में समझाएँ';summary.onclick=()=>{setQ('इस '+(marketNewsCategory==='sharemarket'?'भारतीय शेयर बाज़ार':'Forex / विदेशी मुद्रा')+' समाचार को सरल हिंदी में समझाओ। मुख्य तथ्य, प्रभावित शेयर/मुद्रा, संभावित असर और जोखिम बताओ। खबर में जो तथ्य हैं और जो अनुमान हैं उन्हें अलग रखना। शीर्षक: '+(x.title||'')+'। विवरण: '+(x.description||'')+'। प्रकाशक: '+(x.source||'')+'। प्रकाशन समय: '+(x.published||'')+'। स्रोत: '+(x.url||''));go('chat');$('q').focus()};
+  const save=document.createElement('button');save.className='chip';save.textContent=saved.has(x.url)?'★ सेव है':'☆ सेव करें';save.onclick=()=>{let all=newsBookmarks();if(all.some(v=>v.url===x.url))all=all.filter(v=>v.url!==x.url);else all.unshift({url:x.url,title:x.title,source:x.source,published:x.published});store.set('gtn15_news_bookmarks',JSON.stringify(all.slice(0,150)));renderMarketNews(marketNewsItems,updatedAt,stale)};
+  actions.append(open,summary,save);card.append(source,title,meta,desc,actions);box.appendChild(card);
+ });
+ if(!visible.length){const msg=document.createElement('p');msg.className='note';msg.textContent=marketNewsTime==='all'?'इस बाजार श्रेणी में अभी खबरें नहीं मिलीं। ↻ दबाकर फिर कोशिश करें।':'चुनी हुई अवधि में खबरें नहीं मिलीं। अवधि बदलें या फिर कोशिश करें।';box.appendChild(msg)}
+ if(stale||!visible.length){const retry=document.createElement('button');retry.className='chip';retry.textContent='↻ अभी फिर से खबरें लाएँ';retry.onclick=()=>loadMarketNews(true);box.appendChild(retry)}
+}
+async function loadMarketNews(force=false){
+ const box=$('marketNewsList');if(!box||marketNewsLoading)return;marketNewsLoading=true;
+ const tabs=$('marketNewsTabs');if(tabs)tabs.querySelectorAll('[data-market-news]').forEach(b=>b.classList.toggle('on',b.dataset.marketNews===marketNewsCategory));
+ const time=$('marketNewsTime');if(time&&!time.dataset.ready){time.value=marketNewsTime;time.onchange=()=>{marketNewsTime=time.value;store.set('gtn15_market_news_time',marketNewsTime);renderMarketNews(marketNewsItems,store.get('gtn15_market_news_updated_'+marketNewsCategory,''),false)};time.dataset.ready='1'}
+ const cacheKey='gtn15_market_news_cache_'+marketNewsCategory;let cached=null;try{cached=JSON.parse(store.get(cacheKey,'null'))}catch{}
+ if(cached&&Array.isArray(cached.items)&&!force){marketNewsItems=cached.items;renderMarketNews(marketNewsItems,cached.updatedAt,true)}
+ if(!cached||force)box.textContent='ताज़ा हिंदी बाजार खबरें लाई जा रही हैं…';
+ try{
+  const r=await fetch(wurl()+'/api/news?category='+encodeURIComponent(marketNewsCategory)+(force?'&refresh='+Date.now():''),{cache:force?'no-store':'default'});
+  if(!r.ok)throw Error('खबरें अभी नहीं मिलीं (HTTP '+r.status+')');
+  const d=await r.json();marketNewsItems=Array.isArray(d.items)?d.items:[];
+  const updated=d.updatedAt||new Date().toISOString();store.set(cacheKey,JSON.stringify({items:marketNewsItems,updatedAt:updated}));store.set('gtn15_market_news_updated_'+marketNewsCategory,updated);
+  renderMarketNews(marketNewsItems,updated,false);
+ }catch(e){
+  if(cached&&Array.isArray(cached.items)){marketNewsItems=cached.items;renderMarketNews(marketNewsItems,cached.updatedAt,true)}
+  else{box.textContent='बाजार खबरें लोड नहीं हुईं: '+e.message+' · इंटरनेट जाँचें।';const retry=document.createElement('button');retry.className='chip';retry.textContent='↻ दोबारा कोशिश करें';retry.onclick=()=>loadMarketNews(true);box.appendChild(retry)}
+ }finally{marketNewsLoading=false}
+}
+function startMarketNewsAutoRefresh(){stopMarketNewsAutoRefresh();marketNewsTimer=setInterval(()=>{if(document.visibilityState==='visible'&&curScreen==='marketNews')loadMarketNews(true)},300000)}
+function stopMarketNewsAutoRefresh(){if(marketNewsTimer){clearInterval(marketNewsTimer);marketNewsTimer=null}}
+$('marketNewsTabs').querySelectorAll('[data-market-news]').forEach(b=>b.onclick=()=>{marketNewsCategory=b.dataset.marketNews;store.set('gtn15_market_news_category',marketNewsCategory);marketNewsItems=[];loadMarketNews(true)});
+$('marketNewsRefresh').onclick=()=>loadMarketNews(true);

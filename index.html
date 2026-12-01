@@ -135,6 +135,7 @@ body.menu-open #topicDrawer{transform:translateX(0)}
     <button class="tile" data-go="india"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><b>भारतीय शेयर बाज़ार</b><span>बाज़ार चार्ट और जानकारी</span></button>
     <button class="tile" data-go="forex"><svg viewBox="0 0 24 24"><path d="M3 17l5-6 4 3 8-9"/><path d="M15 5h5v5"/></svg><b>विदेशी मुद्रा बाज़ार</b><span>Forex · चार्ट और जानकारी</span></button>
     <button class="tile" data-go="news"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h8M8 17h5"/></svg><b>ताज़ा खबरें</b><span>भारत · कारोबार · दुनिया · तकनीक</span></button>
+    <button class="tile" data-go="marketNews"><svg viewBox="0 0 24 24"><path d="M3 18h18M5 15l4-5 4 3 6-8"/><path d="M15 5h4v4"/></svg><b>शेयर बाज़ार + Forex News</b><span>सिर्फ़ भारतीय शेयर और विदेशी मुद्रा की हिंदी खबरें</span></button>
     <button class="tile" data-go="offline"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 13h7M9 17h5"/></svg><b>बिना इंटरनेट अध्ययन</b><span>सेव पाठ, चार्ट और पुरानी चैट</span></button>
   </div>
   <details class="home-more"><summary>＋ अन्य सुविधाएँ देखें</summary>
@@ -161,6 +162,17 @@ body.menu-open #topicDrawer{transform:translateX(0)}
     <button class="ib" id="mic" aria-label="बोलकर लिखें">🎤</button>
     <textarea id="q" rows="1" placeholder="अपना सवाल लिखें…" aria-label="सवाल"></textarea>
     <button class="ib send" id="send" aria-label="भेजें">➤</button>
+  </div>
+</section>
+
+<section id="marketNews" class="screen" aria-label="शेयर बाजार और फॉरेक्स की हिंदी खबरें">
+  <div class="bar"><button class="ib" data-go="home" aria-label="वापस">←</button><h2 class="serif">शेयर + Forex News</h2><button class="ib" id="marketNewsRefresh" aria-label="खबरें अभी ताज़ा करें">↻</button></div>
+  <div class="panel">
+    <p class="note">यहाँ केवल भारतीय शेयर बाज़ार और Forex / विदेशी मुद्रा बाज़ार की खबरें दिखाई जाएँगी। खबरें हिंदी Google News RSS से आती हैं। पेज खुला रहने पर हर 5 मिनट में अपने-आप अपडेट होगा।</p>
+    <div class="chips" id="marketNewsTabs" aria-label="बाजार खबर चुनें"><button class="chip on" type="button" data-market-news="sharemarket">🇮🇳 भारतीय शेयर बाज़ार</button><button class="chip" type="button" data-market-news="forexonly">💱 Forex / विदेशी मुद्रा</button></div>
+    <div class="tb"><select id="marketNewsTime" aria-label="खबरों की अवधि"><option value="all">सभी खबरें</option><option value="24h">पिछले 24 घंटे</option><option value="7d">पिछले 7 दिन</option></select><span class="note">ऑटो अपडेट: हर 5 मिनट</span></div>
+    <p id="marketNewsUpdated" class="note" aria-live="polite">ताज़ा खबरें लाई जा रही हैं…</p><div id="marketNewsList" aria-live="polite"></div>
+    <p class="note">खबरों का अपडेट समाचार स्रोत पर निर्भर है; यह NSE/BSE या Forex का लाइव भाव/ट्रेडिंग फीड नहीं है। शीर्षक के लिंक से मूल प्रकाशक की खबर पढ़ें। यह निवेश सलाह नहीं है।</p>
   </div>
 </section>
 
