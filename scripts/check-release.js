@@ -152,7 +152,7 @@ if(!worker.includes('मुफ़्त tier में उपलब्ध नह
 
 for(const id of ['hubCalc','hubNotes','hubTodo','hubLearn','hubWatch','hubHours','hubWrite','hubDict','hubGuide','hubBackup','hubUpdates','hubCases'])if(!hub.includes("'"+id+"'"))throw new Error('Daily hub section missing: '+id);
 for(const feature of ['EMI','नोट सेव करें','आज के काम','क्विज़ शुरू करें','वॉचलिस्ट','ऑफ़लाइन शब्दावली','बैकअप रीस्टोर करें','स्टोरेज अनुमान'])if(!hub.includes(feature))throw new Error('Daily hub feature missing: '+feature);
-if(!read('service-worker.js').includes('gtn-ai-shell-v69-market-quotes')||!read('service-worker.js').includes('daily-hub.js'))throw new Error('Daily hub offline cache not updated');
+if(!read('service-worker.js').includes('gtn-ai-shell-v70-market-news')||!read('service-worker.js').includes('daily-hub.js'))throw new Error('Daily hub offline cache not updated');
 if(!read('app.js').includes('अपडेट लागू करें')||!read('app.js').includes('कैश रीफ़्रेश')||!read('app.js').includes("reg.addEventListener('updatefound'"))throw new Error('PWA update notice or manual cache refresh controls missing');
 if(read('worker/index.js').includes('3-AI Combined'))throw new Error('Unconfigured AI providers must not be advertised');
 if(!read('index.html').includes('id="india-ai-analysis"')||!read('index.html').includes('id="forex-ai-analysis"'))throw new Error('Direct India/Forex chart AI analysis controls missing');
