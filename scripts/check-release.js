@@ -46,7 +46,7 @@ if(!html.includes('id="customInstructions"')||!read('app.js').includes('gtn15_cu
 if(!html.includes('id="webSearch"')||!read('app.js').includes('/api/search?q='))throw new Error('Live news chat context missing');
 if(!html.includes('id="dailyLearn"')||!read('app.js').includes('const dailyData='))throw new Error('Daily learning missing');
 if(!html.includes('id="tpopular"')||!read('app.js').includes('tpopular'))throw new Error('Popular tools UI missing');
-if(!html.includes('id="chartBookmark"')||!read('chart-academy.js').includes('gtn_chart_bookmarks'))throw new Error('Chart bookmarks missing');
+if(!html.includes('chart25-search-quiz-v52')||!html.includes('id="chartBookmark"')||!read('chart-academy.js').includes('gtn_chart_bookmarks'))throw new Error('Chart bookmarks missing');
 if(!html.includes('id="saveInstructions"')||!read('app.js').includes('saveInstructions'))throw new Error('Personal instructions save missing');
 if(!read('app.js').includes('bubbleUser')||!read('app.js').includes('✎ Edit'))throw new Error('Edit and resend UI missing');
 if(!read('app.js').includes('renderStarters')||!html.includes('id="q"'))throw new Error('Chat starter prompts missing');
