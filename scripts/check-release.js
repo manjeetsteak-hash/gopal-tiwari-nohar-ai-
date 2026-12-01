@@ -44,7 +44,7 @@ if(!html.includes('id="chartBookmark"')||!read('chart-academy.js').includes('gtn
 if(!html.includes('id="saveInstructions"')||!read('app.js').includes('saveInstructions'))throw new Error('Personal instructions save missing');
 if(!read('app.js').includes('bubbleUser')||!read('app.js').includes('✎ Edit'))throw new Error('Edit and resend UI missing');
 if(!read('app.js').includes('renderStarters')||!html.includes('id="q"'))throw new Error('Chat starter prompts missing');
-if(!read('service-worker.js').includes('gtn-ai-shell-v61-forex200'))throw new Error('Offline cache version not updated');
+if(!read('service-worker.js').includes('gtn-ai-shell-v62-indiafix'))throw new Error('Offline cache version not updated');
 for(const id of ['privacy','about','contact'])if(!html.includes('id="'+id+'"'))throw new Error('Missing info page: '+id);
 if(/id="(gkey|qkey|mkey|ckey|okey|wurl|wtok)"/.test(html))throw new Error('Client-side API credentials field still exists');
 const proChart=fs.readFileSync(path.join(root,'inapp-pro-chart.js'),'utf8');
@@ -71,6 +71,7 @@ if(!app.includes('gtn15_tts_rate')||!app.includes('speechSynthesis.pause()')||!a
 if(!app.includes('gtn15_start_screen')||!app.includes('gtn15_contrast')||!app.includes('gtn15_letter_space'))throw new Error('Accessibility/start-screen settings missing');
 if(!app.includes('gtn15_watchlist')||!app.includes('Position Size कैलकुलेटर')||!app.includes('Risk / Reward कैलकुलेटर'))throw new Error('Market watchlist or risk calculators missing');
 if(!app.includes('learnSearch')||!app.includes('lesson-progress')||!app.includes('gtn15_daily_history'))throw new Error('Learning syllabus search/progress/history missing');
+if(!html.includes('फॉरेक्स सीखें</b><span>200 पाठ')||!app.includes("'NSE:NIFTY':'Index'")||!app.includes("['Index','Index']")||!app.includes("mkSym.india=sym;render();mkChart('india')"))throw new Error('Indian market sector selection or Forex lesson count UI is stale');
 if(!app.includes('chatFolderFilter')||!app.includes('चैट फ़ोल्डर बदलें'))throw new Error('Chat folders missing');
 if(!html.includes('id="imageStyle"')||!html.includes('id="imageRatio"')||!app.includes('Aspect ratio/composition'))throw new Error('Image style/size controls missing');
 if(!html.includes('id="inAppProChart"')||!html.includes('DEMO DATA')||!html.includes('id="proChartCanvas"'))throw new Error('In-app demo chart UI missing');
@@ -128,4 +129,4 @@ if(!worker.includes('मुफ़्त tier में उपलब्ध नह
 
 for(const id of ['hubCalc','hubNotes','hubTodo','hubLearn','hubWatch','hubHours','hubWrite','hubDict','hubGuide','hubBackup','hubUpdates','hubCases'])if(!hub.includes("'"+id+"'"))throw new Error('Daily hub section missing: '+id);
 for(const feature of ['EMI','नोट सेव करें','आज के काम','क्विज़ शुरू करें','वॉचलिस्ट','ऑफ़लाइन शब्दावली','बैकअप रीस्टोर करें','स्टोरेज अनुमान'])if(!hub.includes(feature))throw new Error('Daily hub feature missing: '+feature);
-if(!read('service-worker.js').includes('gtn-ai-shell-v61-forex200')||!read('service-worker.js').includes('daily-hub.js'))throw new Error('Daily hub offline cache not updated');
+if(!read('service-worker.js').includes('gtn-ai-shell-v62-indiafix')||!read('service-worker.js').includes('daily-hub.js'))throw new Error('Daily hub offline cache not updated');

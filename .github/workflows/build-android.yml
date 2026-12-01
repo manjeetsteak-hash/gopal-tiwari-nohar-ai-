@@ -32,7 +32,31 @@ jobs:
       - run: npm test
       - run: npx cap add android
       - run: npm run android:sync
-      - run: chmod +x android/gradlew && cd android && ./gradlew assembleDebug
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
+      - name: Build APK with retry for transient Maven rate limits
+        shell: bash
+        run: |
+          chmod +x android/gradlew
+          cd android
+          for attempt in 1 2 3; do
+            if ./gradlew assembleDebug --no-daemon --max-workers=2; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              delay=$((attempt * 30))
+              echo "Gradle dependency/build attempt $attempt failed; retrying in $delay seconds."
+              sleep "$delay"
+            fi
+          done
+          echo "APK build failed after 3 attempts. Check the Gradle/Maven error above."
+          exit 1
       - uses: actions/upload-artifact@v4
         with:
           name: nohar-ai-debug-apk
