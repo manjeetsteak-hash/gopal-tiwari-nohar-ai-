@@ -143,7 +143,7 @@ if(!app.includes('release=()=>URL.revokeObjectURL(u)')||!app.includes('8_500_000
 if(!read('worker/index.js').includes('/api/quotes')||!read('worker/index.js').includes('const path="/v8/finance/chart/"')||!read('worker/index.js').includes('query1.finance.yahoo.com')||!read('worker/index.js').includes('query2.finance.yahoo.com')||!read('worker/index.js').includes('Quote timestamp missing'))throw new Error('Free market quote endpoint/source missing');
 if(!read('app.js').includes('/api/quotes?market=')||!read('app.js').includes('quote-row')||!read('app.js').includes('startMarketQuoteRefresh')||!read('app.js').includes('visibilitychange'))throw new Error('Indian/Forex quote display, refresh, or resume handling missing');
 if(!read('worker/index.js').includes('query2.finance.yahoo.com')||!read('worker/index.js').includes('All free quote sources unavailable'))throw new Error('Secondary free quote provider fallback missing');
-if(!html.includes('ui-clean-v3-market-quotes')||!read('service-worker.js').includes('v69-market-quotes'))throw new Error('Market quote PWA cache version missing');
+if(!html.includes('ui-clean-v4-news-menu')||!read('service-worker.js').includes('gtn-ai-shell-v70-market-news'))throw new Error('Market news PWA cache version missing');
 
 console.log('Release checks passed: Cloudflare Worker, frontend, privacy pages, and PWA cache.');
 
