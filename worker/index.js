@@ -29,7 +29,7 @@ function corsHeaders(request, env) {
 }
 function json(data, status, cors, extra = {}) {
   return new Response(JSON.stringify(data), {
-    status, headers: { ...cors, ...extra, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...extra }
+    status, headers: { ...cors, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...extra }
   });
 }
 function cleanText(value, max) {
