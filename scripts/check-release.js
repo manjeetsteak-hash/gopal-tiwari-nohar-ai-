@@ -27,7 +27,7 @@ if(!html.includes('data-go="chartAcademy"')||!html.includes('ऑफ़लाइ�
 if(!read('app.js').includes('async function libWiki(more)'))throw new Error('Wikisource search adapter missing');
 if(!read('app.js').includes('async function libGoogle(more)')||!read('app.js').includes("filter:'free-ebooks'"))throw new Error('Free Hindi/English Google Books search missing');
 if(!read('app.js').includes('async function offlineStudy()')||!html.includes('id="offask"'))throw new Error('Offline local study helper missing');
-if(!read('service-worker.js').includes('gtn-ai-shell-v48-offline-study-wikisource'))throw new Error('Offline cache version not updated');
+if(!read('service-worker.js').includes('gtn-ai-shell-v49-offline-helper-googlebooks'))throw new Error('Offline cache version not updated');
 for(const id of ['privacy','about','contact'])if(!html.includes('id="'+id+'"'))throw new Error('Missing info page: '+id);
 if(/id="(gkey|qkey|mkey|ckey|okey|wurl|wtok)"/.test(html))throw new Error('Client-side API credentials field still exists');
 const app=read('app.js');
