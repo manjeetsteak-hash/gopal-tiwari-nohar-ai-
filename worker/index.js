@@ -89,7 +89,7 @@ async function readBody(request) {
 }
 
 function decodeXml(s){return String(s||'').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g,'$1').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&#(\d+);/g,(_,n)=>String.fromCodePoint(Number(n))).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim()}
-function xmlTag(item,tag){const m=new RegExp('<'+tag+'(?:\\s[^>]*)?>([\\s\\S]*?)<\\/'+tag+'>','i').exec(item);return m?decodeXml(m[1]):''}
+function xmlTag(item,tag){const m=new RegExp('<'+tag+'(?:\s[^>]*)?>([\s\\S]*?)<\\/'+tag+'>','i').exec(item);return m?decodeXml(m[1]):''}
 async function parseRss(xml,defaultSource='समाचार',limit=20){
  const items=[],re=/<item>([\s\S]*?)<\/item>/gi;let m;
  while((m=re.exec(xml))&&items.length<limit){
@@ -126,7 +126,8 @@ async function scrapeHindiNewsPage(url,source,limit=20){
  }
  return items;
 }
-async function marketRssNews(category){
+async function marketRssNews(category,dateRange=null){
+ if(dateRange){const base=NEWS_TOPICS[category]||NEWS_TOPICS.india;const query=base.replace(/\s+when:\d+d\b/g,'');let items=await googleNews(`${query} after:${dateRange.from} before:${dateRange.to}`,'hi','IN','IN:hi',30);if(category==='forexonly')items=items.filter(x=>FOREX_NEWS_TERMS.test(x.title+' '+x.description));return items.slice(0,30)}
  const shareFeeds=[
   ['https://hindi.business-standard.com/rss/markets/share-market.xml','Business Standard हिंदी'],
   ['https://api.livehindustan.com/feeds/rss/business/share-market/rssfeed.xml','Live Hindustan हिंदी'],
@@ -180,8 +181,9 @@ export default {
       if (!originAllowed(request, env)) return json({ error: "केवल आधिकारिक ऐप से अनुरोध स्वीकार हैं।" }, 403, cors);
       if (rateLimited(request, "news", 60)) return json({ error: "समाचार अनुरोध की सीमा पूरी हो गई। थोड़ी देर बाद कोशिश करें।" }, 429, cors);
       const category=String(url.searchParams.get("category")||"india");
-      const query=NEWS_TOPICS[category]||NEWS_TOPICS.india;
-      try{return json({category,updatedAt:new Date().toISOString(),items:await marketRssNews(category)},200,cors,{"Cache-Control":"public, max-age=60, stale-while-revalidate=120"});}
+      const from=url.searchParams.get("from"),to=url.searchParams.get("to");let dateRange=null;
+      if(from||to){const valid=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||"")&&!Number.isNaN(Date.parse(s+"T00:00:00Z"));if(!valid(from)||!valid(to)||Date.parse(to+"T00:00:00Z")<=Date.parse(from+"T00:00:00Z")||Date.parse(to+"T00:00:00Z")-Date.parse(from+"T00:00:00Z")>8*86400000)return json({error:"समाचार की तारीख़ सही नहीं है।"},400,cors);dateRange={from,to};}
+      try{return json({category,from:from||null,to:to||null,updatedAt:new Date().toISOString(),items:await marketRssNews(category,dateRange)},200,cors,{"Cache-Control":"public, max-age=60, stale-while-revalidate=120"});}
       catch{return json({error:"हिंदी बाजार समाचार स्रोत अभी उपलब्ध नहीं हैं। कृपया थोड़ी देर बाद फिर कोशिश करें।"},502,cors);}
     }
     if (url.pathname === "/api/search" && request.method === "GET") {
