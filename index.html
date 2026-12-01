@@ -170,9 +170,9 @@ body.menu-open #topicDrawer{transform:translateX(0)}
 <section id="marketNews" class="screen" aria-label="शेयर बाजार और फॉरेक्स की हिंदी खबरें">
   <div class="bar"><button class="ib" data-go="home" aria-label="वापस">←</button><h2 class="serif">शेयर + Forex News</h2><button class="ib" id="marketNewsRefresh" aria-label="खबरें अभी ताज़ा करें">↻</button></div>
   <div class="panel">
-    <p class="note">यहाँ केवल भारतीय शेयर बाज़ार और Forex / विदेशी मुद्रा बाज़ार की खबरें दिखाई जाएँगी। खबरें हिंदी Google News RSS से आती हैं। पेज खुला रहने पर हर 5 मिनट में अपने-आप अपडेट होगा।</p>
+    <p class="note">यहाँ केवल भारतीय शेयर बाज़ार और Forex / विदेशी मुद्रा बाज़ार की खबरें दिखाई जाएँगी। खबरें हिंदी Google News RSS से आती हैं। पेज खुला रहने पर हर 1 मिनट में अपने-आप अपडेट होगा।</p>
     <div class="chips" id="marketNewsTabs" aria-label="बाजार खबर चुनें"><button class="chip on" type="button" data-market-news="sharemarket">🇮🇳 भारतीय शेयर बाज़ार</button><button class="chip" type="button" data-market-news="forexonly">💱 Forex / विदेशी मुद्रा</button></div>
-    <div class="tb"><select id="marketNewsTime" aria-label="खबरों की अवधि"><option value="all">सभी खबरें</option><option value="24h">पिछले 24 घंटे</option><option value="7d">पिछले 7 दिन</option></select><span class="note">ऑटो अपडेट: हर 5 मिनट</span></div>
+    <div class="tb"><select id="marketNewsPeriod" aria-label="समाचार की तारीख़"><option value="latest">ताज़ा खबरें</option><option value="today">आज की खबरें</option><option value="yesterday">कल की खबरें</option><option value="7d">पिछले 7 दिन</option></select><select id="marketNewsTime" aria-label="खबरों की अवधि"><option value="all">सभी खबरें</option><option value="24h">पिछले 24 घंटे</option><option value="7d">पिछले 7 दिन</option></select><span class="note">ऑटो अपडेट: हर 1 मिनट</span></div>
     <p id="marketNewsUpdated" class="note" aria-live="polite">ताज़ा खबरें लाई जा रही हैं…</p><div id="marketNewsList" aria-live="polite"></div>
     <p class="note">खबरों का अपडेट समाचार स्रोत पर निर्भर है; यह NSE/BSE या Forex का लाइव भाव/ट्रेडिंग फीड नहीं है। शीर्षक के लिंक से मूल प्रकाशक की खबर पढ़ें। यह निवेश सलाह नहीं है।</p>
   </div>
