@@ -26,7 +26,7 @@ if(!app.includes('nohar-ai-api.manjeetsteak.workers.dev')||!app.includes('locati
 const forex=read('forex-data.js');
 const forexContext={};
 vm.runInNewContext(forex+';globalThis.__forexLessons=forexLessons;',forexContext);
-if(forexContext.__forexLessons.length!==20)throw new Error('Forex course must contain 20 distinct lessons');
+if(forexContext.__forexLessons.length!==22)throw new Error('Forex course must contain 22 distinct lessons');
 const forexTitles=forexContext.__forexLessons.map(x=>x[0].trim().toLowerCase());
 if(new Set(forexTitles).size!==forexTitles.length)throw new Error('Duplicate Forex lesson title found');
 const forexBodies=forexContext.__forexLessons.map(x=>String(x[2]).replace(/\\s+/g,' ').trim().toLowerCase());
