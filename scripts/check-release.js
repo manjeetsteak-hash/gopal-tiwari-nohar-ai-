@@ -124,8 +124,8 @@ console.log('Release checks passed: Cloudflare Worker, frontend, privacy pages, 
 if(!worker.includes('मुफ़्त tier में उपलब्ध नहीं है। कोई paid request नहीं भेजी गई।')||!html.includes('id="makeImage" disabled'))throw new Error('Paid-only image generation regression');
 if(!html.includes('color-mix(in srgb,var(--rose)')||!html.includes('.tile b{color:var(--ink)')||!html.includes('.tile span{color:var(--mute)}'))throw new Error('Dark theme contrast regression');
 if(!app.includes('hist.slice(-10)')||!app.includes('API key सेट:'))throw new Error('Chat history limit or model configuration disclosure missing');
-if(!hub.includes("if(!put('notes',a.slice(0,300)))")||!hub.includes("if(!put('tasks',a))"))throw new Error('Daily Hub storage failure feedback missing');
 const hub=read('daily-hub.js');
+if(!hub.includes("if(!put('notes',a.slice(0,300)))")||!hub.includes("if(!put('tasks',a))"))throw new Error('Daily Hub storage failure feedback missing');
 if(hub.includes('400 पाठ'))throw new Error('Daily Hub course count must not claim 400 lessons');
 for(const id of ['hubCalc','hubNotes','hubTodo','hubLearn','hubWatch','hubHours','hubWrite','hubDict','hubGuide','hubBackup','hubUpdates','hubCases'])if(!hub.includes("'"+id+"'"))throw new Error('Daily hub section missing: '+id);
 for(const feature of ['EMI','नोट सेव करें','आज के काम','क्विज़ शुरू करें','वॉचलिस्ट','ऑफ़लाइन शब्दावली','बैकअप रीस्टोर करें','स्टोरेज अनुमान'])if(!hub.includes(feature))throw new Error('Daily hub feature missing: '+feature);
