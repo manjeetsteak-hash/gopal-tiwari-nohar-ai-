@@ -112,7 +112,7 @@ body.menu-open #topicDrawer{transform:translateX(0)}
 .drawer-foot{margin-top:auto;border-top:1px solid var(--line);padding-top:10px}
 @media(min-width:700px){#topicDrawer{width:320px}}
 
-.home-more,.chat-advanced{width:100%;margin:10px 0;border:1px solid var(--line);border-radius:14px;background:var(--card);text-align:left}.home-more>summary,.chat-advanced>summary{padding:12px 14px;color:var(--rose);font-weight:600;cursor:pointer;list-style:none}.home-more>summary::-webkit-details-marker,.chat-advanced>summary::-webkit-details-marker{display:none}.home-more[open],.chat-advanced[open]{padding-bottom:10px}.home-more .tiles{padding:0 8px}.chat-core-controls{align-items:center;flex-wrap:wrap}.chat-core-controls #modelNote{flex-basis:100%;padding-left:4px}.chat-advanced .tb{padding:4px 10px;flex-wrap:wrap}#backTop{position:fixed;z-index:75;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 88px);width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--rose);box-shadow:0 4px 16px #0002;font-size:20px;opacity:0;visibility:hidden;transform:translateY(8px);transition:.18s}#backTop.visible{opacity:1;visibility:visible;transform:none}@media(min-width:700px){.screen{max-width:760px}}
+.home-more,.chat-advanced{width:100%;margin:10px 0;border:1px solid var(--line);border-radius:14px;background:var(--card);text-align:left}.home-more>summary,.chat-advanced>summary{padding:12px 14px;color:var(--rose);font-weight:600;cursor:pointer;list-style:none}.home-more>summary::-webkit-details-marker,.chat-advanced>summary::-webkit-details-marker{display:none}.home-more[open],.chat-advanced[open]{padding-bottom:10px}.home-more .tiles{padding:0 8px}.chat-core-controls{align-items:center;flex-wrap:wrap}.chat-core-controls #modelNote{flex-basis:100%;padding-left:4px}.chat-advanced .tb{padding:4px 10px;flex-wrap:wrap}#backTop{position:fixed;z-index:75;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 88px);width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--rose);box-shadow:0 4px 16px #0002;font-size:20px;opacity:0;visibility:hidden;transform:translateY(8px);transition:.18s}#backTop.visible{opacity:1;visibility:visible;transform:none}#imageStyle,#imageRatio,#makeImage{display:none!important}@media(min-width:700px){.screen{max-width:760px}}
 </style>
 </head>
 <body>
@@ -154,7 +154,7 @@ body.menu-open #topicDrawer{transform:translateX(0)}
   <div class="bar"><button class="ib" data-go="home" aria-label="वापस">←</button><h2 class="serif">Gopal Tiwari Nohar AI</h2><button class="ib" id="newchat" aria-label="नई चैट">＋</button><button class="ib" data-go="chats" aria-label="पुरानी चैट">🕘</button><button class="ib" id="clear" aria-label="चैट साफ़ करें">🗑</button></div>
   <div class="tb chat-core-controls"><button class="chip" id="webSearch">🌐 लाइव खबर संदर्भ बंद</button><select id="mode" aria-label="AI मॉडल"><option value="auto" selected>स्वचालित · Gemini Flash</option></select><span class="note" id="modelNote" aria-live="polite">उपलब्ध AI मॉडल लोड हो रहे हैं…</span></div>
   <details class="chat-advanced"><summary>＋ अन्य चैट सुविधाएँ</summary><div class="tb"><button class="chip" id="spk">🔊 जवाब सुनें</button><button class="chip" id="liveVoice">🎙️ बातचीत करें</button><button class="chip" id="screenRead">📱 स्क्रीन पढ़ें</button><select id="imageStyle" aria-label="तस्वीर की शैली" disabled><option value="natural">सामान्य</option><option value="photo">फोटो</option><option value="illustration">चित्र</option><option value="watercolor">जलरंग</option><option value="3d">3D</option></select><select id="imageRatio" aria-label="तस्वीर का आकार" disabled><option value="square">वर्ग 1:1</option><option value="portrait">लंबवत 4:5</option><option value="landscape">चौड़ा 16:9</option></select><button class="chip" id="makeImage" disabled>🎨 तस्वीर बनाएँ · मुफ़्त tier में उपलब्ध नहीं</button><button class="chip" id="makePdf">📄 PDF बनाएँ</button></div>
-  <p class="note">तस्वीर बनाने का API इस समय मुफ़्त tier में उपलब्ध नहीं है; कोई paid अनुरोध नहीं भेजा जाएगा। फ़ोटो/PDF जोड़ना, आवाज़ और स्क्रीन पढ़ने की सुविधा आपके फ़ोन और ब्राउज़र पर निर्भर करती है।</p></details>
+  <p class="note">फ़ोटो/PDF जोड़ना, आवाज़ और स्क्रीन पढ़ने की सुविधा आपके फ़ोन और ब्राउज़र पर निर्भर करती है।</p></details>
   <p class="note" id="webSearchHint">बंद: सामान्य AI जवाब। आज की खबर, सरकारी घोषणा या हालिया घटना पूछते समय चालू करें।</p><p class="note">इनपुट मदद: 📎 एक बार में अधिकतम 3 PNG/JPEG/WEBP फोटो या PDF; फोटो 1600px तक resize होती है। PDF में 20 पेज तक text पढ़ा जाता है और scanned PDF में OCR पहले 5 पेज तक। 🎤 आवाज़ browser/Android Speech Services पर निर्भर है। 📱 Screen Read हर मोबाइल browser में उपलब्ध नहीं—न हो तो screenshot जोड़ें। 🎨 तस्वीर बनाने के लिए इंटरनेट और उपलब्ध image सेवा चाहिए। 📄 PDF export browser के print/share support पर निर्भर है।</p><div id="fstat" class="note" aria-live="polite"></div>
   <div id="log" aria-live="polite"><div class="m a">नमस्ते! मैं Gopal Tiwari Nohar AI हूँ। हिंदी, English या Hinglish में पूछिए।</div></div>
   <div class="compose">
@@ -188,12 +188,16 @@ body.menu-open #topicDrawer{transform:translateX(0)}
   <div class="mk"><div class="tape" id="india-tape"></div>
   <div class="tb" style="padding:4px 0"><input id="india-stock-search" type="search" placeholder="कंपनी या NSE सिंबल खोजें (जैसे RELIANCE, TCS)" aria-label="भारतीय शेयर खोजें" style="width:100%"><span id="india-stock-count" class="note" aria-live="polite">21 चुने हुए इंडेक्स/शेयर</span></div>
   <div class="chips" id="india-chips" aria-label="त्वरित शेयर चयन"></div><div class="chart" id="india-chart"></div>
+  <button class="btn" id="india-ai-analysis" style="width:100%;margin-top:8px">✨ इस शेयर चार्ट का AI विश्लेषण</button>
+  <div class="bk" id="india-watchlist"><b>☆ मेरी शेयर Watchlist</b><div id="india-watchlist-items" class="chips"></div></div>
   <p class="note">यहाँ 21 चुने हुए NSE/BSE इंडेक्स और शेयर खोजें। यह पूरी NSE/BSE सूची या 5,000 सत्यापित शेयर नहीं है। TradingView का मुफ़्त फ़ीड देरी से आ सकता है; यह exchange का guaranteed real-time feed नहीं है। कोई symbol न खुले तो retry करें या TradingView पर खोलें। यह निवेश सलाह नहीं है।</p></div>
 </section>
 
 <section id="forex" class="screen" aria-label="फॉरेक्स मार्केट">
   <div class="bar"><button class="ib" data-go="home" aria-label="वापस">←</button><h2 class="serif">फॉरेक्स मार्केट</h2></div>
   <div class="mk"><div class="tape" id="forex-tape"></div><div class="chips" id="forex-chips"></div><div class="chart" id="forex-chart"></div>
+  <button class="btn" id="forex-ai-analysis" style="width:100%;margin-top:8px">✨ इस Forex चार्ट का AI विश्लेषण</button>
+  <div class="bk"><b>☆ मेरी Forex Watchlist</b><div id="forex-watchlist-items" class="chips"></div></div>
   <p class="note">चार्ट/भाव TradingView के बाहरी feed पर निर्भर हैं; मुफ़्त feed में देरी या अनुपलब्ध symbol संभव है। न खुले तो retry करें या TradingView पर खोलें। यह guaranteed real-time quote नहीं है और निवेश सलाह नहीं है।</p></div>
 </section>
 
@@ -219,7 +223,7 @@ body.menu-open #topicDrawer{transform:translateX(0)}
   </div>
   <div class="panel" id="chartPanel">
     <p class="note">25 अलग पैटर्न—हर पैटर्न का एक चार्ट उदाहरण। चार्ट 2140 × 1200 px SVG में बनते हैं; ज़ूम और डाउनलोड कर सकते हैं। OHLC डेटा काल्पनिक/शैक्षिक है, वास्तविक बाजार डेटा नहीं।</p>
-    <div class="bk"><b id="chartCount">25 अलग पैटर्न उदाहरण</b><p id="chartPatternCount" class="note"></p></div>
+    <div class="bk"><b id="chartCount">25 अलग पैटर्न उदाहरण</b><p id="chartPatternCount" class="note"></p><p id="chartProgress" class="note">देखे गए पैटर्न: 0 / 25</p><button class="chip" id="chartQuiz">📝 5 सवालों का छोटा क्विज़</button><div id="chartQuizBox"></div></div>
     <input id="chartSearch" type="search" placeholder="Doji, Hammer, Triangle खोजें…" aria-label="चार्ट पैटर्न खोजें" style="width:100%;margin:8px 0">
     <div class="chips" id="chartFilters"></div><div class="chips" id="chartPatternList"></div>
     <div class="bk"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><b id="chartNumber">उदाहरण 1 / 25</b><span class="note" id="chartCategory"></span></div><h3 id="chartName" style="margin:8px 0"></h3><div id="chartSvg" class="chart-visual"></div><div class="chips" style="margin-top:10px"><button class="chip" id="chartPrev">← पिछला</button><button class="chip" id="chartNext">अगला →</button><button class="chip" id="chartRandom">अलग उदाहरण</button><button class="chip" id="chartBookmark">☆ Bookmark</button><button class="chip" id="chartDownload">↓ 2140px SVG डाउनलोड</button></div></div>
