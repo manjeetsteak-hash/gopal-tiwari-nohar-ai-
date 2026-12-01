@@ -23,7 +23,7 @@ jobs:
       - name: Verify built Chart Academy asset
         run: |
           test -s www/chart-academy.js
-          grep -Fq 'chart5000-patterns2' www/index.html
+          grep -Fq 'chart25-unique-patterns3' www/index.html
       - name: Deploy Cloudflare Worker and app
         uses: cloudflare/wrangler-action@v3
         with:
@@ -59,7 +59,7 @@ jobs:
         run: |
           set -euo pipefail
           curl -fsS --retry 4 --retry-all-errors --retry-delay 2 "$BASE_URL/" -o /tmp/nohar-index.html
-          grep -Fq 'chart5000-patterns2' /tmp/nohar-index.html
+          grep -Fq 'chart25-unique-patterns3' /tmp/nohar-index.html
           echo "Live app index verified."
 
       - name: Verify live Chart Academy script
@@ -67,6 +67,6 @@ jobs:
           BASE_URL: https://nohar-ai-api.manjeetsteak.workers.dev
         run: |
           set -euo pipefail
-          curl -fsS --retry 4 --retry-all-errors --retry-delay 2 "$BASE_URL/chart-academy.js?v=chart5000-patterns2" -o /tmp/nohar-chart.js
+          curl -fsS --retry 4 --retry-all-errors --retry-delay 2 "$BASE_URL/chart-academy.js?v=chart25-unique-patterns3" -o /tmp/nohar-chart.js
           grep -Fq 'function data(index,p)' /tmp/nohar-chart.js
           echo "Live Chart Academy script verified."
