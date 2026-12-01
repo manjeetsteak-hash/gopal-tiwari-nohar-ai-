@@ -159,3 +159,31 @@ if(!read('index.html').includes('id="india-ai-analysis"')||!read('index.html').i
 if(!read('app.js').includes('gtn15_forex_watchlist')||!read('index.html').includes('india-watchlist-items')||!read('index.html').includes('forex-watchlist-items'))throw new Error('India/Forex watchlists missing');
 if(!read('chart-academy.js').includes('gtn_chart_seen')||!read('chart-academy.js').includes('chartQuiz'))throw new Error('Chart learning progress/quiz missing');
 if(!read('index.html').includes('id="chartProgress"')||!read('index.html').includes('id="chartQuizBox"'))throw new Error('Chart learning progress UI missing');
+
+
+// Android/WebView startup performance guard: keep large feature datasets off the
+// initial parser path, but keep every asset packaged for offline/native use.
+const perfHtml = read('index.html');
+const perfApp = read('app.js');
+const perfBuild = read('scripts/build-www.js');
+const perfSw = read('service-worker.js');
+for (const script of ['chart-academy.js', 'inapp-pro-chart.js', 'app.js', 'menu.js']) {
+  const re = new RegExp('<script[^>]+src=["\\'][^"\\']*' + script.replace('.', '\\.') + '(?:\\?[^"\\']*)?["\\'][^>]*defer');
+  if (!re.test(perfHtml)) throw new Error('Startup script must remain deferred: ' + script);
+}
+if (/<script[^>]+src=["'][^"']*(?:tools-data|forex-data|share-market-data|daily-hub)\\.js/.test(perfHtml)) {
+  throw new Error('Large feature data must not be eagerly parsed at app startup');
+}
+if (!perfApp.includes("await lazy('./tools-data.js')") || !perfApp.includes("async function initTools()")) {
+  throw new Error('Tool catalogue must load on demand when Tools is opened');
+}
+if (!perfApp.includes("lazy('./share-market-data.js?v=allshares14')") || !perfApp.includes("lazy('./forex-data.js?v=forex200')")) {
+  throw new Error('Share/Forex lesson datasets must load on demand');
+}
+if (!perfApp.includes("requestIdleCallback(load,{timeout:1800})") || !perfApp.includes("setTimeout(load,350)")) {
+  throw new Error('Daily Hub must stay off the critical startup path with a fallback');
+}
+for (const asset of ['tools-data.js', 'forex-data.js', 'share-market-data.js', 'daily-hub.js', 'inapp-pro-chart.js']) {
+  if (!perfBuild.includes('"' + asset + '"')) throw new Error('Native/PWA build must package feature asset: ' + asset);
+  if (!perfSw.includes("'" + asset)) throw new Error('Offline cache must retain feature asset: ' + asset);
+}
