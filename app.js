@@ -1,6 +1,5 @@
 // Fonts are loaded asynchronously from the app script; CSP blocks inline event handlers.
-(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap';document.head.appendChild(l)if(!$(curScreen)||!$(curScreen).classList.contains('screen'))curScreen='home';try{history.replaceState({s:curScreen},'')}catch{}show(curScreen);
-})();
+(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap';document.head.appendChild(l)})();
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch{return d}},set(k,v){try{localStorage.setItem(k,v);return true}catch{return false}}};
@@ -400,4 +399,5 @@ async function refreshModels(){
 }
 setTimeout(warm,600);setTimeout(refreshModels,900);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){warm();refreshModels()}});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('./service-worker.js').catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(curScreen==='offline')offline()})}
+if(!$(curScreen)||!$(curScreen).classList.contains('screen'))curScreen='home';try{history.replaceState({s:curScreen},'')}catch{}show(curScreen);
 })();
