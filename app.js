@@ -78,7 +78,10 @@ const sessions=()=>{try{const a=JSON.parse(store.get('gtn15_chats','[]'));return
 const saveSessions=a=>store.set('gtn15_chats',JSON.stringify(a.slice(0,30)));
 const titleOf=h=>{const u=h.find(m=>m.role==='user');return u?u.content.replace(/\s+/g,' ').trim().slice(0,48):'खाली चैट'};
 function archiveCurrent(){if(!hist.length)return;const a=sessions();a.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:titleOf(hist),ts:Date.now(),m:hist.slice(-40)});saveSessions(a)}
-function renderLog(){log.textContent='';if(!hist.length)bubble('a',GREET);else hist.forEach(m=>m.role==='user'?bubble('u',m.content):bubbleMd(m.content))}
+function bubbleUser(txt,index){const d=bubble('u',''),span=document.createElement('span'),edit=document.createElement('button');span.textContent=txt;edit.className='user-edit';edit.textContent='✎ Edit';edit.onclick=()=>{if(ctl){$('fstat').textContent='पहले चल रहा जवाब रोकें।';return}setQ(txt);hist=hist.slice(0,index);saveHist();renderLog();$('q').focus();$('fstat').textContent='सवाल संपादित करें और फिर भेजें।'};d.append(span,edit);return d}
+const starters=[['📈 सीखें','Nifty चार्ट कैसे समझें? शुरुआती स्तर से सरल हिंदी में समझाओ।'],['✉️ लिखें','एक सरल और विनम्र ईमेल लिखो: [अपना विषय लिखें]'],['🧠 समझें','इस विषय को आसान हिंदी में उदाहरण सहित समझाओ: [विषय]'],['🔎 विश्लेषण','इस जानकारी का फायदे, नुकसान और जोखिम सहित विश्लेषण करो: [विवरण]'],['📰 ताज़ा खबरें','भारत की आज की प्रमुख आर्थिक और बाजार खबरें बताओ।']];
+function renderStarters(){const wrap=document.createElement('div');wrap.className='starter-wrap';const title=document.createElement('p');title.className='note';title.textContent='तुरंत आज़माएँ';wrap.appendChild(title);starters.forEach(([label,prompt])=>{const b=document.createElement('button');b.className='chip';b.textContent=label;b.onclick=()=>{setQ(prompt);$('q').focus()};wrap.appendChild(b)});log.appendChild(wrap)}
+function renderLog(){log.textContent='';if(!hist.length){bubble('a',GREET);renderStarters()}else hist.forEach((m,i)=>m.role==='user'?bubbleUser(m.content,i):bubbleMd(m.content))}
 function busy(){if(ctl){$('fstat').textContent='पहले चल रहा जवाब रोकें (⏹)।';return true}return false}
 function newChat(){if(busy())return;archiveCurrent();hist=[];saveHist();atts=[];$('fstat').textContent='';renderLog()}
 function openSession(id){if(busy())return;const a=sessions(),s=a.find(x=>x.id===id);if(!s)return;saveSessions(a.filter(x=>x.id!==id));archiveCurrent();hist=s.m.slice(-40);saveHist();renderLog();go('chat')}
@@ -113,7 +116,9 @@ async function run(text,out,st,opts){
   ctl=new AbortController();const sig=ctl.signal;setSend(true);
   try{
     {
-      const body={prompt:text,history:hist.slice(-12),mode:$('mode').value,attachments:atts,stream:false};
+      let effectivePrompt=text;const custom=store.get('gtn15_custom_instructions','').trim();if(custom)effectivePrompt='यूज़र की स्थायी पसंद/निर्देश: '+custom+'\n\nयूज़र का सवाल: '+text;
+      if(store.get('gtn15_websearch','0')==='1'){try{const wr=await fetch(base+'/api/search?q='+encodeURIComponent(text.slice(0,180)),{signal:sig});if(wr.ok){const wd=await wr.json();if(wd.items&&wd.items.length){effectivePrompt+='\n\nताज़ा समाचार संदर्भ (स्रोत/समय सहित):\n'+wd.items.map((x,i)=>(i+1)+'. '+x.title+' | '+x.source+' | '+x.published+' | '+x.description+' | '+x.url).join('\n');st.srcs=[...(st.srcs||[]),...wd.items.map(x=>({title:x.title,url:x.url}))];st.notice='Google News RSS से ताज़ा समाचार संदर्भ जोड़े गए हैं।'}}}catch(e){if(e.name==='AbortError')throw e;st.notice='लाइव समाचार खोज अभी उपलब्ध नहीं; सामान्य AI जवाब जारी है।'}}
+      const body={prompt:effectivePrompt,history:hist.slice(-12),mode:$('mode').value,attachments:atts,stream:false};
       if(opts.exclude&&opts.exclude.length)body.exclude=opts.exclude;if(opts.continueFrom)body.continueFrom=opts.continueFrom;
       const r=await fetch(base,{method:'POST',headers:hdr(),signal:sig,body:JSON.stringify(body)});
       const ct=r.headers.get('Content-Type')||'';st.provider=r.headers.get('X-AI-Provider')||st.provider;st.model=r.headers.get('X-AI-Model')||st.model;
@@ -140,7 +145,7 @@ async function ask(){
   const text=$('q').value.trim();if(!text)return;
   if(navigator.onLine===false){bubble('e','इंटरनेट बंद है। चालू करके दोबारा भेजें (आपका सवाल बॉक्स में रखा है)।');return}
   
-  setQ('');bubble('u',text);const out=bubble('a','…');
+  setQ('');bubbleUser(text,hist.length);const out=bubble('a','…');
   await run(text,out,{acc:'',srcs:[]})
 }
 
