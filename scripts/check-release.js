@@ -51,7 +51,10 @@ if(new Set(forexTitles).size!==forexTitles.length)throw new Error('Duplicate For
 const forexBodies=forexContext.__forexLessons.map(x=>String(x[2]).replace(/\s+/g,' ').trim().toLowerCase());
 if(new Set(forexBodies).size!==forexBodies.length)throw new Error('Duplicate Forex lesson explanation found');
 for(const lesson of forexContext.__forexLessons){if(!lesson[0]||!lesson[2]||!lesson[3]||!lesson[4]||!Array.isArray(lesson[6])||lesson[6].length<2||!lesson[7])throw new Error('Forex lesson missing explanation, example, reminder, quiz or answer: '+lesson[0]);}
-const appSymbols=['NSE:NIFTY','NSE:BANKNIFTY','BSE:SENSEX','BSE:BANKEX','NSE:RELIANCE','NSE:TCS','NSE:HDFCBANK','NSE:ICICIBANK','NSE:INFY','FX:EURUSD','FX:GBPUSD','FX:USDJPY','FX_IDC:USDINR','OANDA:XAUUSD','OANDA:XAGUSD','FX:AUDUSD'];
+const appSymbols=['NSE:NIFTY','NSE:BANKNIFTY','BSE:SENSEX','NSE:RELIANCE','NSE:TCS','NSE:HDFCBANK','NSE:ICICIBANK','NSE:INFY','NSE:SBIN','NSE:BHARTIARTL','NSE:ITC','NSE:LT','NSE:AXISBANK','NSE:KOTAKBANK','NSE:WIPRO','NSE:TATAMOTORS','NSE:SUNPHARMA','NSE:MARUTI','NSE:BAJFINANCE','NSE:ASIANPAINT','NSE:HINDUNILVR','FX:EURUSD','FX:GBPUSD','FX:USDJPY','FX_IDC:USDINR','OANDA:XAUUSD','OANDA:XAGUSD','FX:AUDUSD'];
+if(!html.includes('id="india-stock-search"')||!app.includes('मिले:')||!app.includes('const rows=MK[k].list.filter'))throw new Error('Indian market stock search missing');
+if(app.includes('EQ'+String(1).padStart(4,'0'))||app.includes('Indian Stock '))throw new Error('Fake generated stock placeholders must not be presented as listed securities');
+
 for(const symbol of appSymbols)if(!app.includes(symbol))throw new Error('TradingView symbol missing: '+symbol);
 
 if(html.includes('उदाहरण 1 / 5000')||!html.includes('उदाहरण 1 / 25'))throw new Error('Chart Academy counter placeholder must show 1 / 25');
