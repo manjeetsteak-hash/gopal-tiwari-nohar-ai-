@@ -244,7 +244,7 @@ const hdr=()=>({'Content-Type':'application/json'});
 try{['gtn15_gkey','gtn15_qkey','gtn15_okey','gtn15_mkey','gtn15_ckey','gtn15_token','gtn15_worker'].forEach(k=>localStorage.removeItem(k))}catch{}
 const loadScript=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(Error('लाइब्रेरी लोड नहीं हुई, इंटरनेट जाँचिए'));document.head.appendChild(s)});
 const _lz={};const lazy=src=>_lz[src]||(_lz[src]=loadScript(src).catch(e=>{delete _lz[src];throw e}));
-function imgB64(f){return new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.85).split(',')[1])};im.onerror=()=>no(Error('फोटो नहीं खुली'));im.src=u})}
+function imgB64(f){return new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(f),release=()=>URL.revokeObjectURL(u);im.onload=()=>{try{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const ctx=c.getContext('2d');if(!ctx)throw Error('फोटो प्रोसेस नहीं हो पाई');ctx.drawImage(im,0,0,c.width,c.height);const data=c.toDataURL('image/jpeg',.85).split(',')[1];release();ok(data)}catch(e){release();no(e)}};im.onerror=()=>{release();no(Error('फोटो नहीं खुली'))};im.src=u})}
 async function pdfText(f){
   if(!window.pdfjsLib){await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}
   const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let t='',low=[];
@@ -258,9 +258,14 @@ async function pdfText(f){
 $('att').onclick=()=>$('file').click();
 $('file').onchange=async e=>{for(const f of [...e.target.files]){if(atts.length>=3){$('fstat').textContent='अधिकतम 3 फाइलें।';break}
   try{$('fstat').textContent=f.name+' तैयार हो रही है…';
-    if(f.type==='application/pdf')atts.push({type:'pdf_text',name:f.name,text:await pdfText(f)});
-    else if(/^image\/(png|jpeg|webp)$/.test(f.type))atts.push({type:'image',mimeType:'image/jpeg',data:await imgB64(f)});
+    if(f.type==='application/pdf'&&f.size>20*1024*1024)throw Error('PDF फ़ाइल 20 MB से छोटी रखें।');
+    if(/^image\\//.test(f.type)&&f.size>8*1024*1024)throw Error('तस्वीर 8 MB से छोटी रखें।');
+    let item;
+    if(f.type==='application/pdf')item={type:'pdf_text',name:f.name,text:await pdfText(f)};
+    else if(/^image\\/(png|jpeg|webp)$/.test(f.type))item={type:'image',mimeType:'image/jpeg',data:await imgB64(f)};
     else throw Error('सिर्फ़ PNG/JPEG/WEBP या PDF');
+    if(JSON.stringify([...atts,item]).length>8_500_000)throw Error('कुल जुड़ी फाइलें बड़ी हैं। कम/छोटी फाइलें चुनें।');
+    atts.push(item);
     $('fstat').textContent='जुड़ी फाइलें: '+atts.length}catch(x){$('fstat').textContent='त्रुटि: '+x.message}}
   e.target.value=''};
 const speakable=md=>String(md).replace(/```[\s\S]*?```/g,' कोड ब्लॉक ').replace(/`([^`]*)`/g,'$1').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/\*\*|__|\*/g,'').replace(/^\s*#+\s*/gm,'').replace(/^\s*[-•]\s+/gm,'').replace(/\|/g,' ').replace(/\s+/g,' ').trim().slice(0,4000);
