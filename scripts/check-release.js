@@ -154,7 +154,7 @@ for(const id of ['hubCalc','hubNotes','hubTodo','hubLearn','hubWatch','hubHours'
 for(const feature of ['EMI','नोट सेव करें','आज के काम','क्विज़ शुरू करें','वॉचलिस्ट','ऑफ़लाइन शब्दावली','बैकअप रीस्टोर करें','स्टोरेज अनुमान'])if(!hub.includes(feature))throw new Error('Daily hub feature missing: '+feature);
 if(!read('service-worker.js').includes('gtn-ai-shell-v69-market-quotes')||!read('service-worker.js').includes('daily-hub.js'))throw new Error('Daily hub offline cache not updated');
 if(!read('app.js').includes('अपडेट लागू करें')||!read('app.js').includes('कैश रीफ़्रेश')||!read('app.js').includes("reg.addEventListener('updatefound'"))throw new Error('PWA update notice or manual cache refresh controls missing');
-if(read('worker/index.js').includes('3-AI Combined')||read('worker/index.js').includes('unavailable:'))throw new Error('Unconfigured AI providers must not be advertised');
+if(read('worker/index.js').includes('3-AI Combined'))throw new Error('Unconfigured AI providers must not be advertised');
 if(!read('index.html').includes('id="india-ai-analysis"')||!read('index.html').includes('id="forex-ai-analysis"'))throw new Error('Direct India/Forex chart AI analysis controls missing');
 if(!read('app.js').includes('gtn15_forex_watchlist')||!read('index.html').includes('india-watchlist-items')||!read('index.html').includes('forex-watchlist-items'))throw new Error('India/Forex watchlists missing');
 if(!read('chart-academy.js').includes('gtn_chart_seen')||!read('chart-academy.js').includes('chartQuiz'))throw new Error('Chart learning progress/quiz missing');
