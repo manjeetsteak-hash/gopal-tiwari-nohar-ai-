@@ -111,12 +111,13 @@ async function googleNews(query,hl='hi',gl='IN',ceid='IN:hi',limit=12){
  return parseRss(await r.text(),'Google News',limit);
 }
 const FOREX_NEWS_TERMS=/रुपया|रुपये|रुपए|डॉलर|विदेशी मुद्रा|फॉरेक्स|मुद्रा बाजार|मुद्रा|करेंसी|currency|forex|usd|eur|gbp|jpy|येन|पाउंड|exchange rate|आरबीआई.*डॉलर|रिजर्व बैंक.*रुपया/i;
-async function scrapeHindiNewsPage(url,source,limit=20){
+const SHARE_NEWS_TERMS=/शेयर|स्टॉक|निफ्टी|सेंसेक्स|एनएसई|बीएसई|ipo|इक्विटी|मार्केट|बाजार|share market|stock market|sensex|nifty|equity|shares/i;
+async function scrapeHindiNewsPage(url,source,limit=20,terms=FOREX_NEWS_TERMS){
  const r=await fetch(url,{headers:{'Accept':'text/html,application/xhtml+xml','User-Agent':'Mozilla/5.0 (compatible; GopalTiwariNoharAI/1.0)'},signal:AbortSignal.timeout(7500),cf:{cacheTtl:60,cacheEverything:true}});
  if(!r.ok)throw new Error(source+' page unavailable');
  const html=await r.text(),items=[],seen=new Set(),re=/<a\b[^>]*href\s*=\s*[\"']([^\"']+)[\"'][^>]*>([\s\S]*?)<\/a>/gi;let m;
  while((m=re.exec(html))&&items.length<limit){
-  const title=decodeXml(m[2]),href=decodeXml(m[1]);if(title.length<18||!FOREX_NEWS_TERMS.test(title))continue;
+  const title=decodeXml(m[2]),href=decodeXml(m[1]);if(title.length<18||!terms.test(title))continue;
   let link;try{link=new URL(href,url).href}catch{continue}
   if(!/^https?:\/\//i.test(link)||seen.has(link))continue;
   const parsed=new URL(link),host=parsed.hostname;
@@ -142,6 +143,10 @@ async function marketRssNews(category,dateRange=null){
  const feeds=category==='forexonly'?forexFeeds:shareFeeds;
  const results=await Promise.allSettled(feeds.map(([url,source])=>rssFeed(url,source,20)));
  let items=results.flatMap(x=>x.status==='fulfilled'?x.value:[]);
+ if(category==='sharemarket'&&items.length<3){
+  const pages=await Promise.allSettled([scrapeHindiNewsPage('https://hindi.moneycontrol.com/news/markets','Moneycontrol हिंदी',20,SHARE_NEWS_TERMS)]);
+  items.push(...pages.flatMap(x=>x.status==='fulfilled'?x.value:[]));
+ }
  if(category==='forexonly'){
   items=items.filter(x=>FOREX_NEWS_TERMS.test(x.title+' '+x.description));
   if(items.length<1){
