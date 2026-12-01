@@ -8,13 +8,13 @@ const wurl=()=>location.protocol==='capacitor:'?API_ORIGIN:location.origin;
 let hist=[];try{hist=JSON.parse(store.get('gtn15_chat','[]'))}catch{}
 const saveHist=()=>{if(!store.set('gtn15_chat',JSON.stringify(hist.slice(-40)))){const f=document.getElementById('fstat');if(f)f.textContent='⚠ फोन का स्टोरेज/ब्राउज़र स्टोरेज भर गया; पुरानी चैट हटाइए।'}};
 
-function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));if(id==='cfg'){$('theme').value=store.get('gtn15_theme','auto');$('fsize').value=store.get('gtn15_fs','m');$('mlang').value=mlang()}if(id==='offline')offline();if(id==='chats')rChats();if(MK[id])mkLoad(id);if(id==='academy')initAcad();if(id==='chartAcademy')initChartAcademy();if(id==='library'){rShelf();if(!$('lres').children.length)libGo(0)}if(id==='tools')initTools();}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));if(id==='cfg'){$('theme').value=store.get('gtn15_theme','auto');$('fsize').value=store.get('gtn15_fs','m');$('mlang').value=mlang();$('customInstructions').value=store.get('gtn15_custom_instructions','')}if(id==='news')loadNews();if(id==='offline')offline();if(id==='chats')rChats();if(MK[id])mkLoad(id);if(id==='academy')initAcad();if(id==='chartAcademy')initChartAcademy();if(id==='library'){rShelf();if(!$('lres').children.length)libGo(0)}if(id==='tools')initTools();}
 let depth=0,curScreen=store.get('gtn15_screen','home');
 function go(id,pop){if(!pop&&id!==curScreen){try{history.pushState({s:id},'');depth++}catch{}}curScreen=id;store.set('gtn15_screen',id);show(id);const sc=$(id);if(sc){const l=sc.querySelector('#log,.panel,.mk');if(l&&id!=='chat')l.scrollTop=0}}
 function back(){if(depth>0)history.back();else go('home',true)}
 try{history.replaceState({s:'home'},'')}catch{}
 addEventListener('popstate',e=>{const sid=(e.state&&e.state.s)||'home';if(depth>0)depth--;go($(sid)&&$(sid).classList.contains('screen')?sid:'home',true)});
-document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(!t)return;if(t.dataset.go==='home'&&t.closest('.bar'))back();else{if(t.dataset.go==='academy'){acadType=t.dataset.course==='share'?'share':'forex';store.set('gtn15_acad_type',acadType);cur=0;store.set('gtn15_acad_cur','0');$('academyTitle').textContent=acadType==='forex'?'Forex सीखें':'भारतीय शेयर बाज़ार सीखें'}go(t.dataset.go)}});
+document.addEventListener('click',e=>{const dailyBtn=e.target.closest('#dailyLearn');if(dailyBtn){const d=dailyData[(new Date().getDate()+new Date().getMonth()*31)%dailyData.length];setQ(d.prompt);go('chat');return}const cont=e.target.closest('#continueLearn');if(cont){acadType=store.get('gtn15_acad_type','share');cur=Number(store.get('gtn15_acad_cur','0'))||0;go('academy');return}const t=e.target.closest('[data-go]');if(!t)return;if(t.dataset.go==='home'&&t.closest('.bar'))back();else{if(t.dataset.go==='academy'){acadType=t.dataset.course==='share'?'share':'forex';store.set('gtn15_acad_type',acadType);cur=0;store.set('gtn15_acad_cur','0');$('academyTitle').textContent=acadType==='forex'?'Forex सीखें':'भारतीय शेयर बाज़ार सीखें'}go(t.dataset.go)}});
 
 
 
@@ -28,6 +28,9 @@ const FS={s:'14px',m:'16px',l:'18px',xl:'20px'};
 function applyPrefs(){const r=document.documentElement,t=store.get('gtn15_theme','auto');if(t==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',t);r.style.setProperty('--fs',FS[store.get('gtn15_fs','m')]||'16px');const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dark()?'#1d1715':'#f7f2ee'}
 applyPrefs();
 const mlang=()=>store.get('gtn15_mlang','hi-IN');
+$('saveInstructions').onclick=()=>{store.set('gtn15_custom_instructions',$('customInstructions').value.trim().slice(0,1500));$('st').textContent='आपकी पसंद इसी फोन में सेव हो गई।'};
+$('webSearch').onclick=()=>{const on=store.get('gtn15_websearch','0')!=='1';store.set('gtn15_websearch',on?'1':'0');$('webSearch').classList.toggle('on',on);$('webSearch').textContent=on?'🌐 लाइव खबर संदर्भ चालू':'🌐 लाइव खबर संदर्भ बंद'};
+$('webSearch').classList.toggle('on',store.get('gtn15_websearch','0')==='1');$('webSearch').textContent=store.get('gtn15_websearch','0')==='1'?'🌐 लाइव खबर संदर्भ चालू':'🌐 लाइव खबर संदर्भ बंद';
 const grow=()=>{const q=$('q');q.style.height='auto';q.style.height=Math.min(q.scrollHeight,120)+'px'};
 const setQ=v=>{$('q').value=v;grow()};
 function tv(host,file,cfg){
@@ -78,7 +81,10 @@ const sessions=()=>{try{const a=JSON.parse(store.get('gtn15_chats','[]'));return
 const saveSessions=a=>store.set('gtn15_chats',JSON.stringify(a.slice(0,30)));
 const titleOf=h=>{const u=h.find(m=>m.role==='user');return u?u.content.replace(/\s+/g,' ').trim().slice(0,48):'खाली चैट'};
 function archiveCurrent(){if(!hist.length)return;const a=sessions();a.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:titleOf(hist),ts:Date.now(),m:hist.slice(-40)});saveSessions(a)}
-function renderLog(){log.textContent='';if(!hist.length)bubble('a',GREET);else hist.forEach(m=>m.role==='user'?bubble('u',m.content):bubbleMd(m.content))}
+function bubbleUser(txt,index){const d=bubble('u',''),span=document.createElement('span'),edit=document.createElement('button');span.textContent=txt;edit.className='user-edit';edit.textContent='✎ Edit';edit.onclick=()=>{if(ctl){$('fstat').textContent='पहले चल रहा जवाब रोकें।';return}setQ(txt);hist=hist.slice(0,index);saveHist();renderLog();$('q').focus();$('fstat').textContent='सवाल संपादित करें और फिर भेजें।'};d.append(span,edit);return d}
+const starters=[['📈 सीखें','Nifty चार्ट कैसे समझें? शुरुआती स्तर से सरल हिंदी में समझाओ।'],['✉️ लिखें','एक सरल और विनम्र ईमेल लिखो: [अपना विषय लिखें]'],['🧠 समझें','इस विषय को आसान हिंदी में उदाहरण सहित समझाओ: [विषय]'],['🔎 विश्लेषण','इस जानकारी का फायदे, नुकसान और जोखिम सहित विश्लेषण करो: [विवरण]'],['📰 ताज़ा खबरें','भारत की आज की प्रमुख आर्थिक और बाजार खबरें बताओ।']];
+function renderStarters(){const wrap=document.createElement('div');wrap.className='starter-wrap';const title=document.createElement('p');title.className='note';title.textContent='तुरंत आज़माएँ';wrap.appendChild(title);starters.forEach(([label,prompt])=>{const b=document.createElement('button');b.className='chip';b.textContent=label;b.onclick=()=>{setQ(prompt);$('q').focus()};wrap.appendChild(b)});log.appendChild(wrap)}
+function renderLog(){log.textContent='';if(!hist.length){bubble('a',GREET);renderStarters()}else hist.forEach((m,i)=>m.role==='user'?bubbleUser(m.content,i):bubbleMd(m.content))}
 function busy(){if(ctl){$('fstat').textContent='पहले चल रहा जवाब रोकें (⏹)।';return true}return false}
 function newChat(){if(busy())return;archiveCurrent();hist=[];saveHist();atts=[];$('fstat').textContent='';renderLog()}
 function openSession(id){if(busy())return;const a=sessions(),s=a.find(x=>x.id===id);if(!s)return;saveSessions(a.filter(x=>x.id!==id));archiveCurrent();hist=s.m.slice(-40);saveHist();renderLog();go('chat')}
@@ -113,7 +119,9 @@ async function run(text,out,st,opts){
   ctl=new AbortController();const sig=ctl.signal;setSend(true);
   try{
     {
-      const body={prompt:text,history:hist.slice(-12),mode:$('mode').value,attachments:atts,stream:false};
+      let effectivePrompt=text;const custom=store.get('gtn15_custom_instructions','').trim();if(custom)effectivePrompt='यूज़र की स्थायी पसंद/निर्देश: '+custom+'\n\nयूज़र का सवाल: '+text;
+      if(store.get('gtn15_websearch','0')==='1'){try{const wr=await fetch(base+'/api/search?q='+encodeURIComponent(text.slice(0,180)),{signal:sig});if(wr.ok){const wd=await wr.json();if(wd.items&&wd.items.length){effectivePrompt+='\n\nताज़ा समाचार संदर्भ (स्रोत/समय सहित):\n'+wd.items.map((x,i)=>(i+1)+'. '+x.title+' | '+x.source+' | '+x.published+' | '+x.description+' | '+x.url).join('\n');st.srcs=[...(st.srcs||[]),...wd.items.map(x=>({title:x.title,url:x.url}))];st.notice='Google News RSS से ताज़ा समाचार संदर्भ जोड़े गए हैं।'}}}catch(e){if(e.name==='AbortError')throw e;st.notice='लाइव समाचार खोज अभी उपलब्ध नहीं; सामान्य AI जवाब जारी है।'}}
+      const body={prompt:effectivePrompt,history:hist.slice(-12),mode:$('mode').value,attachments:atts,stream:false};
       if(opts.exclude&&opts.exclude.length)body.exclude=opts.exclude;if(opts.continueFrom)body.continueFrom=opts.continueFrom;
       const r=await fetch(base,{method:'POST',headers:hdr(),signal:sig,body:JSON.stringify(body)});
       const ct=r.headers.get('Content-Type')||'';st.provider=r.headers.get('X-AI-Provider')||st.provider;st.model=r.headers.get('X-AI-Model')||st.model;
@@ -140,7 +148,7 @@ async function ask(){
   const text=$('q').value.trim();if(!text)return;
   if(navigator.onLine===false){bubble('e','इंटरनेट बंद है। चालू करके दोबारा भेजें (आपका सवाल बॉक्स में रखा है)।');return}
   
-  setQ('');bubble('u',text);const out=bubble('a','…');
+  setQ('');bubbleUser(text,hist.length);const out=bubble('a','…');
   await run(text,out,{acc:'',srcs:[]})
 }
 
@@ -278,11 +286,12 @@ $('wipe').onclick=async()=>{if(!confirm('इस फोन से चैट, श�
 $('impb').onclick=()=>$('impf').click();
 $('impf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>5e6){$('st').textContent='फाइल बहुत बड़ी है (5MB से कम चाहिए)।';return}try{$('st').textContent=importChats(await f.text())}catch{$('st').textContent='फाइल पढ़ी नहीं जा सकी।'}};
 
+const dailyData=[{title:'Support और Resistance',prompt:'आज का अभ्यास: Support और Resistance क्या हैं? Nifty के काल्पनिक उदाहरण से समझाओ और 3 सवाल पूछो।'},{title:'Candlestick',prompt:'आज का अभ्यास: Doji और Hammer candle में अंतर समझाओ और पहचानने का quiz लो।'},{title:'Forex Spread',prompt:'आज का अभ्यास: Forex में Bid, Ask और Spread को उदाहरण सहित समझाओ।'},{title:'Risk Management',prompt:'आज का अभ्यास: Position sizing और 1% risk rule समझाओ।'},{title:'Moving Average',prompt:'आज का अभ्यास: SMA और EMA में अंतर आसान हिंदी में समझाओ।'},{title:'Market News',prompt:'आज का अभ्यास: आर्थिक खबर का शेयर बाजार पर असर कैसे समझें? checklist दो।'},{title:'Compound Interest',prompt:'आज का अभ्यास: Compound interest को काल्पनिक उदाहरण से समझाओ।'}];
 const tc=$('tcat');let toolsReady=false;
 async function initTools(){if(!toolsReady){try{await lazy('./tools-data.js')}catch(x){$('tlist').textContent=x.message;return}[['','सभी श्रेणियाँ'],...[...new Set(tools.map(t=>t[0]))].map(c=>[c,c])].forEach(([v,n])=>{const o=document.createElement('option');o.value=v;o.textContent=n;tc.appendChild(o)});toolsReady=true}rTools()}
 const toolFav=()=>{try{const a=JSON.parse(store.get('gtn15_toolfav','[]'));return Array.isArray(a)?a:[]}catch{return[]}};
-function rTools(){const q=$('tsearch').value.toLowerCase(),c=tc.value,l=$('tlist');l.textContent='';
-  tools.filter(t=>(!c||t[0]===c)&&(t[2]+' '+t[3]).toLowerCase().includes(q)).forEach(t=>{const row=document.createElement('div');row.style.cssText='display:flex;gap:6px;align-items:center';const b=document.createElement('button');b.className='btn tl';b.style.flex='1';b.textContent=t[1]+' '+t[2];b.onclick=()=>useTool(t);const f=document.createElement('button');f.className='chip';f.textContent=toolFav().includes(t[2])?'★':'☆';f.setAttribute('aria-label','पसंदीदा टूल');f.onclick=()=>{const a=toolFav(),n=a.includes(t[2])?a.filter(x=>x!==t[2]):[t[2],...a];store.set('gtn15_toolfav',JSON.stringify(n));f.textContent=n.includes(t[2])?'★':'☆'};row.append(b,f);l.appendChild(row)});const fav=tools.filter(t=>toolFav().includes(t[2]));if(fav.length&&!q&&!c){const h=document.createElement('h4');h.textContent='★ पसंदीदा टूल';l.prepend(h)}rRecent()}
+function rTools(){const q=$('tsearch').value.toLowerCase(),c=tc.value,l=$('tlist');l.textContent='';const pop=$('tpopular');if(pop){pop.textContent='';if(!q&&!c){const seen=new Set();[...recent(),...tools.slice(0,8).map(t=>t[2])].forEach(n=>{const t=tools.find(x=>x[2]===n);if(!t||seen.has(n))return;seen.add(n);const b=document.createElement('button');b.className='chip';b.textContent=t[1]+' '+t[2];b.onclick=()=>useTool(t);pop.appendChild(b)})}}
+  tools.filter(t=>(!c||t[0]===c)&&(t[2]+' '+t[3]).toLowerCase().includes(q)).forEach(t=>{const row=document.createElement('div');row.style.cssText='display:flex;gap:6px;align-items:center';const b=document.createElement('button');b.className='btn tl';b.style.flex='1';b.textContent=t[1]+' '+t[2];b.onclick=()=>useTool(t);const f=document.createElement('button');f.className='chip';f.textContent=toolFav().includes(t[2])?'★':'☆';f.setAttribute('aria-label','पसंदीदा टूल');f.onclick=()=>{const a=toolFav(),n=a.includes(t[2])?a.filter(x=>x!==t[2]):[t[2],...a];store.set('gtn15_toolfav',JSON.stringify(n));f.textContent=n.includes(t[2])?'★':'☆'};row.append(b,f);l.appendChild(row)});const fav=tools.filter(t=>toolFav().includes(t[2]));if(fav.length&&!q&&!c){const h=document.createElement('h4');h.textContent='★ पसंदीदा टूल';l.prepend(h)}$('tcount').textContent=tools.filter(t=>(!c||t[0]===c)&&(t[2]+' '+t[3]).toLowerCase().includes(q)).length+' टूल मिले';rRecent()}
 const recent=()=>{try{const a=JSON.parse(store.get('gtn15_recent','[]'));return Array.isArray(a)?a:[]}catch{return[]}};
 function rRecent(){const w=$('trecent');w.textContent='';if($('tsearch').value||tc.value)return;const items=recent().map(n=>tools.find(x=>x[2]===n)).filter(Boolean);if(!items.length)return;const lb=document.createElement('span');lb.className='note';lb.textContent='हाल में:';lb.style.alignSelf='center';w.appendChild(lb);items.forEach(t=>{const b=document.createElement('button');b.className='chip';b.textContent=t[1]+' '+t[2];b.onclick=()=>useTool(t);w.appendChild(b)})}
 function useTool(t){store.set('gtn15_recent',JSON.stringify([t[2],...recent().filter(x=>x!==t[2])].slice(0,6)));setQ(t[3]);go('chat');$('q').focus()}
@@ -300,6 +309,12 @@ function rAcad(){const L=acadType==='share'?shareLessons:forexLessons,c=$('lesso
   for(let i=first;i<last;i++){const l=L[i],b=document.createElement('button');b.className='chip'+(i===cur?' on':'');b.textContent=(completed.includes(i)?'✓ ':'')+(i+1);b.title=acadType==='share'?l.title:l[0];b.onclick=()=>{cur=i;store.set('gtn15_acad_cur',String(cur));rAcad()};c.appendChild(b)}
   $('lessonPrev').disabled=cur===0;$('lessonNext').disabled=cur===L.length-1;
   const l=L[cur],add=(tag,txt,cls)=>{const e=document.createElement(tag);e.textContent=txt;if(cls)e.className=cls;a.appendChild(e);return e};
+  let marks=[];try{marks=JSON.parse(store.get('gtn_lesson_bookmarks','[]'))}catch{}
+  const saved=$('lessonBookmarks');saved.textContent='';marks.filter(k=>k.startsWith(acadType+':')).forEach(k=>{const n=Number(k.split(':')[1]);if(!Number.isInteger(n)||!L[n])return;const b=document.createElement('button');b.className='chip';b.textContent='★ '+(acadType==='share'?L[n].title:L[n][0]);b.onclick=()=>{cur=n;store.set('gtn15_acad_cur',String(cur));rAcad()};saved.appendChild(b)});
+  const controls=add('div','','chips'),mark=add('button',completed.includes(cur)?'✓ पूरा हुआ':'○ पूरा चिह्नित करें','chip');
+  mark.onclick=()=>{if(!completed.includes(cur))completed.push(cur);store.set(acadType==='share'?'gtn15_share_done':'gtn15_fx',JSON.stringify(completed));rAcad()};
+  const key=acadType+':'+cur,fav=add('button',marks.includes(key)?'★ पसंदीदा':'☆ Bookmark','chip');
+  fav.onclick=()=>{const a=marks.includes(key)?marks.filter(x=>x!==key):[...marks,key];store.set('gtn_lesson_bookmarks',JSON.stringify(a));rAcad()};controls.append(mark,fav);
   if(acadType==='share'){
     add('div','पाठ '+(cur+1)+' / '+L.length+' · '+l.module,'note');add('h3',l.title);add('div',l.level,'note');add('p',l.learn);add('h4','उदाहरण');add('p',l.examples);add('p','याद रखें: '+l.remember);
   }else{
@@ -443,3 +458,8 @@ setTimeout(warm,600);setTimeout(refreshModels,900);document.addEventListener('vi
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('./service-worker.js').catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(curScreen==='offline')offline()})}
 if(!$(curScreen)||!$(curScreen).classList.contains('screen'))curScreen='home';try{history.replaceState({s:curScreen},'')}catch{}show(curScreen);
 })();
+
+const NEWS_CATS=[['india','भारत'],['business','बिज़नेस'],['markets','शेयर बाज़ार'],['world','दुनिया'],['technology','टेक्नोलॉजी']];
+let newsCategory='india';
+async function loadNews(){const box=$('newsList');if(!box)return;box.textContent='ताज़ा खबरें लाई जा रही हैं…';const cat=$('newsCategory');if(cat&&!cat.dataset.ready){NEWS_CATS.forEach(([v,n])=>{const o=document.createElement('option');o.value=v;o.textContent=n;cat.appendChild(o)});cat.value=newsCategory;cat.onchange=()=>{newsCategory=cat.value;loadNews()};cat.dataset.ready='1'}try{const r=await fetch(wurl()+'/api/news?category='+encodeURIComponent(newsCategory));if(!r.ok)throw Error('खबरें अभी नहीं मिलीं');const d=await r.json();box.textContent='';$('newsUpdated').textContent='अपडेट: '+new Date(d.updatedAt||Date.now()).toLocaleString('hi-IN')+' · Google News RSS';(d.items||[]).forEach(x=>{const card=document.createElement('article');card.className='bk';const a=document.createElement('a');a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=x.title;a.style.cssText='font-weight:600;color:var(--rose)';const meta=document.createElement('p');meta.className='note';meta.textContent=(x.source||'समाचार स्रोत')+' · '+(x.published||'समय उपलब्ध नहीं');const desc=document.createElement('p');desc.textContent=x.description||'';card.append(a,meta,desc);box.appendChild(card)});if(!d.items?.length)box.textContent='इस श्रेणी में अभी खबरें नहीं मिलीं। दूसरी श्रेणी चुनें।'}catch(e){box.textContent='खबरें लोड नहीं हुईं: '+e.message+' · इंटरनेट जाँचकर फिर कोशिश करें。'}}
+$('newsRefresh').onclick=loadNews;
