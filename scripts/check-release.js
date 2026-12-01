@@ -121,6 +121,7 @@ if(!worker.includes('rateLimited(request, "search", 20)')||!worker.includes('rat
 if(!app.includes('release=()=>URL.revokeObjectURL(u)')||!app.includes('8_500_000')||!app.includes('20*1024*1024'))throw new Error('Attachment cleanup or upload size limits missing');
 console.log('Release checks passed: Cloudflare Worker, frontend, privacy pages, and PWA cache.');
 
+if(!worker.includes('मुफ़्त tier में उपलब्ध नहीं है। कोई paid request नहीं भेजी गई।')||!html.includes('id="makeImage" disabled')||hub.includes('400 पाठ'))throw new Error('Paid-only image generation or inaccurate course count regression');
 const hub=read('daily-hub.js');
 for(const id of ['hubCalc','hubNotes','hubTodo','hubLearn','hubWatch','hubHours','hubWrite','hubDict','hubGuide','hubBackup','hubUpdates','hubCases'])if(!hub.includes("'"+id+"'"))throw new Error('Daily hub section missing: '+id);
 for(const feature of ['EMI','नोट सेव करें','आज के काम','क्विज़ शुरू करें','वॉचलिस्ट','ऑफ़लाइन शब्दावली','बैकअप रीस्टोर करें','स्टोरेज अनुमान'])if(!hub.includes(feature))throw new Error('Daily hub feature missing: '+feature);
