@@ -114,14 +114,14 @@ const FOREX_NEWS_TERMS=/रुपया|रुपये|रुपए|डॉल�
 async function scrapeHindiNewsPage(url,source,limit=20){
  const r=await fetch(url,{headers:{'Accept':'text/html,application/xhtml+xml','User-Agent':'Mozilla/5.0 (compatible; GopalTiwariNoharAI/1.0)'},signal:AbortSignal.timeout(7500),cf:{cacheTtl:120,cacheEverything:true}});
  if(!r.ok)throw new Error(source+' page unavailable');
- const html=await r.text(),items=[],seen=new Set(),re=/<a\\b[^>]*href\\s*=\\s*[\"']([^\"']+)[\"'][^>]*>([\\s\\S]*?)<\\/a>/gi;let m;
+ const html=await r.text(),items=[],seen=new Set(),re=/<a\b[^>]*href\s*=\s*[\"']([^\"']+)[\"'][^>]*>([\s\S]*?)<\/a>/gi;let m;
  while((m=re.exec(html))&&items.length<limit){
   const title=decodeXml(m[2]),href=decodeXml(m[1]);if(title.length<18||!FOREX_NEWS_TERMS.test(title))continue;
   let link;try{link=new URL(href,url).href}catch{continue}
-  if(!/^https?:\\/\\//i.test(link)||seen.has(link))continue;
+  if(!/^https?:\/\//i.test(link)||seen.has(link))continue;
   const parsed=new URL(link),host=parsed.hostname;
   if(!host.endsWith('moneycontrol.com')&&!host.endsWith('goodreturns.in'))continue;
-  if(!/\\/news\\//.test(parsed.pathname)||/\\/(tags|topic|rss)\\//.test(parsed.pathname))continue;
+  if(!/\/news\//.test(parsed.pathname)||/\/(tags|topic|rss)\//.test(parsed.pathname))continue;
   seen.add(link);items.push({title,description:'',url:link,source,published:''});
  }
  return items;
