@@ -40,7 +40,7 @@ if(!html.includes('id="news"')||!html.includes('id="newsList"'))throw new Error(
 if(!html.includes('id="newsTopicChips"')||!html.includes('id="newsSavedToggle"')||!read('app.js').includes("gtn15_news_bookmarks"))throw new Error('News topic tabs or saved bookmarks missing');
 for(const cat of ["forex","events","rajasthan"])if(!read('app.js').includes("['"+cat+"'")||!read('worker/index.js').includes(cat+":'"))throw new Error('News category missing: '+cat);
 if(!read('app.js').includes('newsRelative')||!read('app.js').includes('मूल खबर खोलें')||!read('app.js').includes('दोबारा कोशिश करें'))throw new Error('News source/time/retry card controls missing');
-if(!read('worker/index.js').includes('cacheTtl:300')||!read('worker/index.js').includes('stale-while-revalidate'))throw new Error('News edge cache policy missing');
+if(!read('worker/index.js').includes('cacheTtl:120')||!read('worker/index.js').includes('stale-while-revalidate'))throw new Error('News edge cache policy missing');
 
 if(!html.includes('id="customInstructions"')||!read('app.js').includes('gtn15_custom_instructions'))throw new Error('Personal instructions missing');
 if(!html.includes('id="webSearch"')||!read('app.js').includes('/api/search?q='))throw new Error('Live news chat context missing');
