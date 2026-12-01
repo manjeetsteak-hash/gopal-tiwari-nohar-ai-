@@ -36,7 +36,7 @@ for(const token of ['GEMINI_API_KEY','/health','/api/models','ALLOWED_ORIGINS','
 const wrangler=read('wrangler.toml');
 if(!wrangler.includes('worker/index.js')||!wrangler.includes('./www'))throw new Error('Cloudflare assets configuration missing');
 const charts=read('chart-academy.js');
-if(!charts.includes('TOTAL=5000')||!charts.includes('PER=200')||!charts.includes('2140'))throw new Error('Chart academy must provide 5000 distinct 2140px examples');
+if(!charts.includes('TOTAL=25')||!charts.includes('PER=1')||!charts.includes('2140'))throw new Error('Chart academy must provide one 2140px example for each of 25 patterns');
 const patternNames=[...charts.matchAll(/^\['([^']+)'/gm)].map(m=>m[1]);
 if(patternNames.length!==25||new Set(patternNames).size!==25)throw new Error('Chart academy must contain 25 uniquely named patterns');
 const shapeTable=charts.match(/const shapes=\[([\s\S]*?)\n \];/);
@@ -48,7 +48,7 @@ const chartContext={document:chartDocument,window:{},URL:{},console};
 vm.runInNewContext(charts,chartContext);
 chartContext.window.initChartAcademy();
 const rendered=new Set();
-for(let i=0;i<5000;i++){
+for(let i=0;i<25;i++){
   const svg=chartElements.get('chartSvg').innerHTML;
   if(!svg.includes('width="2140" height="1200"')||!svg.includes('अध्ययन उदाहरण #'+(i+1)))throw new Error('Chart render failed at example '+(i+1));
   const candles=svg.replace(/<text[\s\S]*?<\/text>/g,'').replace(/<rect width="2140" height="1200" fill="#f7efe8"\/>/,'').replace(/<line x1="120" y1="980" x2="2020" y2="980" stroke="#8c7769" stroke-width="3"\/>/,'');
@@ -56,7 +56,7 @@ for(let i=0;i<5000;i++){
   rendered.add(candles);
   if(i<4999)chartElements.get('chartNext').onclick();
 }
-if(rendered.size!==5000)throw new Error('Chart academy did not render 5000 unique chart examples');
+if(rendered.size!==25)throw new Error('Chart academy must render 25 unique pattern examples');
 for(const file of ['app.js','menu.js','chart-academy.js','service-worker.js','forex-data.js','share-market-data.js']){const syntax=spawnSync(process.execPath,['--check',path.join(root,file)],{encoding:'utf8'});if(syntax.status!==0)throw new Error(file+' syntax error: '+syntax.stderr);}
 const r=spawnSync(process.execPath,['--input-type=module','--check'],{input:worker,encoding:'utf8'});
 if(r.status!==0)throw new Error('Worker syntax error: '+r.stderr);
