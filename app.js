@@ -1,5 +1,4 @@
-// Fonts are loaded asynchronously from the app script; CSP blocks inline event handlers.
-(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap';document.head.appendChild(l)})();
+// External fonts omitted for faster first render; system font fallbacks are used.
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch{return d}},set(k,v){try{localStorage.setItem(k,v);return true}catch{return false}}};
@@ -593,4 +592,4 @@ async function loadNews(force){
 $('newsRefresh').onclick=()=>loadNews(true);
 $('newsSavedToggle').onclick=()=>{newsShowSaved=!newsShowSaved;$('newsSavedToggle').classList.toggle('on',newsShowSaved);renderNews(newsItems,store.get('gtn15_news_updated_'+newsCategory,''),false)};
 
-;(()=>{const s=document.createElement('script');s.src='./daily-hub.js?v=hub-v1';s.defer=true;document.head.appendChild(s)})();
+;(()=>{const load=()=>{if(document.querySelector('script[data-daily-hub]'))return;const s=document.createElement('script');s.src='./daily-hub.js?v=hub-v1';s.defer=true;s.dataset.dailyHub='1';document.head.appendChild(s)};if('requestIdleCallback' in window)requestIdleCallback(load,{timeout:1800});else setTimeout(load,350)})();
