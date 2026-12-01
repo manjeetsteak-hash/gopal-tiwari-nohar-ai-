@@ -291,7 +291,7 @@ $('tsearch').oninput=()=>toolsReady&&rTools();tc.onchange=()=>toolsReady&&rTools
 let done=[];try{done=JSON.parse(store.get('gtn15_fx','[]'))}catch{}
 let shareDone=[];try{shareDone=JSON.parse(store.get('gtn15_share_done','[]'))}catch{}
 let cur=Math.max(0,Number(store.get('gtn15_acad_cur','0'))||0),acadType=store.get('gtn15_acad_type','share'),acadReady=false;
-async function initAcad(){if(!acadReady){try{await Promise.all([lazy('./share-market-data.js?v=allshares13'),lazy('./forex-data.js?v=allshares13')])}catch(x){$('lesson').textContent='पाठ्यक्रम लोड नहीं हुआ: '+x.message;return}acadReady=true}$('academyTitle').textContent=acadType==='forex'?'Forex सीखें':'भारतीय शेयर बाज़ार सीखें';rAcad()}
+async function initAcad(){if(!acadReady){try{await Promise.all([lazy('./share-market-data.js?v=allshares14'),lazy('./forex-data.js?v=allshares13')])}catch(x){$('lesson').textContent='पाठ्यक्रम लोड नहीं हुआ: '+x.message;return}acadReady=true}$('academyTitle').textContent=acadType==='forex'?'Forex सीखें':'भारतीय शेयर बाज़ार सीखें';rAcad()}
 $('lessonPrev').onclick=()=>{if(cur>0){cur--;store.set('gtn15_acad_cur',String(cur));rAcad()}};
 $('lessonNext').onclick=()=>{const max=acadType==='share'?shareLessons.length:forexLessons.length;if(cur<max-1){cur++;store.set('gtn15_acad_cur',String(cur));rAcad()}};
 function rAcad(){const L=acadType==='share'?shareLessons:forexLessons,c=$('lessonList'),a=$('lesson'),completed=acadType==='share'?shareDone:done;
