@@ -67,6 +67,19 @@ async function readBody(request) {
   try { return JSON.parse(raw); }
   catch { throw Object.assign(new Error("अनुरोध पढ़ा नहीं जा सका।"), { status: 400 }); }
 }
+
+function decodeXml(s){return String(s||'').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g,'$1').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&#(\d+);/g,(_,n)=>String.fromCodePoint(Number(n))).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim()}
+function xmlTag(item,tag){const m=new RegExp('<'+tag+'(?:\\s[^>]*)?>([\\s\\S]*?)<\\/'+tag+'>','i').exec(item);return m?decodeXml(m[1]):''}
+async function googleNews(query,hl='hi',gl='IN',ceid='IN:hi',limit=12){
+ const url='https://news.google.com/rss/search?q='+encodeURIComponent(query)+'&hl='+hl+'&gl='+gl+'&ceid='+encodeURIComponent(ceid);
+ const r=await fetch(url,{headers:{'Accept':'application/rss+xml, application/xml, text/xml'},signal:AbortSignal.timeout(9000)});
+ if(!r.ok)throw new Error('news feed unavailable');
+ const xml=await r.text(),items=[];const re=/<item>([\s\S]*?)<\/item>/gi;let m;
+ while((m=re.exec(xml))&&items.length<limit){const item=m[1],title=xmlTag(item,'title'),link=xmlTag(item,'link'),description=xmlTag(item,'description'),published=xmlTag(item,'pubDate');const source=/<source[^>]*>([\s\S]*?)<\/source>/i.exec(item);if(!title||!/^https?:\/\//i.test(link))continue;items.push({title,description:description.slice(0,500),url:link,source:source?decodeXml(source[1]):'Google News',published})}
+ return items
+}
+const NEWS_TOPICS={india:'India latest news Hindi',business:'India business economy latest news',markets:'India stock market NSE BSE latest news',world:'world latest news Hindi',technology:'technology AI latest news'};
+
 export default {
   async fetch(request, env) {
     const cors = corsHeaders(request, env);
@@ -77,6 +90,18 @@ export default {
     }
     if (url.pathname === "/health" && request.method === "GET") {
       return json({ ok: true, version: VERSION, providers: { gemini: Boolean(env.GEMINI_API_KEY) } }, 200, cors);
+    }
+    if (url.pathname === "/api/news" && request.method === "GET") {
+      const category=String(url.searchParams.get("category")||"india");
+      const query=NEWS_TOPICS[category]||NEWS_TOPICS.india;
+      try{return json({category,updatedAt:new Date().toISOString(),items:await googleNews(query,"hi","IN","IN:hi",15)},200,cors,{"Cache-Control":"public, max-age=300"});}
+      catch{return json({error:"समाचार स्रोत अभी उपलब्ध नहीं है।"},502,cors);}
+    }
+    if (url.pathname === "/api/search" && request.method === "GET") {
+      const q=cleanText(url.searchParams.get("q"),180).trim();
+      if(!q)return json({error:"खोजने के लिए सवाल लिखें।"},400,cors);
+      try{return json({query:q,items:await googleNews(q+" latest news","en","IN","IN:en",6)},200,cors,{"Cache-Control":"public, max-age=180"});}
+      catch{return json({error:"लाइव खोज अभी उपलब्ध नहीं है।"},502,cors);}
     }
     if (url.pathname === "/api/models" && request.method === "GET") {
       const models = env.GEMINI_API_KEY ? [{ id: "auto", label: "Auto · Gemini Flash", provider: "Gemini", available: true }] : [];
