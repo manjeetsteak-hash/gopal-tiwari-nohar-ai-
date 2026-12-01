@@ -92,13 +92,13 @@ function decodeXml(s){return String(s||'').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g
 function xmlTag(item,tag){const m=new RegExp('<'+tag+'(?:\\s[^>]*)?>([\\s\\S]*?)<\\/'+tag+'>','i').exec(item);return m?decodeXml(m[1]):''}
 async function googleNews(query,hl='hi',gl='IN',ceid='IN:hi',limit=12){
  const url='https://news.google.com/rss/search?q='+encodeURIComponent(query)+'&hl='+hl+'&gl='+gl+'&ceid='+encodeURIComponent(ceid);
- const r=await fetch(url,{headers:{'Accept':'application/rss+xml, application/xml, text/xml'},signal:AbortSignal.timeout(9000),cf:{cacheTtl:300,cacheEverything:true}});
+ const r=await fetch(url,{headers:{'Accept':'application/rss+xml, application/xml, text/xml'},signal:AbortSignal.timeout(9000),cf:{cacheTtl:120,cacheEverything:true}});
  if(!r.ok)throw new Error('news feed unavailable');
  const xml=await r.text(),items=[];const re=/<item>([\s\S]*?)<\/item>/gi;let m;
  while((m=re.exec(xml))&&items.length<limit){const item=m[1],title=xmlTag(item,'title'),link=xmlTag(item,'link'),description=xmlTag(item,'description'),published=xmlTag(item,'pubDate');const source=/<source[^>]*>([\s\S]*?)<\/source>/i.exec(item);if(!title||!/^https?:\/\//i.test(link))continue;items.push({title,description:description.slice(0,500),url:link,source:source?decodeXml(source[1]):'Google News',published})}
  return items
 }
-const NEWS_TOPICS={india:'India latest news Hindi',business:'India business economy latest news',markets:'India stock market NSE BSE latest news',world:'world latest news Hindi',technology:'technology AI latest news',forex:'India stock market NSE Nifty Sensex today rise fall; Indian rupee USD INR forex market today; global forex currencies dollar euro yen gold market news',events:'India today RBI meeting speech press conference economic calendar central bank policy; US Federal Reserve today meeting speech economic data; global central bank speeches meetings',rajasthan:'Rajasthan Jaipur latest news today economy business markets'};
+const NEWS_TOPICS={india:'India latest news Hindi',business:'India business economy latest news',markets:'India stock market NSE BSE latest news',world:'world latest news Hindi',technology:'technology AI latest news',forex:'India stock market NSE Nifty Sensex today rise fall; Indian rupee USD INR forex market today; global forex currencies dollar euro yen gold market news',events:'India today RBI meeting speech press conference economic calendar central bank policy; US Federal Reserve today meeting speech economic data; global central bank speeches meetings',rajasthan:'Rajasthan Jaipur latest news today economy business markets',sharemarket:'(शेयर बाजार OR शेयर मार्केट OR भारतीय शेयर बाजार OR निफ्टी OR सेंसेक्स OR NSE OR BSE) when:1d',forexonly:'(विदेशी मुद्रा OR फॉरेक्स OR मुद्रा बाजार OR रुपया डॉलर OR डॉलर रुपया OR आरबीआई विदेशी मुद्रा OR विदेशी मुद्रा बाजार) when:1d'};
 
 export default {
   async fetch(request, env) {
@@ -116,7 +116,7 @@ export default {
       if (rateLimited(request, "news", 60)) return json({ error: "समाचार अनुरोध की सीमा पूरी हो गई। थोड़ी देर बाद कोशिश करें।" }, 429, cors);
       const category=String(url.searchParams.get("category")||"india");
       const query=NEWS_TOPICS[category]||NEWS_TOPICS.india;
-      try{return json({category,updatedAt:new Date().toISOString(),items:await googleNews(query,"hi","IN","IN:hi",15)},200,cors,{"Cache-Control":"public, max-age=300, stale-while-revalidate=600"});}
+      try{return json({category,updatedAt:new Date().toISOString(),items:await googleNews(query,"hi","IN","IN:hi",20)},200,cors,{"Cache-Control":"public, max-age=120, stale-while-revalidate=180"});}
       catch{return json({error:"समाचार स्रोत अभी उपलब्ध नहीं है।"},502,cors);}
     }
     if (url.pathname === "/api/search" && request.method === "GET") {
