@@ -495,10 +495,35 @@ async function refreshModels(){
       const o=document.createElement('option');o.value='unavailable';o.textContent='AI मॉडल उपलब्ध नहीं';sel.appendChild(o);sel.disabled=true;
     }
     if(note)note.textContent=(d.models&&d.models.length?'उपलब्ध मॉडल: '+d.models.map(m=>m.provider).filter((v,i,a)=>a.indexOf(v)===i).join(', '):'अभी कोई AI मॉडल उपलब्ध नहीं है।');
-  }catch{}
+  }catch{const note=document.querySelector('#modelNote');if(note)note.textContent='AI मॉडल की स्थिति नहीं मिल सकी। इंटरनेट कनेक्शन जाँचकर दोबारा खोलें।'}
 }
 setTimeout(warm,600);setTimeout(refreshModels,900);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){warm();refreshModels()}});
-if('serviceWorker' in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('./service-worker.js').catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(curScreen==='offline')offline()})}
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
+ let updateReg=null,updateNotice=null;
+ const showUpdateNotice=()=>{
+  if(!updateNotice){
+   updateNotice=document.createElement('div');
+   updateNotice.setAttribute('role','status');
+   updateNotice.style.cssText='position:fixed;z-index:120;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:540px;margin:auto;padding:12px;border:1px solid var(--gold);border-radius:14px;background:var(--card);color:var(--ink);box-shadow:0 8px 28px #0003;display:flex;gap:8px;align-items:center;flex-wrap:wrap';
+   const msg=document.createElement('span');msg.textContent='ऐप का नया अपडेट उपलब्ध है।';msg.style.cssText='flex:1;min-width:150px;font-weight:600';
+   const reload=document.createElement('button');reload.className='chip on';reload.textContent='↻ अपडेट लागू करें';reload.onclick=()=>location.reload();
+   const cache=document.createElement('button');cache.className='chip';cache.textContent='कैश रीफ़्रेश';cache.onclick=async()=>{cache.disabled=true;cache.textContent='रीफ़्रेश…';try{const keys=await caches.keys();await Promise.all(keys.filter(k=>k.startsWith('gtn-ai-shell-')).map(k=>caches.delete(k)));if(updateReg)await updateReg.update();location.reload()}catch(e){cache.disabled=false;cache.textContent='कैश रीफ़्रेश';msg.textContent='कैश रीफ़्रेश नहीं हुआ। अपडेट लागू करें दबाएँ।'}};
+   updateNotice.append(msg,reload,cache);document.body.appendChild(updateNotice);
+  }
+  updateNotice.hidden=false;
+ };
+ navigator.serviceWorker.register('./service-worker.js').then(reg=>{
+  updateReg=reg;
+  const check=()=>{if(reg.waiting&&navigator.serviceWorker.controller)showUpdateNotice()};
+  check();
+  reg.addEventListener('updatefound',()=>{
+   const worker=reg.installing;if(!worker)return;
+   worker.addEventListener('statechange',()=>{if(worker.state==='installed'&&navigator.serviceWorker.controller)showUpdateNotice()});
+  });
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})});
+ }).catch(()=>{});
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(curScreen==='offline')offline()});
+}
 if(!$(curScreen)||!$(curScreen).classList.contains('screen'))curScreen='home';try{history.replaceState({s:curScreen},'')}catch{}show(curScreen);
 
  // Voice preferences and status.
@@ -525,13 +550,21 @@ if(!$(curScreen)||!$(curScreen).classList.contains('screen'))curScreen='home';tr
  $('dailyLearn').addEventListener('click',()=>{const d=dailyData[(new Date().getDate()+new Date().getMonth()*31)%dailyData.length];let a=[];try{a=JSON.parse(store.get('gtn15_daily_history','[]'))}catch{}a.unshift({date:new Date().toLocaleDateString('hi-IN'),title:d.title,prompt:d.prompt});store.set('gtn15_daily_history',JSON.stringify(a.slice(0,60)))});
  // Market watchlist and sector filtering (only the 21 verified curated symbols are listed).
  const imk=$('india').querySelector('.mk'),mt=addEnh(imk,'div',{class:'enhbox'}),sector=addEnh(mt,'select');[['all','सभी सेक्टर'],['Index','Index'],['Banking','Banking'],['Financials','Financials'],['IT','IT'],['Auto','Auto'],['Pharma','Pharma'],['FMCG','FMCG'],['Energy','Energy'],['Telecom','Telecom'],['Industrial','Industrial'],['Materials','Materials'],['Other','अन्य']].forEach(([v,n])=>addEnh(sector,'option',{value:v},n));
- const watchBtn=addEnh(mt,'button',{class:'chip'},'☆ Watchlist में जोड़ें'),session=addEnh(mt,'p',{class:'note'}),analyze=addEnh(mt,'button',{class:'btn'},'✨ चुने हुए चार्ट का AI विश्लेषण'),calc=addEnh(mt,'button',{class:'btn'},'🧮 Position Size कैलकुलेटर'),calcBox=addEnh(mt,'div',{class:'bk'});calcBox.hidden=true;
+ const watchBtn=addEnh(mt,'button',{class:'chip'},'☆ Watchlist में जोड़ें'),session=addEnh(mt,'p',{class:'note'}),calc=addEnh(mt,'button',{class:'btn'},'🧮 Position Size कैलकुलेटर'),calcBox=addEnh(mt,'div',{class:'bk'});calcBox.hidden=true;
  const cash=addEnh(calcBox,'input',{type:'number',placeholder:'खाता राशि ₹'}),pct=addEnh(calcBox,'input',{type:'number',placeholder:'जोखिम %',value:'1'}),dist=addEnh(calcBox,'input',{type:'number',placeholder:'Stop दूरी'}),calcOut=addEnh(calcBox,'p',{class:'note'});addEnh(calcBox,'button',{class:'chip'},'गणना').onclick=()=>{const a=+cash.value,p=+pct.value,d=+dist.value;if(a<=0||p<=0||p>100||d<=0){calcOut.textContent='सही राशि, 0–100% जोखिम और stop दूरी भरें।';return}calcOut.textContent='अधिकतम जोखिम ₹'+(a*p/100).toFixed(2)+' · अनुमानित units '+(a*p/100/d).toFixed(4)+' (fees, tick/lot value शामिल नहीं)।'};calc.onclick=()=>calcBox.hidden=!calcBox.hidden;
  const sectorMap={'NSE:NIFTY':'Index','NSE:BANKNIFTY':'Index','BSE:SENSEX':'Index','NSE:RELIANCE':'Energy','NSE:TCS':'IT','NSE:INFY':'IT','NSE:WIPRO':'IT','NSE:HDFCBANK':'Banking','NSE:ICICIBANK':'Banking','NSE:SBIN':'Banking','NSE:AXISBANK':'Banking','NSE:KOTAKBANK':'Banking','NSE:TATAMOTORS':'Auto','NSE:MARUTI':'Auto','NSE:SUNPHARMA':'Pharma','NSE:ITC':'FMCG','NSE:HINDUNILVR':'FMCG','NSE:BHARTIARTL':'Telecom','NSE:LT':'Industrial','NSE:BAJFINANCE':'Financials','NSE:ASIANPAINT':'Materials'};
- const watch=()=>{try{return JSON.parse(store.get('gtn15_watchlist','[]'))}catch{return[]}};function watchState(){watchBtn.textContent=watch().includes(mkSym.india)?'★ Watchlist में सेव':'☆ Watchlist में जोड़ें'}watchBtn.onclick=()=>{const a=watch();store.set('gtn15_watchlist',JSON.stringify(a.includes(mkSym.india)?a.filter(x=>x!==mkSym.india):[...a,mkSym.india]));watchState()};
+ const watch=()=>{try{return JSON.parse(store.get('gtn15_watchlist','[]'))}catch{return[]}},fxWatch=()=>{try{return JSON.parse(store.get('gtn15_forex_watchlist','[]'))}catch{return[]}};
+ function renderWatchlists(){const box=$('india-watchlist-items');if(box){box.textContent='';watch().forEach(sym=>{const b=addEnh(box,'button',{class:'chip'},sym+' ×');b.onclick=()=>{mkSym.india=sym;mkChart('india');watchState()}});if(!watch().length)addEnh(box,'span',{class:'note'},'अभी कोई शेयर सेव नहीं है।')}
+ const fb=$('forex-watchlist-items');if(fb){fb.textContent='';fxWatch().forEach(sym=>{const b=addEnh(fb,'button',{class:'chip'},sym+' ×');b.onclick=()=>{mkSym.forex=sym;mkChart('forex');fxWatchState()}});if(!fxWatch().length)addEnh(fb,'span',{class:'note'},'अभी कोई Forex पेयर सेव नहीं है।')}}
+ function watchState(){watchBtn.textContent=watch().includes(mkSym.india)?'★ Watchlist में सेव':'☆ Watchlist में जोड़ें';renderWatchlists()}
+ watchBtn.onclick=()=>{const a=watch();store.set('gtn15_watchlist',JSON.stringify(a.includes(mkSym.india)?a.filter(x=>x!==mkSym.india):[...a,mkSym.india]));watchState()};
+
  const mkBase=mkLoad;mkLoad=function(k){mkBase(k);if(k!=='india')return;const search=$('india-stock-search'),row=$('india-chips'),render=()=>{const q=search.value.toLowerCase(),s=sector.value,items=MK.india.list.filter(([sym,n])=>(!q||(sym+' '+n).toLowerCase().includes(q))&&(s==='all'||(s==='Other'?!sectorMap[sym]:sectorMap[sym]===s)));row.textContent='';if(!items.length){addEnh(row,'span',{class:'note'},'इस सेक्टर में चुनी हुई सूची का कोई शेयर नहीं मिला।')}items.forEach(([sym,n])=>{const b=addEnh(row,'button',{class:'chip'+(sym===mkSym.india?' on':'')},n);b.onclick=()=>{mkSym.india=sym;render();mkChart('india');watchState()}});$('india-stock-count').textContent='मिले '+items.length+' / '+MK.india.list.length+' चुने हुए शेयर/इंडेक्स';watchState()};search.oninput=render;sector.onchange=render;render()};
- analyze.onclick=()=>{setQ('मैं TradingView पर '+mkSym.india+' चार्ट देख रहा हूँ। Live candles/quotes आपके AI को सीधे उपलब्ध नहीं हैं। Screenshot या OHLC data माँगकर trend, support/resistance और risk समझाओ; current price मत गढ़ना।');go('chat')};
- const forexBox=addEnh($('forex').querySelector('.mk'),'div',{class:'enhbox'});addEnh(forexBox,'p',{class:'note'},'प्रमुख पेयर: EUR/USD · GBP/USD · USD/JPY · USD/INR · XAU/USD। Forex session समय DST/broker के अनुसार बदलता है।');
+ $('india-ai-analysis').onclick=()=>{setQ('मैंने '+mkSym.india+' का चार्ट देखा है। Live candles/quotes AI को सीधे उपलब्ध नहीं हैं। कृपया मुझसे चार्ट का screenshot या OHLC डेटा संलग्न करने को कहें। उसके बाद timeframe, trend, support/resistance, volume, संभावित bullish/bearish scenarios, invalidation और risk समझाएँ। कोई current price या signal न गढ़ें।');go('chat')};
+ $('forex-ai-analysis').onclick=()=>{setQ('मैंने '+mkSym.forex+' Forex चार्ट देखा है। Live candles/quotes AI को सीधे उपलब्ध नहीं हैं। कृपया मुझसे चार्ट का screenshot या OHLC डेटा संलग्न करने को कहें। उसके बाद timeframe, trend, support/resistance, volatility, risk/reward और invalidation समझाएँ। कोई current rate या trading signal न गढ़ें।');go('chat')};
+ const forexBox=addEnh($('forex').querySelector('.mk'),'div',{class:'enhbox'}); const fxWatchBtn=addEnh(forexBox,'button',{class:'chip'},'☆ चुना Forex पेयर Watchlist में जोड़ें');
+ function fxWatchState(){fxWatchBtn.textContent=fxWatch().includes(mkSym.forex)?'★ Forex Watchlist में सेव':'☆ चुना Forex पेयर Watchlist में जोड़ें';renderWatchlists()}
+ fxWatchBtn.onclick=()=>{const a=fxWatch();store.set('gtn15_forex_watchlist',JSON.stringify(a.includes(mkSym.forex)?a.filter(x=>x!==mkSym.forex):[...a,mkSym.forex]));fxWatchState()};addEnh(forexBox,'p',{class:'note'},'प्रमुख पेयर: EUR/USD · GBP/USD · USD/JPY · USD/INR · XAU/USD। Forex session समय DST/broker के अनुसार बदलता है।');
  const sessionHead=addEnh(forexBox,'h3',{},'🌍 Forex ट्रेडिंग सेशन (भारतीय समय)');
  addEnh(forexBox,'p',{class:'note'},'सामान्य weekday बाजार घंटे; DST के कारण मौसम के अनुसार समय बदलता है। Broker/holiday schedule अलग हो सकता है। ये indicative hours हैं, live market status नहीं।');
  const sessionGrid=addEnh(forexBox,'div',{class:'session-grid'});

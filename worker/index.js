@@ -129,16 +129,7 @@ export default {
     }
     if (url.pathname === "/api/models" && request.method === "GET") {
       const models = env.GEMINI_API_KEY ? [{ id: "auto", label: "Auto · Gemini Flash", provider: "Gemini", available: true }] : [];
-      return json({
-        models,
-        unavailable: [
-          { id: "groq", label: "Groq", reason: "GROQ_API_KEY और provider adapter अभी configure नहीं हैं।" },
-          { id: "mistral", label: "Mistral", reason: "MISTRAL_API_KEY और provider adapter अभी configure नहीं हैं।" },
-          { id: "cerebras", label: "Cerebras", reason: "CEREBRAS_API_KEY और provider adapter अभी configure नहीं हैं।" },
-          { id: "openrouter", label: "OpenRouter", reason: "OPENROUTER_API_KEY और provider adapter अभी configure नहीं हैं।" },
-          { id: "combined", label: "3-AI Combined", reason: "तीन अलग AI providers अभी उपलब्ध नहीं हैं।" }
-        ]
-      }, 200, cors);
+      return json({ models }, 200, cors);
     }
     if (url.pathname === "/api/image" && request.method === "POST") {
       if (!originAllowed(request, env)) return json({ error: "केवल आधिकारिक ऐप से आए अनुरोध स्वीकार हैं।" }, 403, cors);
