@@ -189,6 +189,19 @@ body.menu-open #topicDrawer{transform:translateX(0)}
 
 <section id="chartAcademy" class="screen" aria-label="Premium Chart Academy">
   <div class="bar"><button class="ib" data-go="home" aria-label="वापस">←</button><h2 class="serif">Premium Chart Academy</h2></div>
+  <div class="panel" id="inAppProChart" style="border:1px solid #d4af37;border-radius:12px;background:#0f172a;color:#f8fafc">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <div><strong id="proTitle" style="font-size:16px">NIFTY 50 — In-App Demo</strong><span id="proBadge" style="display:block;margin-top:5px;font-size:12px;color:#fbbf24;font-weight:700">DEMO DATA · वास्तविक भाव नहीं</span></div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+        <select id="proSymbol" aria-label="डेमो सिंबल" style="padding:6px;border-radius:6px;background:#1e293b;color:#fff"><option>NIFTY 50</option><option>BANKNIFTY</option><option>RELIANCE</option><option>TCS</option><option>HDFCBANK</option><option>EUR/USD</option><option>USD/INR</option></select>
+        <select id="proTf" aria-label="डेमो टाइमफ्रेम" style="padding:6px;border-radius:6px;background:#1e293b;color:#fff"><option value="5m">5m</option><option value="15m" selected>15m</option><option value="1h">1h</option><option value="1D">1D</option></select>
+        <button class="chip" id="proMode" type="button">Candle / Line</button><button class="chip" id="proSma" type="button">SMA (10) ✓</button><button class="chip" id="proZoomIn" type="button">＋</button><button class="chip" id="proZoomOut" type="button">－</button>
+      </div>
+    </div>
+    <canvas id="proChartCanvas" width="900" height="380" role="img" aria-label="काल्पनिक OHLC डेमो चार्ट" style="width:100%;height:auto;display:block;background:#020617;border-radius:8px;touch-action:none"></canvas>
+    <p id="proHover" class="note" aria-live="polite" style="color:#cbd5e1;min-height:18px">चार्ट पर उंगली या माउस घुमाएँ—डेमो OHLC विवरण यहाँ दिखेगा।</p>
+    <p class="note" style="color:#fbbf24;margin-bottom:0">महत्वपूर्ण: यह दोहराने योग्य काल्पनिक OHLC डेमो है। इसमें लाइव NSE/BSE/Forex फ़ीड, वास्तविक कीमत या ट्रेडिंग सिग्नल नहीं हैं। 5m/15m/1h/1D केवल डेमो उतार-चढ़ाव बदलते हैं। पिंच करके ज़ूम करें।</p>
+  </div>
   <div class="panel" id="chartPanel">
     <p class="note">25 अलग पैटर्न—हर पैटर्न का एक चार्ट उदाहरण। चार्ट 2140 × 1200 px SVG में बनते हैं; ज़ूम और डाउनलोड कर सकते हैं। OHLC डेटा काल्पनिक/शैक्षिक है, वास्तविक बाजार डेटा नहीं।</p>
     <div class="bk"><b id="chartCount">25 अलग पैटर्न उदाहरण</b><p id="chartPatternCount" class="note"></p></div>
