@@ -13,6 +13,9 @@ const courseContext={};
 vm.runInNewContext(read('share-market-data.js')+';globalThis.__shareLessons=shareLessons;',courseContext);
 if(courseContext.__shareLessons.length!==200)throw new Error('Share market course must contain exactly 200 lessons');
 for(const lesson of courseContext.__shareLessons){if(!lesson.title||!lesson.learn||!lesson.examples||!lesson.answer||lesson.options.length<2)throw new Error('Incomplete share lesson: '+lesson.id);}
+const shareTitles=courseContext.__shareLessons.map(x=>x.title.trim().toLowerCase());
+if(new Set(shareTitles).size!==shareTitles.length)throw new Error('Duplicate Share Market lesson title found');
+for(const lesson of courseContext.__shareLessons){if(!Array.isArray(lesson.options)||!lesson.options.includes(lesson.answer))throw new Error('Share quiz answer is not one of its options: '+lesson.title);}
 const shareExamples=courseContext.__shareLessons.map(x=>x.examples.replace(/\\s+/g,' ').trim().toLowerCase());
 if(new Set(shareExamples).size!==shareExamples.length)throw new Error('Duplicate share-market lesson example found');
 const shareReminders=courseContext.__shareLessons.map(x=>x.remember.replace(/\\s+/g,' ').trim().toLowerCase());
@@ -61,8 +64,13 @@ const forexExamples=forexContext.__forexLessons.map(x=>String(x[3]).replace(/\s+
 if(new Set(forexExamples).size!==forexExamples.length)throw new Error('Duplicate Forex lesson example found');
 if(new Set(forexBodies).size!==forexBodies.length)throw new Error('Duplicate Forex lesson explanation found');
 for(const lesson of forexContext.__forexLessons){if(!lesson[0]||!lesson[2]||!lesson[3]||!lesson[4]||!Array.isArray(lesson[6])||lesson[6].length<2||!lesson[7])throw new Error('Forex lesson missing explanation, example, reminder, quiz or answer: '+lesson[0]);}
+for(const lesson of forexContext.__forexLessons){if(!lesson[6].includes(lesson[7]))throw new Error('Forex quiz answer is not one of its options: '+lesson[0]);}
+const exactCourseTitleOverlap=shareTitles.filter(t=>forexTitles.includes(t));
+if(exactCourseTitleOverlap.length)throw new Error('Share Market and Forex courses contain duplicate lesson titles: '+exactCourseTitleOverlap.join(', '));
 if(!html.includes('mailto:Gopalpareeknohar@gmail.com')||!html.includes('ईमेल से Feedback भेजें'))throw new Error('Feedback email contact missing');
 if(!html.includes('id="india-stock-search"')||!html.includes('id="india-chips"')||!html.includes('id="india-chart"'))throw new Error('Indian stock search/list/chart UI missing');
+if(!html.includes('मुफ़्त फ़ीड देरी से आ सकता है')||!html.includes('पूरी NSE/BSE सूची')||!html.includes('काल्पनिक OHLC डेमो')||!read('chart-academy.js').includes('काल्पनिक OHLC डेटा'))throw new Error('Indian market feed-delay or illustrative OHLC disclosure missing');
+if(!app.includes('gtn15_share_cur')||!app.includes('gtn15_fx_cur'))throw new Error('Share and Forex lesson progress must remain separate');
 if(!read('app.js').includes("s.onerror=()=>"))throw new Error('TradingView script failure fallback missing');
 
 const appSymbols=['NSE:NIFTY','NSE:BANKNIFTY','BSE:SENSEX','NSE:RELIANCE','NSE:TCS','NSE:HDFCBANK','NSE:ICICIBANK','NSE:INFY','NSE:SBIN','NSE:BHARTIARTL','NSE:ITC','NSE:LT','NSE:AXISBANK','NSE:KOTAKBANK','NSE:WIPRO','NSE:TATAMOTORS','NSE:SUNPHARMA','NSE:MARUTI','NSE:BAJFINANCE','NSE:ASIANPAINT','NSE:HINDUNILVR','FX:EURUSD','FX:GBPUSD','FX:USDJPY','FX_IDC:USDINR','OANDA:XAUUSD','OANDA:XAGUSD','FX:AUDUSD'];
