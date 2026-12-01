@@ -45,13 +45,13 @@ jobs:
           curl -fsS --retry 4 --retry-all-errors --retry-delay 2 "$BASE_URL/health" -o /tmp/nohar-health.json
           node -e 'const d=require("/tmp/nohar-health.json"); if(!d.ok || !d.providers?.gemini) process.exit(1); console.log("Worker health OK; Gemini secret detected.");'
 
-      - name: Verify live AI model availability
+      - name: Verify Gemini model configuration endpoint
         env:
           BASE_URL: https://nohar-ai-api.manjeetsteak.workers.dev
         run: |
           set -euo pipefail
           curl -fsS --retry 4 --retry-all-errors --retry-delay 2 "$BASE_URL/api/models" -o /tmp/nohar-models.json
-          node -e 'const d=require("/tmp/nohar-models.json"); if(!d.models?.some(m=>m.id==="auto" && m.available)) process.exit(1); console.log("AI model endpoint OK.");'
+          node -e 'const d=require("/tmp/nohar-models.json"); if(!d.models?.some(m=>m.id==="auto" && m.available)) process.exit(1); console.log("Gemini key configuration endpoint OK; inference is verified by an actual prompt.");'
 
       - name: Verify live app index
         env:
