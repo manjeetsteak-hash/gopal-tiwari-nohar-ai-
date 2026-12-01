@@ -140,9 +140,9 @@ if(r.status!==0)throw new Error('Worker syntax error: '+r.stderr);
 if(!worker.includes('rateLimited(request, "search", 20)')||!worker.includes('rateLimited(request, "news", 60)')||!worker.includes('startsWith("application/json")'))throw new Error('Worker search/news rate limits or JSON body validation missing');
 if(!app.includes('release=()=>URL.revokeObjectURL(u)')||!app.includes('8_500_000')||!app.includes('20*1024*1024'))throw new Error('Attachment cleanup or upload size limits missing');
 
-if(!read('worker/index.js').includes('/api/quotes')||!read('worker/index.js').includes('query1.finance.yahoo.com/v8/finance/chart/')||!read('worker/index.js').includes('query2.finance.yahoo.com/v8/finance/chart/')||!read('worker/index.js').includes('Quote timestamp missing'))throw new Error('Free market quote endpoint/source missing');
+if(!read('worker/index.js').includes('/api/quotes')||!read('worker/index.js').includes('const path="/v8/finance/chart/"')||!read('worker/index.js').includes('query1.finance.yahoo.com')||!read('worker/index.js').includes('query2.finance.yahoo.com')||!read('worker/index.js').includes('Quote timestamp missing'))throw new Error('Free market quote endpoint/source missing');
 if(!read('app.js').includes('/api/quotes?market=')||!read('app.js').includes('quote-row')||!read('app.js').includes('startMarketQuoteRefresh')||!read('app.js').includes('visibilitychange'))throw new Error('Indian/Forex quote display, refresh, or resume handling missing');
-if(!read('worker/index.js').includes('query2.finance.yahoo.com/v8/finance/chart/')||!read('worker/index.js').includes('All free quote sources unavailable'))throw new Error('Secondary free quote provider fallback missing');
+if(!read('worker/index.js').includes('query2.finance.yahoo.com')||!read('worker/index.js').includes('All free quote sources unavailable'))throw new Error('Secondary free quote provider fallback missing');
 if(!html.includes('ui-clean-v3-market-quotes')||!read('service-worker.js').includes('v69-market-quotes'))throw new Error('Market quote PWA cache version missing');
 
 console.log('Release checks passed: Cloudflare Worker, frontend, privacy pages, and PWA cache.');
