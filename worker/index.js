@@ -100,19 +100,19 @@ async function parseRss(xml,defaultSource='समाचार',limit=20){
  return items;
 }
 async function rssFeed(url,source,limit=20){
- const r=await fetch(url,{headers:{'Accept':'application/rss+xml, application/xml, text/xml','User-Agent':'GopalTiwariNoharAI/1.0 RSS reader'},signal:AbortSignal.timeout(7500),cf:{cacheTtl:120,cacheEverything:true}});
+ const r=await fetch(url,{headers:{'Accept':'application/rss+xml, application/xml, text/xml','User-Agent':'GopalTiwariNoharAI/1.0 RSS reader'},signal:AbortSignal.timeout(7500),cf:{cacheTtl:60,cacheEverything:true}});
  if(!r.ok)throw new Error(source+' RSS unavailable');
  return parseRss(await r.text(),source,limit);
 }
 async function googleNews(query,hl='hi',gl='IN',ceid='IN:hi',limit=12){
  const url='https://news.google.com/rss/search?q='+encodeURIComponent(query)+'&hl='+hl+'&gl='+gl+'&ceid='+encodeURIComponent(ceid);
- const r=await fetch(url,{headers:{'Accept':'application/rss+xml, application/xml, text/xml'},signal:AbortSignal.timeout(7000),cf:{cacheTtl:120,cacheEverything:true}});
+ const r=await fetch(url,{headers:{'Accept':'application/rss+xml, application/xml, text/xml'},signal:AbortSignal.timeout(7000),cf:{cacheTtl:60,cacheEverything:true}});
  if(!r.ok)throw new Error('Google News RSS unavailable');
  return parseRss(await r.text(),'Google News',limit);
 }
 const FOREX_NEWS_TERMS=/रुपया|रुपये|रुपए|डॉलर|विदेशी मुद्रा|फॉरेक्स|मुद्रा बाजार|मुद्रा|करेंसी|currency|forex|usd|eur|gbp|jpy|येन|पाउंड|exchange rate|आरबीआई.*डॉलर|रिजर्व बैंक.*रुपया/i;
 async function scrapeHindiNewsPage(url,source,limit=20){
- const r=await fetch(url,{headers:{'Accept':'text/html,application/xhtml+xml','User-Agent':'Mozilla/5.0 (compatible; GopalTiwariNoharAI/1.0)'},signal:AbortSignal.timeout(7500),cf:{cacheTtl:120,cacheEverything:true}});
+ const r=await fetch(url,{headers:{'Accept':'text/html,application/xhtml+xml','User-Agent':'Mozilla/5.0 (compatible; GopalTiwariNoharAI/1.0)'},signal:AbortSignal.timeout(7500),cf:{cacheTtl:60,cacheEverything:true}});
  if(!r.ok)throw new Error(source+' page unavailable');
  const html=await r.text(),items=[],seen=new Set(),re=/<a\b[^>]*href\s*=\s*[\"']([^\"']+)[\"'][^>]*>([\s\S]*?)<\/a>/gi;let m;
  while((m=re.exec(html))&&items.length<limit){
@@ -181,7 +181,7 @@ export default {
       if (rateLimited(request, "news", 60)) return json({ error: "समाचार अनुरोध की सीमा पूरी हो गई। थोड़ी देर बाद कोशिश करें।" }, 429, cors);
       const category=String(url.searchParams.get("category")||"india");
       const query=NEWS_TOPICS[category]||NEWS_TOPICS.india;
-      try{return json({category,updatedAt:new Date().toISOString(),items:await marketRssNews(category)},200,cors,{"Cache-Control":"public, max-age=120, stale-while-revalidate=180"});}
+      try{return json({category,updatedAt:new Date().toISOString(),items:await marketRssNews(category)},200,cors,{"Cache-Control":"public, max-age=60, stale-while-revalidate=120"});}
       catch{return json({error:"हिंदी बाजार समाचार स्रोत अभी उपलब्ध नहीं हैं। कृपया थोड़ी देर बाद फिर कोशिश करें।"},502,cors);}
     }
     if (url.pathname === "/api/search" && request.method === "GET") {
