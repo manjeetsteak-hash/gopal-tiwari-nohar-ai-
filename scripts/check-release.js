@@ -6,6 +6,7 @@ const read = p => fs.readFileSync(path.join(root, p), 'utf8');
 const required = ['index.html','inapp-pro-chart.js','app.js','menu.js','chart-academy.js','service-worker.js','manifest.webmanifest','icon.svg','worker/index.js','share-market-data.js','forex-data.js','wrangler.toml','scripts/build-www.js','daily-hub.js'];
 const webBuild=read('scripts/build-www.js');
 if(!webBuild.includes('"chart-academy.js"'))throw new Error('PWA and Android builds must include Chart Academy');
+if(!webBuild.includes('"daily-hub.js"'))throw new Error('PWA and Android builds must include Daily Hub');
 for (const file of required) if (!fs.existsSync(path.join(root,file))) throw new Error('Missing required file: '+file);
 const vm=require('node:vm');
 const courseContext={};
@@ -43,7 +44,7 @@ if(!html.includes('id="chartBookmark"')||!read('chart-academy.js').includes('gtn
 if(!html.includes('id="saveInstructions"')||!read('app.js').includes('saveInstructions'))throw new Error('Personal instructions save missing');
 if(!read('app.js').includes('bubbleUser')||!read('app.js').includes('✎ Edit'))throw new Error('Edit and resend UI missing');
 if(!read('app.js').includes('renderStarters')||!html.includes('id="q"'))throw new Error('Chat starter prompts missing');
-if(!read('service-worker.js').includes('gtn-ai-shell-v57-daily-hub'))throw new Error('Offline cache version not updated');
+if(!read('service-worker.js').includes('gtn-ai-shell-v58-fast-cache'))throw new Error('Offline cache version not updated');
 for(const id of ['privacy','about','contact'])if(!html.includes('id="'+id+'"'))throw new Error('Missing info page: '+id);
 if(/id="(gkey|qkey|mkey|ckey|okey|wurl|wtok)"/.test(html))throw new Error('Client-side API credentials field still exists');
 const proChart=fs.readFileSync(path.join(root,'inapp-pro-chart.js'),'utf8');
@@ -119,4 +120,4 @@ console.log('Release checks passed: Cloudflare Worker, frontend, privacy pages, 
 const hub=read('daily-hub.js');
 for(const id of ['hubCalc','hubNotes','hubTodo','hubLearn','hubWatch','hubHours','hubWrite','hubDict','hubGuide','hubBackup','hubUpdates','hubCases'])if(!hub.includes("'"+id+"'"))throw new Error('Daily hub section missing: '+id);
 for(const feature of ['EMI','नोट सेव करें','आज के काम','क्विज़ शुरू करें','वॉचलिस्ट','ऑफ़लाइन शब्दावली','बैकअप रीस्टोर करें','स्टोरेज अनुमान'])if(!hub.includes(feature))throw new Error('Daily hub feature missing: '+feature);
-if(!read('service-worker.js').includes('gtn-ai-shell-v57-daily-hub')||!read('service-worker.js').includes('daily-hub.js'))throw new Error('Daily hub offline cache not updated');
+if(!read('service-worker.js').includes('gtn-ai-shell-v58-fast-cache')||!read('service-worker.js').includes('daily-hub.js'))throw new Error('Daily hub offline cache not updated');
