@@ -121,8 +121,8 @@ async function scrapeHindiNewsPage(url,source,limit=20,terms=FOREX_NEWS_TERMS){
   let link;try{link=new URL(href,url).href}catch{continue}
   if(!/^https?:\/\//i.test(link)||seen.has(link))continue;
   const parsed=new URL(link),host=parsed.hostname;
-  if(!host.endsWith('moneycontrol.com')&&!host.endsWith('goodreturns.in'))continue;
-  if(!/\/news\//.test(parsed.pathname)||/\/(tags|topic|rss)\//.test(parsed.pathname))continue;
+  if(!host.endsWith('moneycontrol.com')&&!host.endsWith('goodreturns.in')&&!host.endsWith('webdunia.com'))continue;
+  if(!/\/(news|stock-market)\//.test(parsed.pathname)||/\/(tags|topic)\//.test(parsed.pathname))continue;
   seen.add(link);items.push({title,description:'',url:link,source,published:''});
  }
  return items;
@@ -131,6 +131,8 @@ async function marketRssNews(category,dateRange=null){
  if(dateRange){const base=NEWS_TOPICS[category]||NEWS_TOPICS.india;const query=base.replace(/\s+when:\d+d\b/g,'');let items=await googleNews(`${query} after:${dateRange.from} before:${dateRange.to}`,'hi','IN','IN:hi',30);if(category==='forexonly')items=items.filter(x=>FOREX_NEWS_TERMS.test(x.title+' '+x.description));return items.slice(0,30)}
  const shareFeeds=[
   ['https://hindi.business-standard.com/rss/markets/share-market.xml','Business Standard हिंदी'],
+  ['https://hindi.business-standard.com/rss/markets/stock-market.xml','Business Standard हिंदी'],
+  ['https://hindi.business-standard.com/rss/markets.xml','Business Standard हिंदी'],
   ['https://api.livehindustan.com/feeds/rss/business/share-market/rssfeed.xml','Live Hindustan हिंदी'],
   ['https://hindi.moneycontrol.com/news/rss/feeds/markets.xml','Moneycontrol हिंदी']
  ];
@@ -144,7 +146,7 @@ async function marketRssNews(category,dateRange=null){
  const results=await Promise.allSettled(feeds.map(([url,source])=>rssFeed(url,source,20)));
  let items=results.flatMap(x=>x.status==='fulfilled'?x.value:[]);
  if(category==='sharemarket'&&items.length<3){
-  const pages=await Promise.allSettled([scrapeHindiNewsPage('https://hindi.moneycontrol.com/news/markets','Moneycontrol हिंदी',20,SHARE_NEWS_TERMS)]);
+  const pages=await Promise.allSettled([scrapeHindiNewsPage('https://hindi.moneycontrol.com/news/markets','Moneycontrol हिंदी',20,SHARE_NEWS_TERMS),scrapeHindiNewsPage('https://hindi.webdunia.com/stock-market/rss','Webdunia हिंदी',20,SHARE_NEWS_TERMS)]);
   items.push(...pages.flatMap(x=>x.status==='fulfilled'?x.value:[]));
  }
  if(category==='forexonly'){
