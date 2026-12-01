@@ -44,7 +44,7 @@ if(!html.includes('id="chartBookmark"')||!read('chart-academy.js').includes('gtn
 if(!html.includes('id="saveInstructions"')||!read('app.js').includes('saveInstructions'))throw new Error('Personal instructions save missing');
 if(!read('app.js').includes('bubbleUser')||!read('app.js').includes('✎ Edit'))throw new Error('Edit and resend UI missing');
 if(!read('app.js').includes('renderStarters')||!html.includes('id="q"'))throw new Error('Chat starter prompts missing');
-if(!read('service-worker.js').includes('gtn-ai-shell-v60-security'))throw new Error('Offline cache version not updated');
+if(!read('service-worker.js').includes('gtn-ai-shell-v61-forex200'))throw new Error('Offline cache version not updated');
 for(const id of ['privacy','about','contact'])if(!html.includes('id="'+id+'"'))throw new Error('Missing info page: '+id);
 if(/id="(gkey|qkey|mkey|ckey|okey|wurl|wtok)"/.test(html))throw new Error('Client-side API credentials field still exists');
 const proChart=fs.readFileSync(path.join(root,'inapp-pro-chart.js'),'utf8');
@@ -53,10 +53,12 @@ if(!app.includes('nohar-ai-api.manjeetsteak.workers.dev')||!app.includes('locati
 const forex=read('forex-data.js');
 const forexContext={};
 vm.runInNewContext(forex+';globalThis.__forexLessons=forexLessons;',forexContext);
-if(forexContext.__forexLessons.length!==22)throw new Error('Forex course must contain 22 distinct lessons');
+if(forexContext.__forexLessons.length!==200)throw new Error('Forex course must contain exactly 200 lessons');
 const forexTitles=forexContext.__forexLessons.map(x=>x[0].trim().toLowerCase());
 if(new Set(forexTitles).size!==forexTitles.length)throw new Error('Duplicate Forex lesson title found');
 const forexBodies=forexContext.__forexLessons.map(x=>String(x[2]).replace(/\s+/g,' ').trim().toLowerCase());
+const forexExamples=forexContext.__forexLessons.map(x=>String(x[3]).replace(/\s+/g,' ').trim().toLowerCase());
+if(new Set(forexExamples).size!==forexExamples.length)throw new Error('Duplicate Forex lesson example found');
 if(new Set(forexBodies).size!==forexBodies.length)throw new Error('Duplicate Forex lesson explanation found');
 for(const lesson of forexContext.__forexLessons){if(!lesson[0]||!lesson[2]||!lesson[3]||!lesson[4]||!Array.isArray(lesson[6])||lesson[6].length<2||!lesson[7])throw new Error('Forex lesson missing explanation, example, reminder, quiz or answer: '+lesson[0]);}
 if(!html.includes('mailto:Gopalpareeknohar@gmail.com')||!html.includes('ईमेल से Feedback भेजें'))throw new Error('Feedback email contact missing');
@@ -126,4 +128,4 @@ if(!worker.includes('मुफ़्त tier में उपलब्ध नह
 
 for(const id of ['hubCalc','hubNotes','hubTodo','hubLearn','hubWatch','hubHours','hubWrite','hubDict','hubGuide','hubBackup','hubUpdates','hubCases'])if(!hub.includes("'"+id+"'"))throw new Error('Daily hub section missing: '+id);
 for(const feature of ['EMI','नोट सेव करें','आज के काम','क्विज़ शुरू करें','वॉचलिस्ट','ऑफ़लाइन शब्दावली','बैकअप रीस्टोर करें','स्टोरेज अनुमान'])if(!hub.includes(feature))throw new Error('Daily hub feature missing: '+feature);
-if(!read('service-worker.js').includes('gtn-ai-shell-v60-security')||!read('service-worker.js').includes('daily-hub.js'))throw new Error('Daily hub offline cache not updated');
+if(!read('service-worker.js').includes('gtn-ai-shell-v61-forex200')||!read('service-worker.js').includes('daily-hub.js'))throw new Error('Daily hub offline cache not updated');
