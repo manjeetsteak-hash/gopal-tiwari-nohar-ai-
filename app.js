@@ -153,7 +153,7 @@ async function run(text,out,st,opts){
     {
       let effectivePrompt=text;const custom=store.get('gtn15_custom_instructions','').trim();if(custom)effectivePrompt='यूज़र की स्थायी पसंद/निर्देश: '+custom+'\n\nयूज़र का सवाल: '+text;
       if(store.get('gtn15_websearch','0')==='1'){try{const wr=await fetch(base+'/api/search?q='+encodeURIComponent(text.slice(0,180)),{signal:sig});if(wr.ok){const wd=await wr.json();if(wd.items&&wd.items.length){effectivePrompt+='\n\nताज़ा समाचार संदर्भ (स्रोत/समय सहित):\n'+wd.items.map((x,i)=>(i+1)+'. '+x.title+' | '+x.source+' | '+x.published+' | '+x.description+' | '+x.url).join('\n');st.srcs=[...(st.srcs||[]),...wd.items.map(x=>({title:x.title,url:x.url}))];st.notice='Google News RSS से ताज़ा समाचार संदर्भ जोड़े गए हैं।'}}}catch(e){if(e.name==='AbortError')throw e;st.notice='लाइव समाचार खोज अभी उपलब्ध नहीं; सामान्य AI जवाब जारी है।'}}
-      const body={prompt:effectivePrompt,history:hist.slice(-12),mode:$('mode').value,attachments:atts,stream:false};
+      const body={prompt:effectivePrompt,history:hist.slice(-10),mode:$('mode').value,attachments:atts,stream:false};
       if(opts.exclude&&opts.exclude.length)body.exclude=opts.exclude;if(opts.continueFrom)body.continueFrom=opts.continueFrom;
       const r=await fetch(base,{method:'POST',headers:hdr(),signal:sig,body:JSON.stringify(body)});
       const ct=r.headers.get('Content-Type')||'';st.provider=r.headers.get('X-AI-Provider')||st.provider;st.model=r.headers.get('X-AI-Model')||st.model;
@@ -494,7 +494,7 @@ async function refreshModels(){
     }else{
       const o=document.createElement('option');o.value='unavailable';o.textContent='AI मॉडल उपलब्ध नहीं';sel.appendChild(o);sel.disabled=true;
     }
-    if(note)note.textContent=(d.models&&d.models.length?'उपलब्ध मॉडल: '+d.models.map(m=>m.provider).filter((v,i,a)=>a.indexOf(v)===i).join(', '):'अभी कोई AI मॉडल उपलब्ध नहीं है।');
+    if(note)note.textContent=(d.models&&d.models.length?'API key सेट: '+d.models.map(m=>m.provider).filter((v,i,a)=>a.indexOf(v)===i).join(', ')+' · असली जवाब भेजने पर जाँचा जाएगा।':'अभी कोई AI मॉडल उपलब्ध नहीं है।');
   }catch{}
 }
 setTimeout(warm,600);setTimeout(refreshModels,900);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){warm();refreshModels()}});
