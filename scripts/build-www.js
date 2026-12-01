@@ -16,7 +16,8 @@ const files = [
   "share-market-data.js",
   "tools-data.js",
   "chart-academy.js",
-  "inapp-pro-chart.js"
+  "inapp-pro-chart.js",
+  "daily-hub.js"
 ];
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
