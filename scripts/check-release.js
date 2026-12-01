@@ -29,7 +29,7 @@ vm.runInNewContext(forex+';globalThis.__forexLessons=forexLessons;',forexContext
 if(forexContext.__forexLessons.length!==23)throw new Error('Forex course must contain 23 distinct lessons');
 const forexTitles=forexContext.__forexLessons.map(x=>x[0].trim().toLowerCase());
 if(new Set(forexTitles).size!==forexTitles.length)throw new Error('Duplicate Forex lesson title found');
-const forexBodies=forexContext.__forexLessons.map(x=>String(x[2]).replace(/\\s+/g,' ').trim().toLowerCase());
+const forexBodies=forexContext.__forexLessons.map(x=>String(x[2]).replace(/\s+/g,' ').trim().toLowerCase());
 if(new Set(forexBodies).size!==forexBodies.length)throw new Error('Duplicate Forex lesson explanation found');
 for(const lesson of forexContext.__forexLessons){if(!lesson[0]||!lesson[2]||!lesson[3]||!lesson[4]||!Array.isArray(lesson[6])||lesson[6].length<2||!lesson[7])throw new Error('Forex lesson missing explanation, example, reminder, quiz or answer: '+lesson[0]);}
 const appSymbols=['NSE:NIFTY','NSE:BANKNIFTY','BSE:SENSEX','BSE:BANKEX','NSE:RELIANCE','NSE:TCS','NSE:HDFCBANK','NSE:ICICIBANK','NSE:INFY','FX:EURUSD','FX:GBPUSD','FX:USDJPY','FX_IDC:USDINR','OANDA:XAUUSD','OANDA:XAGUSD','FX:AUDUSD'];
