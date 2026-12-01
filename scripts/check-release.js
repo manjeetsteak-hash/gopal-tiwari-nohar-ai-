@@ -41,6 +41,7 @@ if(!read('app.js').includes('renderStarters')||!html.includes('id="q"'))throw ne
 if(!read('service-worker.js').includes('gtn-ai-shell-v53-news-cache-summary'))throw new Error('Offline cache version not updated');
 for(const id of ['privacy','about','contact'])if(!html.includes('id="'+id+'"'))throw new Error('Missing info page: '+id);
 if(/id="(gkey|qkey|mkey|ckey|okey|wurl|wtok)"/.test(html))throw new Error('Client-side API credentials field still exists');
+const proChart=fs.readFileSync(path.join(root,'inapp-pro-chart.js'),'utf8');
 const app=read('app.js');
 if(!app.includes('nohar-ai-api.manjeetsteak.workers.dev')||!app.includes('location.origin'))throw new Error('Cloudflare Worker endpoint not configured');
 const forex=read('forex-data.js');
@@ -64,6 +65,8 @@ if(!app.includes('gtn15_watchlist')||!app.includes('Position Size कैलक�
 if(!app.includes('learnSearch')||!app.includes('lesson-progress')||!app.includes('gtn15_daily_history'))throw new Error('Learning syllabus search/progress/history missing');
 if(!app.includes('chatFolderFilter')||!app.includes('चैट फ़ोल्डर बदलें'))throw new Error('Chat folders missing');
 if(!html.includes('id="imageStyle"')||!html.includes('id="imageRatio"')||!app.includes('Aspect ratio/composition'))throw new Error('Image style/size controls missing');
+if(!html.includes('id="inAppProChart"')||!html.includes('DEMO DATA')||!html.includes('id="proChartCanvas"'))throw new Error('In-app demo chart UI missing');
+if(!proChart.includes('pointerdown')||!proChart.includes('pinchStart')||!proChart.includes('Math.random')===false)throw new Error('In-app chart touch/zoom or deterministic demo check failed');
 if(!app.includes('gtn15_custom_tools')||!app.includes('पुरानी archived चैट बदलें'))throw new Error('Custom tools or explicit import replace confirmation missing');
 if(!app.includes('और सरल करें')||!app.includes('code-copy'))throw new Error('Follow-up prompts or code copy controls missing');
 if(app.includes('EQ'+String(1).padStart(4,'0'))||app.includes('Indian Stock '))throw new Error('Fake generated stock placeholders must not be presented as listed securities');
