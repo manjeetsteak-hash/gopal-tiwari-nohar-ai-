@@ -34,6 +34,9 @@ if(!read('app.js').includes('async function offlineStudy()')||!html.includes('id
 
 if(!html.includes('id="newsTimeFilter"')||!read('app.js').includes('gtn15_news_cache_')||!read('app.js').includes('AI हिंदी सारांश'))throw new Error('News time filter, offline cache, or Hindi summary missing');
 if(!html.includes('id="news"')||!html.includes('id="newsList"'))throw new Error('Live news UI missing');
+if(!html.includes('data-go="marketNews"')||!html.includes('id="marketNews"')||!html.includes('id="marketNewsTabs"')||!html.includes('id="marketNewsList"'))throw new Error('Dedicated Hindi Share Market + Forex news section missing');
+if(!app.includes("'sharemarket'")||!app.includes("'forexonly'")||!app.includes('setInterval(()=>{if(document.visibilityState===\'visible\'&&curScreen===\'marketNews\')loadMarketNews(true)},300000)'))throw new Error('Dedicated market news categories or five-minute auto-refresh missing');
+if(!worker.includes('sharemarket:')||!worker.includes('forexonly:')||!worker.includes('max-age=120, stale-while-revalidate=180'))throw new Error('Hindi market news feeds or short cache freshness missing');
 if(!html.includes('id="newsTopicChips"')||!html.includes('id="newsSavedToggle"')||!read('app.js').includes("gtn15_news_bookmarks"))throw new Error('News topic tabs or saved bookmarks missing');
 for(const cat of ["forex","events","rajasthan"])if(!read('app.js').includes("['"+cat+"'")||!read('worker/index.js').includes(cat+":'"))throw new Error('News category missing: '+cat);
 if(!read('app.js').includes('newsRelative')||!read('app.js').includes('मूल खबर खोलें')||!read('app.js').includes('दोबारा कोशिश करें'))throw new Error('News source/time/retry card controls missing');
