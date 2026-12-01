@@ -66,7 +66,6 @@ async function loadMarketQuotes(k){
  }catch(error){host.textContent="";const msg=document.createElement("span");msg.className="note";msg.textContent="भाव अभी नहीं मिल पाए: "+String(error.message||error);const retry=document.createElement("button");retry.className="chip";retry.type="button";retry.textContent="↻ भाव फिर लाएँ";retry.onclick=()=>loadMarketQuotes(k);host.append(msg,retry)}
 }
 function mkLoad(k){
- loadMarketQuotes(k);
   const c=$(k+'-chips');
   const renderChoices=(query='')=>{
     c.textContent='';
