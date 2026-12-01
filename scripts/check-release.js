@@ -57,10 +57,10 @@ if(!read('app.js').includes("s.onerror=()=>"))throw new Error('TradingView scrip
 
 const appSymbols=['NSE:NIFTY','NSE:BANKNIFTY','BSE:SENSEX','NSE:RELIANCE','NSE:TCS','NSE:HDFCBANK','NSE:ICICIBANK','NSE:INFY','NSE:SBIN','NSE:BHARTIARTL','NSE:ITC','NSE:LT','NSE:AXISBANK','NSE:KOTAKBANK','NSE:WIPRO','NSE:TATAMOTORS','NSE:SUNPHARMA','NSE:MARUTI','NSE:BAJFINANCE','NSE:ASIANPAINT','NSE:HINDUNILVR','FX:EURUSD','FX:GBPUSD','FX:USDJPY','FX_IDC:USDINR','OANDA:XAUUSD','OANDA:XAGUSD','FX:AUDUSD'];
 if(!html.includes('id="india-stock-search"')||!app.includes('मिले:')||!app.includes('const rows=MK[k].list.filter'))throw new Error('Indian market stock search missing');
-if(!app.includes('ttsRate')||!app.includes('speechSynthesis.pause()')||!app.includes('gtn15_tts_voice'))throw new Error('Voice playback controls or voice preference missing');
+if(!app.includes('gtn15_tts_rate')||!app.includes('speechSynthesis.pause()')||!app.includes('gtn15_tts_voice'))throw new Error('Voice playback controls or voice preference missing');
 if(!app.includes('gtn15_start_screen')||!app.includes('gtn15_contrast')||!app.includes('gtn15_letter_space'))throw new Error('Accessibility/start-screen settings missing');
 if(!app.includes('gtn15_watchlist')||!app.includes('Position Size कैलकुलेटर')||!app.includes('Risk / Reward कैलकुलेटर'))throw new Error('Market watchlist or risk calculators missing');
-if(!app.includes('lessonSearch')||!app.includes('lesson-progress')||!app.includes('gtn15_daily_history'))throw new Error('Learning syllabus search/progress/history missing');
+if(!app.includes('learnSearch')||!app.includes('lesson-progress')||!app.includes('gtn15_daily_history'))throw new Error('Learning syllabus search/progress/history missing');
 if(!app.includes('gtn15_custom_tools')||!app.includes('पुरानी archived चैट बदलें'))throw new Error('Custom tools or explicit import replace confirmation missing');
 if(!app.includes('और सरल करें')||!app.includes('code-copy'))throw new Error('Follow-up prompts or code copy controls missing');
 if(app.includes('EQ'+String(1).padStart(4,'0'))||app.includes('Indian Stock '))throw new Error('Fake generated stock placeholders must not be presented as listed securities');
