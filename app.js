@@ -546,40 +546,49 @@ const rr=addEnh(forexBox,'button',{class:'chip'},'🧮 Risk / Reward कैल�
  
 })();
 
-const NEWS_CATS=[['india','भारत'],['business','बिज़नेस'],['markets','शेयर बाज़ार'],['world','दुनिया'],['technology','टेक्नोलॉजी']];
-let newsCategory='india',newsTimeFilter='all',newsItems=[];
+const NEWS_CATS=[['india','भारत'],['business','बिज़नेस'],['markets','इंडियन मार्केट'],['forex','Forex + Indian Market'],['events','आज की मीटिंग / स्पीच'],['world','दुनिया'],['technology','टेक'],['rajasthan','राजस्थान / जयपुर']];
+let newsCategory=store.get('gtn15_news_category','india'),newsTimeFilter=store.get('gtn15_news_time','all'),newsItems=[],newsShowSaved=false;
+const newsBookmarks=()=>{try{return JSON.parse(store.get('gtn15_news_bookmarks','[]'))||[]}catch{return[]}};
+const newsRelative=value=>{const t=Date.parse(value||'');if(!Number.isFinite(t))return 'समय उपलब्ध नहीं';const mins=Math.max(0,Math.floor((Date.now()-t)/60000));if(mins<1)return 'अभी';if(mins<60)return mins+' मिनट पहले';const hrs=Math.floor(mins/60);if(hrs<24)return hrs+' घंटे पहले';const days=Math.floor(hrs/24);return days<7?days+' दिन पहले':new Date(t).toLocaleString('hi-IN')};
 function renderNews(items,updatedAt,stale){
-  const box=$('newsList');box.textContent='';
-  const now=Date.now(),cutoff=newsTimeFilter==='24h'?now-86400000:newsTimeFilter==='7d'?now-7*86400000:0;
-  const visible=(items||[]).filter(x=>{if(!cutoff)return true;const t=Date.parse(x.published||'');return Number.isFinite(t)&&t>=cutoff});
-  $('newsUpdated').textContent='अपडेट: '+new Date(updatedAt||now).toLocaleString('hi-IN')+' · Google News RSS'+(stale?' · सेव की हुई पुरानी खबरें (ऑफ़लाइन/त्रुटि fallback)':'');
-  visible.forEach(x=>{
-    const card=document.createElement('article');card.className='bk';
-    const link=document.createElement('a');link.href=x.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=x.title;link.style.cssText='font-weight:600;color:var(--rose)';
-    const meta=document.createElement('p');meta.className='note';meta.textContent=(x.source||'समाचार स्रोत')+' · '+(x.published||'समय उपलब्ध नहीं');
-    const desc=document.createElement('p');desc.textContent=x.description||'';
-    const summary=document.createElement('button');summary.className='chip';summary.textContent='✨ AI हिंदी सारांश';
-    summary.onclick=()=>{setQ('इस समाचार का आसान हिंदी में सारांश दो। तथ्य और अनुमान अलग बताओ, बाजार पर संभावित असर हो तो उसे निश्चित दावा न बनाकर जोखिम सहित समझाओ। शीर्षक: '+(x.title||'')+'। विवरण: '+(x.description||'')+'। स्रोत: '+(x.url||''));go('chat');$('q').focus()};
-    card.append(link,meta,desc,summary);box.appendChild(card);
-  });
-  if(!visible.length)box.textContent=newsTimeFilter==='all'?'इस श्रेणी में अभी खबरें नहीं मिलीं। दूसरी श्रेणी चुनें।':'इस समय अवधि में तारीख सहित खबरें नहीं मिलीं। "सभी" चुनकर बाकी खबरें देखें।';
+ const box=$('newsList');box.textContent='';const now=Date.now(),cutoff=newsTimeFilter==='24h'?now-86400000:newsTimeFilter==='7d'?now-7*86400000:0,saved=new Set(newsBookmarks().map(x=>x.url));
+ const visible=(items||[]).filter(x=>{const t=Date.parse(x.published||'');return (!cutoff||(Number.isFinite(t)&&t>=cutoff))&&(!newsShowSaved||saved.has(x.url))});
+ $('newsUpdated').textContent='आख़िरी अपडेट: '+(updatedAt?new Date(updatedAt).toLocaleString('hi-IN'):new Date().toLocaleString('hi-IN'))+' · Google News RSS'+(stale?' · कैश की खबरें दिख रही हैं':'');
+ visible.forEach(x=>{
+  const card=document.createElement('article');card.className='bk';
+  const source=document.createElement('span');source.className='chip';source.style.cssText='display:inline-flex;min-height:28px;padding:3px 10px;font-size:12px;margin-bottom:7px';source.textContent=x.source||'समाचार प्रकाशक';
+  const link=document.createElement('a');link.href=x.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=x.title;link.style.cssText='display:block;font-weight:700;color:var(--rose);text-decoration:none;line-height:1.45';
+  const meta=document.createElement('p');meta.className='note';meta.textContent=newsRelative(x.published)+' · '+(x.published?new Date(x.published).toLocaleString('hi-IN'):'प्रकाशन समय उपलब्ध नहीं');
+  const desc=document.createElement('p');desc.textContent=x.description||'';
+  const actions=document.createElement('div');actions.className='bkb';
+  const open=document.createElement('a');open.className='chip';open.href=x.url;open.target='_blank';open.rel='noopener noreferrer';open.textContent='मूल खबर खोलें';
+  const summary=document.createElement('button');summary.className='chip';summary.textContent='✨ AI हिंदी सारांश';summary.onclick=()=>{setQ('इस समाचार का आसान हिंदी में सारांश दो। मुख्य तथ्य, क्या हुआ, किसे असर हो सकता है, और बाजार/आम लोगों पर संभावित असर अलग-अलग समझाओ। तथ्य और अनुमान अलग रखना; यदि खबर में आज की बाजार तेजी/गिरावट, मीटिंग या स्पीच हो तो समय और स्रोत के साथ बताना। शीर्षक: '+(x.title||'')+'। विवरण: '+(x.description||'')+'। प्रकाशक: '+(x.source||'')+'। प्रकाशन: '+(x.published||'')+'। स्रोत लिंक: '+(x.url||''));go('chat');$('q').focus()};
+  const save=document.createElement('button');save.className='chip';save.textContent=saved.has(x.url)?'★ सेव है':'☆ सेव करें';save.onclick=()=>{let all=newsBookmarks();if(all.some(v=>v.url===x.url))all=all.filter(v=>v.url!==x.url);else all.unshift({url:x.url,title:x.title,source:x.source,published:x.published});store.set('gtn15_news_bookmarks',JSON.stringify(all.slice(0,150)));renderNews(newsItems,updatedAt,stale)};
+  actions.append(open,summary,save);card.append(source,link,meta,desc,actions);box.appendChild(card);
+ });
+ if(!visible.length){const msg=document.createElement('p');msg.className='note';msg.textContent=newsShowSaved?'अभी कोई सेव की हुई खबर इस फ़िल्टर में नहीं है।':newsTimeFilter==='all'?'इस श्रेणी में खबरें नहीं मिलीं। रीफ़्रेश करें या दूसरी श्रेणी चुनें।':'इस समय अवधि में तारीख सहित खबरें नहीं मिलीं।';box.appendChild(msg)}
+ if(stale||!visible.length){const retry=document.createElement('button');retry.className='chip';retry.textContent='↻ दोबारा कोशिश करें';retry.onclick=()=>loadNews(true);box.appendChild(retry)}
 }
-async function loadNews(){
-  const box=$('newsList');if(!box)return;box.textContent='ताज़ा खबरें लाई जा रही हैं…';
-  const cat=$('newsCategory'),time=$('newsTimeFilter');
-  if(cat&&!cat.dataset.ready){NEWS_CATS.forEach(([v,n])=>{const o=document.createElement('option');o.value=v;o.textContent=n;cat.appendChild(o)});cat.value=newsCategory;cat.onchange=()=>{newsCategory=cat.value;loadNews()};cat.dataset.ready='1'}
-  if(time&&!time.dataset.ready){time.value=newsTimeFilter;time.onchange=()=>{newsTimeFilter=time.value;renderNews(newsItems,Date.now(),false)};time.dataset.ready='1'}
-  const cacheKey='gtn15_news_cache_'+newsCategory;
-  try{
-    const r=await fetch(wurl()+'/api/news?category='+encodeURIComponent(newsCategory));
-    if(!r.ok)throw Error('खबरें अभी नहीं मिलीं');
-    const d=await r.json();newsItems=Array.isArray(d.items)?d.items:[];
-    const updated=d.updatedAt||Date.now();store.set(cacheKey,JSON.stringify({items:newsItems,updatedAt:updated}));
-    renderNews(newsItems,updated,false);
-  }catch(e){
-    let cached=null;try{cached=JSON.parse(store.get(cacheKey,'null'))}catch{}
-    if(cached&&Array.isArray(cached.items)){newsItems=cached.items;renderNews(newsItems,cached.updatedAt,true)}
-    else box.textContent='खबरें लोड नहीं हुईं: '+e.message+' · इंटरनेट जाँचकर फिर कोशिश करें।';
-  }
+async function loadNews(force){
+ const box=$('newsList');if(!box)return;
+ const cat=$('newsCategory'),time=$('newsTimeFilter'),chips=$('newsTopicChips');
+ if(cat&&!cat.dataset.ready){NEWS_CATS.forEach(([v,n])=>{const o=document.createElement('option');o.value=v;o.textContent=n;cat.appendChild(o)});cat.value=newsCategory;cat.onchange=()=>{newsCategory=cat.value;store.set('gtn15_news_category',newsCategory);newsShowSaved=false;$('newsSavedToggle').classList.remove('on');loadNews()};cat.dataset.ready='1'}
+ if(time&&!time.dataset.ready){time.value=newsTimeFilter;time.onchange=()=>{newsTimeFilter=time.value;store.set('gtn15_news_time',newsTimeFilter);renderNews(newsItems,store.get('gtn15_news_updated_'+newsCategory,''),false)};time.dataset.ready='1'}
+ if(chips&&!chips.dataset.ready){NEWS_CATS.forEach(([v,n])=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=n;b.onclick=()=>{newsCategory=v;store.set('gtn15_news_category',v);cat.value=v;newsShowSaved=false;$('newsSavedToggle').classList.remove('on');chips.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));loadNews()};chips.appendChild(b)});chips.dataset.ready='1'}
+ if(chips)chips.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',b.textContent===NEWS_CATS.find(x=>x[0]===newsCategory)?.[1]));
+ const cacheKey='gtn15_news_cache_'+newsCategory;let cached=null;try{cached=JSON.parse(store.get(cacheKey,'null'))}catch{}
+ if(cached&&Array.isArray(cached.items)&&!force){newsItems=cached.items;renderNews(newsItems,cached.updatedAt,true)}
+ if(!cached||force)box.textContent='ताज़ा खबरें लाई जा रही हैं…';
+ try{
+  const r=await fetch(wurl()+'/api/news?category='+encodeURIComponent(newsCategory)+(force?'&refresh='+Date.now():''),{cache:force?'reload':'default'});
+  if(!r.ok)throw Error('खबरें अभी नहीं मिलीं (HTTP '+r.status+')');
+  const d=await r.json();newsItems=Array.isArray(d.items)?d.items:[];
+  const updated=d.updatedAt||new Date().toISOString();store.set(cacheKey,JSON.stringify({items:newsItems,updatedAt:updated}));store.set('gtn15_news_updated_'+newsCategory,updated);
+  renderNews(newsItems,updated,false);
+ }catch(e){
+  if(cached&&Array.isArray(cached.items)){newsItems=cached.items;renderNews(newsItems,cached.updatedAt,true)}
+  else{box.textContent='खबरें लोड नहीं हुईं: '+e.message+' · इंटरनेट जाँचें।';const retry=document.createElement('button');retry.className='chip';retry.textContent='↻ दोबारा कोशिश करें';retry.onclick=()=>loadNews(true);box.appendChild(retry)}
+ }
 }
-$('newsRefresh').onclick=loadNews;
+$('newsRefresh').onclick=()=>loadNews(true);
+$('newsSavedToggle').onclick=()=>{newsShowSaved=!newsShowSaved;$('newsSavedToggle').classList.toggle('on',newsShowSaved);renderNews(newsItems,store.get('gtn15_news_updated_'+newsCategory,''),false)};
