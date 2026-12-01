@@ -30,6 +30,11 @@ if(!read('app.js').includes('async function offlineStudy()')||!html.includes('id
 
 if(!html.includes('id="newsTimeFilter"')||!read('app.js').includes('gtn15_news_cache_')||!read('app.js').includes('AI हिंदी सारांश'))throw new Error('News time filter, offline cache, or Hindi summary missing');
 if(!html.includes('id="news"')||!html.includes('id="newsList"'))throw new Error('Live news UI missing');
+if(!html.includes('id="newsTopicChips"')||!html.includes('id="newsSavedToggle"')||!read('app.js').includes("gtn15_news_bookmarks"))throw new Error('News topic tabs or saved bookmarks missing');
+for(const cat of ["forex","events","rajasthan"])if(!read('app.js').includes("['"+cat+"'")||!read('worker/index.js').includes(cat+":'"))throw new Error('News category missing: '+cat);
+if(!read('app.js').includes('newsRelative')||!read('app.js').includes('मूल खबर खोलें')||!read('app.js').includes('दोबारा कोशिश करें'))throw new Error('News source/time/retry card controls missing');
+if(!read('worker/index.js').includes('cacheTtl:300')||!read('worker/index.js').includes('stale-while-revalidate'))throw new Error('News edge cache policy missing');
+
 if(!html.includes('id="customInstructions"')||!read('app.js').includes('gtn15_custom_instructions'))throw new Error('Personal instructions missing');
 if(!html.includes('id="webSearch"')||!read('app.js').includes('/api/search?q='))throw new Error('Live news chat context missing');
 if(!html.includes('id="dailyLearn"')||!read('app.js').includes('const dailyData='))throw new Error('Daily learning missing');
@@ -38,7 +43,7 @@ if(!html.includes('id="chartBookmark"')||!read('chart-academy.js').includes('gtn
 if(!html.includes('id="saveInstructions"')||!read('app.js').includes('saveInstructions'))throw new Error('Personal instructions save missing');
 if(!read('app.js').includes('bubbleUser')||!read('app.js').includes('✎ Edit'))throw new Error('Edit and resend UI missing');
 if(!read('app.js').includes('renderStarters')||!html.includes('id="q"'))throw new Error('Chat starter prompts missing');
-if(!read('service-worker.js').includes('gtn-ai-shell-v55-forex-session-guide'))throw new Error('Offline cache version not updated');
+if(!read('service-worker.js').includes('gtn-ai-shell-v56-live-news-tabs'))throw new Error('Offline cache version not updated');
 for(const id of ['privacy','about','contact'])if(!html.includes('id="'+id+'"'))throw new Error('Missing info page: '+id);
 if(/id="(gkey|qkey|mkey|ckey|okey|wurl|wtok)"/.test(html))throw new Error('Client-side API credentials field still exists');
 const proChart=fs.readFileSync(path.join(root,'inapp-pro-chart.js'),'utf8');
