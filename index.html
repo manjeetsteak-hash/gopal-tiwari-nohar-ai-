@@ -170,8 +170,10 @@ body.menu-open #topicDrawer{transform:translateX(0)}
 
 <section id="india" class="screen" aria-label="इंडियन शेयर बाजार">
   <div class="bar"><button class="ib" data-go="home" aria-label="वापस">←</button><h2 class="serif">इंडियन शेयर बाजार</h2></div>
-  <div class="mk"><div class="tape" id="india-tape"></div><div class="chips" id="india-chips"></div><div class="chart" id="india-chart"></div>
-  <p class="note">यहाँ NSE का Nifty 50 (NSE:NIFTY), Nifty Bank और चुनिंदा NSE/BSE शेयरों के TradingView चार्ट हैं। मुफ़्त फ़ीड में देरी संभव है; यह exchange का guaranteed real-time feed नहीं है। यदि कोई symbol न खुले तो retry करें या TradingView पर खोलें। यह निवेश सलाह नहीं है।</p></div>
+  <div class="mk"><div class="tape" id="india-tape"></div>
+  <div class="tb" style="padding:4px 0"><input id="india-stock-search" type="search" placeholder="कंपनी या NSE सिंबल खोजें (जैसे RELIANCE, TCS)" aria-label="भारतीय शेयर खोजें" style="width:100%"><span id="india-stock-count" class="note" aria-live="polite">21 चुने हुए इंडेक्स/शेयर</span></div>
+  <div class="chips" id="india-chips" aria-label="त्वरित शेयर चयन"></div><div class="chart" id="india-chart"></div>
+  <p class="note">यहाँ 21 चुने हुए NSE/BSE इंडेक्स और शेयर खोजें। यह पूरी NSE/BSE सूची या 5,000 सत्यापित शेयर नहीं है। TradingView का मुफ़्त फ़ीड देरी से आ सकता है; यह exchange का guaranteed real-time feed नहीं है। कोई symbol न खुले तो retry करें या TradingView पर खोलें। यह निवेश सलाह नहीं है।</p></div>
 </section>
 
 <section id="forex" class="screen" aria-label="फॉरेक्स मार्केट">
