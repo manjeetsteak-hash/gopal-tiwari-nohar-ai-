@@ -12,7 +12,9 @@ const drawer=document.createElement('aside');drawer.id='topicDrawer';drawer.setA
 <button data-go="chat"><span>💬</span> AI चैट</button>
 <button data-go="chats"><span>🕘</span> पुरानी चैट</button>
 <button data-go="india"><span>📈</span> इंडियन शेयर बाजार</button>
+<button data-go="marketNews" data-news-category="sharemarket"><span>📰</span> शेयर बाज़ार की लाइव खबरें</button>
 <button data-go="forex"><span>💱</span> फॉरेक्स मार्केट</button>
+<button data-go="marketNews" data-news-category="forexonly"><span>📰</span> Forex की लाइव खबरें</button>
 <button data-go="academy" data-course="forex"><span>🎓</span> Forex सीखें</button>
 <button data-go="academy" data-course="share"><span>📚</span> भारतीय शेयर बाज़ार सीखें</button>
 <button data-go="chartAcademy"><span>📊</span> चार्ट सीखें · 25 अलग पैटर्न</button>
