@@ -674,7 +674,7 @@ async function loadMarketNews(force=false){
   else{box.textContent='बाजार खबरें लोड नहीं हुईं: '+e.message+' · इंटरनेट जाँचें।';const retry=document.createElement('button');retry.className='chip';retry.textContent='↻ दोबारा कोशिश करें';retry.onclick=()=>loadMarketNews(true);box.appendChild(retry)}
  }finally{marketNewsLoading=false}
 }
-function startMarketNewsAutoRefresh(){stopMarketNewsAutoRefresh();marketNewsTimer=setInterval(()=>{if(document.visibilityState==='visible'&&curScreen==='marketNews')loadMarketNews(true)},300000)}
+function startMarketNewsAutoRefresh(){stopMarketNewsAutoRefresh();marketNewsTimer=setInterval(()=>{if(document.visibilityState==='visible'&&curScreen==='marketNews')loadMarketNews(true)},60000)}
 function stopMarketNewsAutoRefresh(){if(marketNewsTimer){clearInterval(marketNewsTimer);marketNewsTimer=null}}
 $('marketNewsTabs').querySelectorAll('[data-market-news]').forEach(b=>b.onclick=()=>{marketNewsCategory=b.dataset.marketNews;store.set('gtn15_market_news_category',marketNewsCategory);marketNewsItems=[];loadMarketNews(true)});
 $('marketNewsRefresh').onclick=()=>loadMarketNews(true);
